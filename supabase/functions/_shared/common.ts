@@ -24,9 +24,23 @@ export function requireEnv(name: string): string {
   return value;
 }
 
-/** Service-role client. Bypasses RLS — only use after checking the caller yourself. */
+/**
+ * The server key: Supabase's new secret key (sb_secret_…, named "default"), or the legacy service_role key
+ * if the new one isn't there. Supabase switches the legacy keys off at the end of 2026.
+ */
+export function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
+    if (keys.default) return keys.default;
+  } catch {
+    // not set or not JSON: fall back below
+  }
+  return requireEnv('SUPABASE_SERVICE_ROLE_KEY');
+}
+
+/** Admin client (server key). Bypasses RLS — only use after checking the caller yourself. */
 export function adminClient(): SupabaseClient {
-  return createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+  return createClient(requireEnv('SUPABASE_URL'), serverKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

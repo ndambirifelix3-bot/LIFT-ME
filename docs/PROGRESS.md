@@ -197,6 +197,14 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
   paid; all screens checked in a browser. Test fee removed and LIVETEST code turned off afterwards.
 - Client to decide: fee amounts (e.g. KES 100 / $5?) and the first launch promo code.
 
+## Supabase new API keys — done 2026-11-29
+- The app already used the publishable key (sb_publishable_…). All Edge Functions now use the new secret key
+  (SUPABASE_SECRET_KEYS["default"], sb_secret_…) with the legacy service_role key only as a fallback
+  (_shared/common.ts serverKey). Supabase turns the legacy keys off at the end of 2026.
+- `health` function (admins only) reports yes/no: new key in use, database and login checks working.
+- Database → functions calls use our own x-push-secret header, not Supabase keys, so nothing else changes.
+- Later (optional): Supabase → Settings → API Keys → deactivate the legacy keys once nothing else uses them.
+
 ## Driver document expiry — live 2026-11-29
 - Licence, PSV badge, insurance (Kenya) and licence, registration, insurance (USA) have expiry dates. New
   applications need the dates; an expired document blocks submitting and going online.
