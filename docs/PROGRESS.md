@@ -197,6 +197,10 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
   paid; all screens checked in a browser. Test fee removed and LIVETEST code turned off afterwards.
 - Client to decide: fee amounts (e.g. KES 100 / $5?) and the first launch promo code.
 
+## Google Search Console — done 2026-11-29
+- rideliftme.com verified as a Domain property (TXT record in the developer's Cloudflare — keep it); sitemap.xml
+  submitted. To do: add the client as Owner (Settings → Users and permissions).
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);
@@ -209,7 +213,6 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
   15 minutes with no answer they are marked failed so the passenger can retry or pay cash.
 - **SMS for real phone logins** — client to choose Twilio Verify (recommended to start) and upgrade Twilio.
 - **Client admin account** — client signs up with nderitondungu@gmail.com, then switch his role to admin.
-- **Google Search Console** — verify rideliftme.com (DNS TXT in Cloudflare), submit sitemap.xml, request indexing.
 - **Stripe (at launch)** — the client's own Stripe account: swap STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET (new
   webhook in his account) and the Cloudflare variable EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY to live keys.
 - **Before launch** — EXPO_PUBLIC_PHONE_LOGIN=off until SMS is paid; remove test numbers; real prices; lawyer review
