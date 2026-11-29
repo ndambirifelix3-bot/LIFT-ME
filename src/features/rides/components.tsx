@@ -11,6 +11,8 @@ import { colors, fonts, radius, space, type } from '@/theme';
 import { useSignedPhoto } from './hooks';
 import type { RideDetails } from './types';
 import { useRideTypeName } from './rideTypes';
+import { MessageButton } from '@/features/chat/MessageButton';
+import { CHAT_OPEN } from '@/features/chat/useChat';
 
 export function DriverCard({ details }: { details: RideDetails }) {
   const d = details.driver;
@@ -28,6 +30,7 @@ export function DriverCard({ details }: { details: RideDetails }) {
           <Text style={type.h3}>{d.full_name}</Text>
           <Text style={type.small}>{d.rating ? `★ ${d.rating}` : 'New driver'}</Text>
         </View>
+        {CHAT_OPEN.includes(details.ride.status) ? <MessageButton rideId={details.ride.id} role="passenger" /> : null}
         {d.phone ? (
           <Button title="Call" small variant="outline" onPress={() => Linking.openURL(`tel:${d.phone}`)} />
         ) : null}

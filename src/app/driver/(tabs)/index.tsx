@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { MessageButton } from '@/features/chat/MessageButton';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -240,6 +241,7 @@ function ActiveRide({ ride }: { ride: Ride }) {
               <Text style={type.h3}>{passenger.full_name}</Text>
               <Text style={type.small}>{passenger.rating ? `★ ${passenger.rating}` : 'New passenger'}</Text>
             </View>
+            <MessageButton rideId={r.id} role="driver" />
             {passenger.phone ? <Button small variant="outline" title="Call" onPress={() => Linking.openURL(`tel:${passenger.phone}`)} /> : null}
           </View>
         ) : null}

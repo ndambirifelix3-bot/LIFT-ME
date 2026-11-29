@@ -1093,6 +1093,51 @@ export type Database = {
           },
         ]
       }
+      ride_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: number
+          read_at: string | null
+          ride_id: string
+          sender_id: string
+          sender_role: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: never
+          read_at?: string | null
+          ride_id: string
+          sender_id: string
+          sender_role: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: never
+          read_at?: string | null
+          ride_id?: string
+          sender_id?: string
+          sender_role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_messages_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ride_offers: {
         Row: {
           driver_id: string
@@ -2312,6 +2357,7 @@ export type Database = {
         Returns: undefined
       }
       make_point: { Args: { p_lat: number; p_lng: number }; Returns: unknown }
+      mark_ride_messages_read: { Args: { p_ride_id: string }; Returns: number }
       market_at_point: {
         Args: { p_lat: number; p_lng: number }
         Returns: string
@@ -2541,6 +2587,24 @@ export type Database = {
         Returns: undefined
       }
       scheduled_rides_tick: { Args: never; Returns: number }
+      send_ride_message: {
+        Args: { p_body: string; p_ride_id: string }
+        Returns: {
+          body: string
+          created_at: string
+          id: number
+          read_at: string | null
+          ride_id: string
+          sender_id: string
+          sender_role: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_messages"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_driver_online: {
         Args: { p_online: boolean }
         Returns: {

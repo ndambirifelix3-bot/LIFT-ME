@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useChat } from '@/features/chat/useChat';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Button, Card, ErrorMessage, Input, Loading, Pill, Row, SectionTitle, toneForStatus } from '@/components';
@@ -53,6 +54,8 @@ export default function AdminRideDetail() {
         </Card>
       ) : null}
 
+      <RideChatLog rideId={r.id} />
+
       <SectionTitle>Status history</SectionTitle>
       <Card>
         {(d.events ?? []).map((e) => (
@@ -94,5 +97,21 @@ export default function AdminRideDetail() {
         </>
       ) : null}
     </AdminPage>
+  );
+}
+
+/** Messages between passenger and driver (read-only; for complaints and safety reports). */
+function RideChatLog({ rideId }: { rideId: string }) {
+  const chat = useChat(rideId);
+  if (!chat.data?.length) return null;
+  return (
+    <>
+      <SectionTitle>Chat</SectionTitle>
+      <Card>
+        {chat.data.map((m) => (
+          <Row key={m.id} label={`${formatDateTime(m.created_at)} · ${m.sender_role === 'driver' ? 'Driver' : 'Passenger'}`} value={m.body} />
+        ))}
+      </Card>
+    </>
   );
 }

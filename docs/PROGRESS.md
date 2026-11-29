@@ -245,6 +245,13 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
 - Settings (table `settings`): schedule_min_minutes 30, schedule_max_days 7, schedule_max_per_passenger 3,
   schedule_dispatch_minutes 15, schedule_search_after_minutes 5, schedule_reminder_minutes 60.
 
+## In-app chat (rider ↔ driver) — live 2026-11-29
+- "Message" button next to "Call" on both sides while a driver is assigned (on the way, arrived, on trip),
+  with a red count of unread messages. Quick replies ("I'm here", "Coming out now"…). "Seen" when read.
+- Each message sends a push that opens the chat. Live updates via Supabase Realtime.
+- Read-only after the trip ends. Only the two people (and admins, on Admin → Rides → ride) can read it.
+- Max 500 characters, 15 messages a minute. Messages can't be edited or deleted (kept for complaints).
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);
