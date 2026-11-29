@@ -468,6 +468,10 @@ export type Database = {
           payment_methods: Database["public"]["Enums"]["payment_method"][]
           phone_country_code: string
           prices_are_placeholder: boolean
+          referral_friend_max: number | null
+          referral_friend_percent: number
+          referral_reward_max: number | null
+          referral_reward_percent: number
           sort_order: number
           support_phone: string
           timezone: string
@@ -498,6 +502,10 @@ export type Database = {
           payment_methods?: Database["public"]["Enums"]["payment_method"][]
           phone_country_code: string
           prices_are_placeholder?: boolean
+          referral_friend_max?: number | null
+          referral_friend_percent?: number
+          referral_reward_max?: number | null
+          referral_reward_percent?: number
           sort_order?: number
           support_phone?: string
           timezone: string
@@ -528,6 +536,10 @@ export type Database = {
           payment_methods?: Database["public"]["Enums"]["payment_method"][]
           phone_country_code?: string
           prices_are_placeholder?: boolean
+          referral_friend_max?: number | null
+          referral_friend_percent?: number
+          referral_reward_max?: number | null
+          referral_reward_percent?: number
           sort_order?: number
           support_phone?: string
           timezone?: string
@@ -734,9 +746,11 @@ export type Database = {
           ends_at: string | null
           first_ride_only: boolean
           is_active: boolean
-          market_code: string
+          kind: string
+          market_code: string | null
           max_discount: number | null
           max_uses: number | null
+          owner_id: string | null
           percent_off: number
           starts_at: string
           uses_per_passenger: number
@@ -749,9 +763,11 @@ export type Database = {
           ends_at?: string | null
           first_ride_only?: boolean
           is_active?: boolean
-          market_code: string
+          kind?: string
+          market_code?: string | null
           max_discount?: number | null
           max_uses?: number | null
+          owner_id?: string | null
           percent_off: number
           starts_at?: string
           uses_per_passenger?: number
@@ -764,9 +780,11 @@ export type Database = {
           ends_at?: string | null
           first_ride_only?: boolean
           is_active?: boolean
-          market_code?: string
+          kind?: string
+          market_code?: string | null
           max_discount?: number | null
           max_uses?: number | null
+          owner_id?: string | null
           percent_off?: number
           starts_at?: string
           uses_per_passenger?: number
@@ -785,6 +803,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "markets"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "promo_codes_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2239,6 +2264,7 @@ export type Database = {
         Returns: string
       }
       get_driver_earnings: { Args: never; Returns: Json }
+      get_my_referral: { Args: never; Returns: Json }
       get_my_wallet: { Args: never; Returns: Json }
       get_ride_details: { Args: { p_ride_id: string }; Returns: Json }
       get_shared_trip: { Args: { p_token: string }; Returns: Json }

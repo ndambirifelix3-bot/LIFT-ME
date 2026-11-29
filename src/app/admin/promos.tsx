@@ -19,7 +19,7 @@ export default function AdminPromos() {
     queryKey: ['admin-promos', market?.code],
     enabled: !!market,
     queryFn: async (): Promise<Promo[]> => {
-      const { data, error } = await supabase.from('promo_codes').select('*').eq('market_code', market!.code).order('created_at', { ascending: false });
+      const { data, error } = await supabase.from('promo_codes').select('*').eq('kind', 'promo').eq('market_code', market!.code).order('created_at', { ascending: false });
       if (error) throw error;
       // How many rides used each code (cancelled rides give the code back, so they don't count).
       const { data: rides, error: e2 } = await supabase

@@ -149,6 +149,10 @@ function MarketSettingsCard({ market }: { market: Market }) {
   const [cancelFee, setCancelFee] = useState(toMoneyInput(market.cancellation_fee, market.currency_decimals));
   const [freeCancelMin, setFreeCancelMin] = useState(String(Math.round(market.cancellation_free_seconds / 60)));
   const [noShowMin, setNoShowMin] = useState(String(Math.round(market.no_show_wait_seconds / 60)));
+  const [friendPct, setFriendPct] = useState(String(market.referral_friend_percent));
+  const [friendMax, setFriendMax] = useState(market.referral_friend_max ? toMoneyInput(market.referral_friend_max, market.currency_decimals) : '');
+  const [rewardPct, setRewardPct] = useState(String(market.referral_reward_percent));
+  const [rewardMax, setRewardMax] = useState(market.referral_reward_max ? toMoneyInput(market.referral_reward_max, market.currency_decimals) : '');
   // M-Pesa only takes Kenyan shillings.
   const available = (Object.keys(PAYMENT_LABELS) as Market['payment_methods']).filter((m) => m !== 'mpesa' || market.currency === 'KES');
 
@@ -162,6 +166,12 @@ function MarketSettingsCard({ market }: { market: Market }) {
       if (fee === null) throw new Error('Cancellation fee: enter an amount (0 = no fee).');
       if (!/^\d{1,2}$/.test(freeCancelMin) || +freeCancelMin > 60) throw new Error('Free cancelling: minutes from 0 to 60.');
       if (!/^\d{1,2}$/.test(noShowMin) || +noShowMin < 1 || +noShowMin > 60) throw new Error('No-show wait: minutes from 1 to 60.');
+      for (const [label, v] of [['Friend discount', friendPct], ['Inviter reward', rewardPct]] as const) {
+        if (!/^\d{1,3}$/.test(v) || +v > 100) throw new Error(`${label}: a whole number from 0 to 100 (%).`);
+      }
+      const fMax = friendMax.trim() === '' ? null : fromMoneyInput(friendMax, market.currency_decimals);
+      const rMax = rewardMax.trim() === '' ? null : fromMoneyInput(rewardMax, market.currency_decimals);
+      if ((friendMax.trim() && !fMax) || (rewardMax.trim() && !rMax)) throw new Error('Invite limits: enter an amount, or leave empty for no limit.');
       const numbers = emergency.split(',').map((s) => s.trim()).filter(Boolean);
       if (numbers.some((x) => !/^[0-9+]{2,15}$/.test(x))) throw new Error('Emergency numbers: digits only, separated by commas.');
       const { error } = await supabase.from('markets').update({
@@ -175,6 +185,10 @@ function MarketSettingsCard({ market }: { market: Market }) {
         cancellation_fee: fee,
         cancellation_free_seconds: +freeCancelMin * 60,
         no_show_wait_seconds: +noShowMin * 60,
+        referral_friend_percent: +friendPct,
+        referral_friend_max: fMax,
+        referral_reward_percent: +rewardPct,
+        referral_reward_max: rMax,
       }).eq('code', market.code);
       if (error) throw error;
     },
@@ -220,6 +234,24 @@ function MarketSettingsCard({ market }: { market: Market }) {
       </View>
       <Text style={[type.small, { marginTop: -space.sm, marginBottom: space.lg }]}>
         Charged by card or M-Pesa when a passenger cancels late (or after the driver arrived), or doesn’t show up. The driver gets it minus commission.
+      </Text>
+      <Text style={[type.label, { marginBottom: space.sm }]}>Invite friends (0% = off)</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+        <View style={{ flexGrow: 1, flexBasis: 160 }}>
+          <Input label="Friend's first ride: % off" value={friendPct} onChangeText={setFriendPct} keyboardType="number-pad" />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 160 }}>
+          <Input label={`…up to (${market.currency}, empty = no limit)`} value={friendMax} onChangeText={setFriendMax} keyboardType={market.currency_decimals ? 'decimal-pad' : 'number-pad'} />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 160 }}>
+          <Input label="Inviter's reward: % off next ride" value={rewardPct} onChangeText={setRewardPct} keyboardType="number-pad" />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 160 }}>
+          <Input label={`…up to (${market.currency}, empty = no limit)`} value={rewardMax} onChangeText={setRewardMax} keyboardType={market.currency_decimals ? 'decimal-pad' : 'number-pad'} />
+        </View>
+      </View>
+      <Text style={[type.small, { marginTop: -space.sm, marginBottom: space.lg }]}>
+        Every rider has a personal code (Account → Invite friends). The reward is given when the friend finishes their first ride. Lift Me pays both discounts.
       </Text>
       <Text style={[type.label, { marginBottom: space.sm }]}>Payment methods passengers can choose</Text>
       <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.lg }}>

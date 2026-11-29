@@ -7,6 +7,7 @@ import { Button, Card, ErrorMessage, Header, Input, Notice, Row, Screen, Section
 import { useBooking } from '@/features/booking/store';
 import { useMarket } from '@/features/markets';
 import { cardLabel, useSavedCard } from '@/features/payments/cards';
+import { useReferral } from '@/features/referrals/useReferral';
 import { RideTypeIcon } from '@/features/rides/rideTypes';
 import type { Ride } from '@/features/rides/types';
 import { formatCountdown, formatDistance, formatDuration, formatMoney, secondsUntil } from '@/lib/format';
@@ -46,6 +47,8 @@ export default function RideOptions() {
     },
   });
   const applied = promo.data && !promo.isPending ? promo.data : null;
+  // A thank-you reward for this country, ready to use with one tap.
+  const reward = useReferral().data?.rewards.find((w) => w.market_code === quote?.market_code);
   const discountFor = (rt: string) => applied?.options.find((o) => o.ride_type === rt)?.discount ?? 0;
 
   useEffect(() => {
@@ -165,7 +168,12 @@ export default function RideOptions() {
           <Button title="Apply" variant="dark" small onPress={() => promo.mutate(promoText.trim())} loading={promo.isPending} disabled={promoText.trim().length < 3} />
         </View>
       ) : (
-        <Button title="Have a promo code?" variant="ghost" small onPress={() => setPromoOpen(true)} style={{ alignSelf: 'flex-start' }} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {reward ? (
+            <Button title={`Use my reward (${reward.percent_off}% off)`} variant="dark" small onPress={() => promo.mutate(reward.code)} loading={promo.isPending} />
+          ) : null}
+          <Button title="Have a promo code?" variant="ghost" small onPress={() => setPromoOpen(true)} style={{ alignSelf: 'flex-start' }} />
+        </View>
       )}
       <ErrorMessage error={promo.error} />
       {!expired ? <Notice text={`This price is held for ${formatCountdown(left)}.`} /> : null}

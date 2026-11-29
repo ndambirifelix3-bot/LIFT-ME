@@ -47,6 +47,8 @@ const MESSAGES: Record<string, string> = {
   promo_used_up: 'That promo code has been used up.',
   promo_already_used: 'You have already used this promo code.',
   promo_first_ride_only: 'That promo code is only for your first ride.',
+  promo_own_code: 'That is your own invite code. Share it with friends instead.',
+  referrals_off: 'Invite codes are not running in this country right now.',
   missing_expiry_dates: 'Please add the expiry date for each document (Documents step).',
   document_expired: 'One of your documents has expired. Upload the new one in Account → My documents.',
   expiry_must_be_future: 'The expiry date must be in the future.',

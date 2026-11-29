@@ -227,6 +227,15 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
 - rideliftme.com verified as a Domain property (TXT record in the developer's Cloudflare — keep it); sitemap.xml
   submitted. To do: add the client as Owner (Settings → Users and permissions).
 
+## Invite friends (referral codes) — live 2026-11-29 (OFF until the client sets the amounts)
+- Every passenger has a personal code (e.g. JOSEPH4821) under Account → Invite friends, with a Share button.
+- A friend enters it in the "Have a promo code?" box on their **first** ride and gets the friend discount.
+- When the friend finishes that ride, the inviter gets a one-use THANKS###### code (90 days), a push
+  notification, and a one-tap "Use my reward" button when booking in that country.
+- Admin → Pricing → country card → "Invite friends": friend % and limit, inviter % and limit. 0% = off.
+- Admin → Promo codes lists only admin-made codes (invite and reward codes are hidden there).
+- Lift Me pays both discounts (the driver's commission is still worked out on the full fare).
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);
