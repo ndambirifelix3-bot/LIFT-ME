@@ -259,8 +259,9 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
 - Voice goes phone-to-phone (WebRTC). Connection details travel on a PRIVATE Realtime channel `call:<id>`
   that only the two people on the call can join (tested: other accounts are refused).
 - Relay for mobile networks: Edge Function `call-ice` turns a Cloudflare TURN key into short-lived credentials.
-  **Needs secrets CLOUDFLARE_TURN_KEY_ID + CLOUDFLARE_TURN_KEY_API_TOKEN** (until then: direct connections only,
-  which often fail on mobile data). Move the TURN key to the client's Cloudflare account at handover.
+  Secrets CLOUDFLARE_TURN_KEY_ID + CLOUDFLARE_TURN_KEY_API_TOKEN saved 2026-11-29 (developer's Cloudflare account,
+  Realtime → TURN Server → lift-me-calls); credentials verified. **At handover: create a TURN key in the client's
+  Cloudflare account and replace both secrets**, then cancel Realtime on the developer's account.
 - Web only (the phone-store apps would need a native calling library). The normal "Phone" call stays as backup.
 
 ## Waiting on someone (as of 2026-11-24)
