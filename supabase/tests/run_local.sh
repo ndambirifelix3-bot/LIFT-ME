@@ -33,5 +33,6 @@ done
 "${PSQL[@]}" -f "$HERE/mpesa_recheck.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/driver_mpesa.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/fees_and_promos.test.sql" >/dev/null
+"${PSQL[@]}" -f "$HERE/business_stats.test.sql" >/dev/null
 bash "$HERE/concurrent_accept.test.sh" "$PORT"
 echo "ALL DATABASE TESTS PASSED"

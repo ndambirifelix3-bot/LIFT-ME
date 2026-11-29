@@ -1528,6 +1528,10 @@ export type Database = {
         Args: { p_email?: string; p_phone?: string }
         Returns: boolean
       }
+      admin_business_stats: {
+        Args: { p_market_code: string; p_period?: string }
+        Returns: Json
+      }
       admin_driver_balances: {
         Args: { p_market_code: string }
         Returns: {
@@ -1740,6 +1744,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      admin_stats_summary: {
+        Args: { p_from: string; p_market: string; p_to: string; p_tz: string }
+        Returns: Json
       }
       admin_waive_cancellation_fee: {
         Args: { p_reason: string; p_ride_id: string }

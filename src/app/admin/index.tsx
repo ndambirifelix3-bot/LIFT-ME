@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { space, type } from '@/theme';
 import { monitoringEnabled, reportError } from '@/lib/monitoring';
 import { AdminEmailsCard } from '@/features/admin/AdminEmailsCard';
+import { BusinessStats } from '@/features/admin/BusinessStats';
 
 type Overview = {
   market_code: string; currency: string; currency_decimals: number; prices_are_placeholder: boolean; rides_today: number; completed_today: number; active_rides: number; online_drivers: number;
@@ -54,11 +55,10 @@ export default function AdminOverview() {
           <Stat label="Drivers online" value={o.online_drivers} hint="Sent location in the last 2 minutes" />
           <Stat label="Drivers waiting for approval" value={o.pending_drivers} />
           <Stat label="Collected today" value={money(o.collected_today)} hint="All paid trips in this market" />
-          <Stat label="Collected all time" value={money(o.collected_total)} />
-          <Stat label="Lift Me commission (paid rides)" value={money(o.commission_total)} />
           <Stat label="Open support reports" value={o.open_reports} />
         </View>
       ) : null}
+      {market ? <BusinessStats key={market.code} market={market} /> : null}
       <AdminEmailsCard />
       <ErrorAlertsCheck />
     </AdminPage>
