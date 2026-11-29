@@ -221,5 +221,7 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
 - **Client admin account** — client signs up with nderitondungu@gmail.com, then switch his role to admin.
 - **Stripe (at launch)** — the client's own Stripe account: swap STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET (new
   webhook in his account) and the Cloudflare variable EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY to live keys.
+- **Driver ID checks (recommended)** — Smile ID (ID + selfie, both countries) + Checkr (US background/driving
+  record). Client opens accounts in the company name; 1–2 days each to connect. In both client checklists.
 - **Before launch** — EXPO_PUBLIC_PHONE_LOGIN=off until SMS is paid; remove test numbers; real prices; lawyer review
   of /privacy and /terms; move domain + app to the client's Cloudflare account (possible from 2026-12-02).
