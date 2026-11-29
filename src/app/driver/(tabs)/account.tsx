@@ -40,7 +40,9 @@ export default function DriverAccount() {
           </Card>
           {d.driver?.status === 'pending' || d.driver?.status === 'rejected' ? (
             <ListItem icon="document-text-outline" title="Update my application" onPress={() => router.push('/driver/onboarding')} />
-          ) : null}
+          ) : (
+            <ListItem icon="document-text-outline" title="My documents" subtitle="Expiry dates and renewals" onPress={() => router.push('/driver/documents')} />
+          )}
         </>
       ) : null}
       <SectionTitle>Support</SectionTitle>

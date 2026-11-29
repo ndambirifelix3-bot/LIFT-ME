@@ -6,6 +6,7 @@ import { Alert, Linking, Platform, StyleSheet, Switch, Text, View } from 'react-
 import { Button, Card, EmptyState, ErrorMessage, Header, Loading, Notice, Pill, Row, Screen, toneForStatus } from '@/components';
 import { Map } from '@/components/Map';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { DocumentsWarning } from '@/features/driver/DocumentsWarning';
 import { useMyDriver, useOffers } from '@/features/driver/hooks';
 import { useWallet } from '@/features/driver/wallet';
 import { BalanceDueCard, LaunchOfferNotice } from '@/features/driver/WalletCard';
@@ -58,6 +59,7 @@ export default function DriverHome() {
         <>
           {wallet.data ? <BalanceDueCard wallet={wallet.data} /> : null}
           {wallet.data ? <LaunchOfferNotice wallet={wallet.data} /> : null}
+          {me.data ? <DocumentsWarning documents={me.data.documents} documentTypes={me.data.documentTypes} /> : null}
           <OnlineSwitch online={driver.is_online} intervalSeconds={settings.data?.location_interval_seconds ?? 5} hasActiveRide={!!active.data} />
           <NotificationsCard role="driver" compact />
           {active.data ? <ActiveRide ride={active.data} /> : driver.is_online ? <Offers uid={uid!} /> : (

@@ -79,6 +79,7 @@ export type Database = {
           code: string
           country_iso: string | null
           description: string
+          has_expiry: boolean
           is_active: boolean
           name: string
           required: boolean
@@ -88,6 +89,7 @@ export type Database = {
           code: string
           country_iso?: string | null
           description?: string
+          has_expiry?: boolean
           is_active?: boolean
           name: string
           required?: boolean
@@ -97,6 +99,7 @@ export type Database = {
           code?: string
           country_iso?: string | null
           description?: string
+          has_expiry?: boolean
           is_active?: boolean
           name?: string
           required?: boolean
@@ -108,25 +111,34 @@ export type Database = {
         Row: {
           doc_type: string
           driver_id: string
+          expires_on: string | null
           file_path: string
           id: string
           mime_type: string
+          needs_review: boolean
+          reminded_on: string | null
           uploaded_at: string
         }
         Insert: {
           doc_type: string
           driver_id: string
+          expires_on?: string | null
           file_path: string
           id?: string
           mime_type: string
+          needs_review?: boolean
+          reminded_on?: string | null
           uploaded_at?: string
         }
         Update: {
           doc_type?: string
           driver_id?: string
+          expires_on?: string | null
           file_path?: string
           id?: string
           mime_type?: string
+          needs_review?: boolean
+          reminded_on?: string | null
           uploaded_at?: string
         }
         Relationships: [
@@ -1562,6 +1574,10 @@ export type Database = {
           submitted_at: string
         }[]
       }
+      admin_mark_document_checked: {
+        Args: { p_document_id: string }
+        Returns: undefined
+      }
       admin_notify: {
         Args: { p_kind: string; p_payload: Json }
         Returns: undefined
@@ -2017,6 +2033,7 @@ export type Database = {
       }
       decline_ride: { Args: { p_ride_id: string }; Returns: undefined }
       dispatch_ride: { Args: { p_ride_id: string }; Returns: number }
+      document_expiry_check: { Args: never; Returns: number }
       driver_arrived: {
         Args: { p_ride_id: string }
         Returns: {
@@ -2068,7 +2085,16 @@ export type Database = {
         }
       }
       driver_can_edit_application: { Args: never; Returns: boolean }
+      driver_can_renew_documents: { Args: never; Returns: boolean }
       driver_debt_limit: { Args: { p_driver_id: string }; Returns: number }
+      driver_expired_documents: {
+        Args: { p_driver_id: string }
+        Returns: {
+          doc_type: string
+          expires_on: string
+          name: string
+        }[]
+      }
       driver_launch_offer: {
         Args: { p_driver_id: string; p_market_code: string }
         Returns: Json
@@ -2338,6 +2364,31 @@ export type Database = {
         Args: { p_endpoint: string }
         Returns: undefined
       }
+      renew_driver_document: {
+        Args: {
+          p_doc_type: string
+          p_expires_on: string
+          p_file_path: string
+          p_mime_type: string
+        }
+        Returns: {
+          doc_type: string
+          driver_id: string
+          expires_on: string | null
+          file_path: string
+          id: string
+          mime_type: string
+          needs_review: boolean
+          reminded_on: string | null
+          uploaded_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "driver_documents"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       request_account_deletion: { Args: never; Returns: undefined }
       request_ride: {
         Args: {
@@ -2400,6 +2451,7 @@ export type Database = {
           code: string
           country_iso: string | null
           description: string
+          has_expiry: boolean
           is_active: boolean
           name: string
           required: boolean
@@ -2480,6 +2532,26 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      set_my_document_expiry: {
+        Args: { p_doc_type: string; p_expires_on: string }
+        Returns: {
+          doc_type: string
+          driver_id: string
+          expires_on: string | null
+          file_path: string
+          id: string
+          mime_type: string
+          needs_review: boolean
+          reminded_on: string | null
+          uploaded_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "driver_documents"
           isOneToOne: true
           isSetofReturn: false
         }

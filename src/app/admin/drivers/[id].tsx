@@ -11,6 +11,7 @@ import { flagEmoji, formatPhoneForDisplay } from '@/lib/phone';
 import { supabase } from '@/lib/supabase';
 import { space, type } from '@/theme';
 import { confirm } from '@/lib/confirm';
+import { docState, docStateLabel } from '@/features/driver/docExpiry';
 
 async function openSigned(path: string) {
   // Open the tab straight away, while the click still counts: browsers (Safari especially) block
@@ -34,6 +35,14 @@ async function openSigned(path: string) {
 export default function AdminDriverDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const qc = useQueryClient();
+  // A renewed document (or a newly added expiry date) has been compared with the photo.
+  const markChecked = useMutation({
+    mutationFn: async (documentId: string) => {
+      const { error } = await supabase.rpc('admin_mark_document_checked', { p_document_id: documentId });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-driver', id] }),
+  });
   const [reason, setReason] = useState('');
   const [rideType, setRideType] = useState<string | null>(null);
   const [openError, setOpenError] = useState<unknown>(null);
@@ -150,11 +159,25 @@ export default function AdminDriverDetail() {
         <Row label="Profile photo" value={driver.photo_path ? <Button small variant="outline" title="View" onPress={() => openSigned(driver.photo_path!).catch(setOpenError)} /> : 'Missing'} />
         {shownTypes.map((t) => {
           const doc = docs.find((d) => d.doc_type === t.code);
+          const s = docState(doc, t);
           return (
             <Row
               key={t.code}
-              label={`${t.name}${doc ? ` · ${formatDateTime(doc.uploaded_at)}` : ''}`}
-              value={doc ? <Button small variant="outline" title="View" onPress={() => openSigned(doc.file_path).catch(setOpenError)} /> : <Pill text="Missing" tone="bad" />}
+              label={`${t.name}${doc ? ` · uploaded ${formatDateTime(doc.uploaded_at)}` : ''}`}
+              value={
+                doc ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    {t.has_expiry ? (
+                      <Pill text={docStateLabel(s, doc.expires_on)} tone={s.state === 'expired' ? 'bad' : s.state === 'ok' ? 'good' : 'wait'} />
+                    ) : null}
+                    {doc.needs_review ? <Pill text="Renewed: please check" tone="wait" /> : null}
+                    <Button small variant="outline" title="View" onPress={() => openSigned(doc.file_path).catch(setOpenError)} />
+                    {doc.needs_review ? <Button small variant="dark" title="Checked" onPress={() => markChecked.mutate(doc.id)} loading={markChecked.isPending && markChecked.variables === doc.id} /> : null}
+                  </View>
+                ) : (
+                  <Pill text="Missing" tone="bad" />
+                )
+              }
             />
           );
         })}

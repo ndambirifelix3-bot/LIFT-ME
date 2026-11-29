@@ -47,6 +47,13 @@ const MESSAGES: Record<string, string> = {
   promo_used_up: 'That promo code has been used up.',
   promo_already_used: 'You have already used this promo code.',
   promo_first_ride_only: 'That promo code is only for your first ride.',
+  missing_expiry_dates: 'Please add the expiry date for each document (Documents step).',
+  document_expired: 'One of your documents has expired. Upload the new one in Account → My documents.',
+  expiry_must_be_future: 'The expiry date must be in the future.',
+  cannot_set_expiry: 'This document already has an expiry date. Upload the renewed document instead.',
+  document_has_no_expiry: 'This document does not have an expiry date.',
+  use_application_form: 'Please update your application instead.',
+  bad_file: 'That file could not be used. Please try another photo or PDF.',
   balance_due: 'You owe Lift Me more than the limit. Pay your balance to go online (see Earnings).',
   payout_more_than_owed: 'That is more than Lift Me owes this driver.',
   payment_more_than_owed: 'That is more than this driver owes.',
@@ -68,6 +75,8 @@ export function friendlyError(err: unknown): string {
   const e = err as { message?: string; context?: unknown; code?: string };
   const raw = typeof err === 'string' ? err : e.message ?? String(err);
   if (raw.startsWith('missing_documents:')) return `Please upload: ${raw.split(':')[1].trim()}`;
+  if (raw.startsWith('missing_expiry_dates:')) return `Please add the expiry date for: ${raw.split(':')[1].trim()}`;
+  if (raw.startsWith('document_expired:')) return `Expired: ${raw.split(':')[1].trim()}. Upload the new one in Account → My documents.`;
   for (const key of Object.keys(MESSAGES)) {
     if (raw.includes(key)) return MESSAGES[key];
   }
