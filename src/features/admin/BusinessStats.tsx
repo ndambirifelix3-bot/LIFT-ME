@@ -81,7 +81,7 @@ export function BusinessStats({ market }: { market: Market }) {
             <Stat label="Completed trips" value={s.current.completed} hint={change(s.current.completed, s.previous.completed, p.prev)} />
             <Stat label="Trip value" value={money(s.current.trip_value)} hint={change(s.current.trip_value, s.previous.trip_value, p.prev)} />
             <Stat label="Lift Me earnings" value={money(s.current.lift_me_earnings)} hint={change(s.current.lift_me_earnings, s.previous.lift_me_earnings, p.prev)} />
-            <Stat label="Paid to drivers" value={money(s.current.driver_earnings)} hint={`${s.current.active_drivers} drivers did trips`} />
+            <Stat label="Paid to drivers" value={money(s.current.driver_earnings)} hint={`${s.current.active_drivers} ${s.current.active_drivers === 1 ? 'driver' : 'drivers'} did trips`} />
             <Stat label="New riders" value={s.current.new_riders} hint={change(s.current.new_riders, s.previous.new_riders, p.prev)} />
             <Stat label="New drivers approved" value={s.current.new_drivers} hint={change(s.current.new_drivers, s.previous.new_drivers, p.prev)} />
             <Stat

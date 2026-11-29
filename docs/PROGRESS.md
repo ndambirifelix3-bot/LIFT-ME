@@ -197,6 +197,12 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
   paid; all screens checked in a browser. Test fee removed and LIVETEST code turned off afterwards.
 - Client to decide: fee amounts (e.g. KES 100 / $5?) and the first launch promo code.
 
+## Business dashboard — live 2026-11-29
+- Admin → Overview → Business: last 7 / 30 days, 13 weeks or 12 months vs the period before — completed trips,
+  trip value, Lift Me earnings, paid to drivers, new riders/drivers, % of requests completed, promo cost and
+  cancellation fees; bar chart per day/week/month (trips / value / earnings, tap for exact value, Table view);
+  trips by ride type; top 5 drivers. Function admin_business_stats (admins only), in the market's time zone.
+
 ## Google Search Console — done 2026-11-29
 - rideliftme.com verified as a Domain property (TXT record in the developer's Cloudflare — keep it); sitemap.xml
   submitted. To do: add the client as Owner (Settings → Users and permissions).
