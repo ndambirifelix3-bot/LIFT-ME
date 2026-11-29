@@ -8,7 +8,8 @@ import { adminClient, errorResponse, json, serve } from '../_shared/common.ts';
 const SITE = 'https://rideliftme.com';
 const FROM = 'Lift Me <no-reply@rideliftme.com>';
 
-type Payload = Record<string, string | boolean | null | undefined>;
+type ExpiryItem = { driver_id: string; name: string | null; phone: string | null; document: string; expires_on: string; expired: boolean };
+type Payload = Record<string, string | boolean | null | undefined> & { items?: ExpiryItem[] };
 
 const CATEGORY: Record<string, string> = {
   safety: 'Safety', payment: 'Payment', driver: 'About a driver', passenger: 'About a passenger',
@@ -56,6 +57,24 @@ function build(kind: string, p: Payload): { subject: string; html: string } {
       urgent ? '<b>Safety report: please contact the person as soon as possible.</b>' : ''),
     };
   }
+  if (kind === 'documents_expiring') {
+    const items = p.items ?? [];
+    const expired = items.filter((i) => i.expired).length;
+    const rows = items
+      .map((i) => `<tr><td style="padding:6px 12px 6px 0">${esc(i.name || 'Driver')}</td><td style="padding:6px 12px 6px 0">${esc(i.document)}</td>`
+        + `<td style="padding:6px 12px 6px 0;color:${i.expired ? '#B3261E' : '#171717'}">${i.expired ? 'Expired ' : 'Expires '}${esc(i.expires_on)}</td>`
+        + `<td style="padding:6px 0"><a href="${SITE}/admin/drivers/${esc(i.driver_id)}">Open</a></td></tr>`)
+      .join('');
+    return {
+      subject: `Driver documents: ${expired ? `${expired} expired, ` : ''}${items.length - expired} expiring within 14 days`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;color:#171717">
+  <h2 style="margin:0 0 12px">Driver documents to follow up</h2>
+  <p style="margin:0 0 12px">Drivers with an expired document can't go online until they upload the new one. Each driver has been reminded in the app.</p>
+  <table style="border-collapse:collapse;font-size:15px">${rows}</table>
+  <p style="color:#888;font-size:12px;margin-top:24px">Lift Me admin notice · ${SITE}</p>
+</div>`,
+    };
+  }
   return {
     subject: 'Lift Me admin emails are working ✅',
     html: layout('Test email', [['Requested by', p.requested_by]], null, 'Admin emails (new driver applications and help reports) will arrive at this address.'),
@@ -84,7 +103,7 @@ serve(async (req) => {
   const to = (Array.isArray(setting?.value) ? setting!.value : []).map(String).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
   if (!to.length) return fail('no admin_notify_emails');
 
-  const { subject, html } = build(row.kind, row.payload ?? {});
+  const { subject, html } = build(row.kind, (row.payload ?? {}) as Payload);
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

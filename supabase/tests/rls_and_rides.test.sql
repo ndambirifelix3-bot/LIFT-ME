@@ -86,6 +86,10 @@ select auth.uid(), code, auth.uid() || '/' || code || '-1.jpg', 'image/jpeg' fro
 select t.expect_error($$select public.submit_driver_application()$$, '%missing_documents: Insurance%');
 insert into public.driver_documents (driver_id, doc_type, file_path, mime_type)
 values (auth.uid(), 'insurance', auth.uid() || '/insurance-1.pdf', 'application/pdf');
+select t.expect_error($$select public.submit_driver_application()$$, '%missing_expiry_dates%');
+update public.driver_documents set expires_on = current_date - 1 where driver_id = auth.uid() and doc_type in ('driving_licence', 'psv_badge', 'insurance');
+select t.expect_error($$select public.submit_driver_application()$$, '%document_expired%');
+update public.driver_documents set expires_on = current_date + 365 where driver_id = auth.uid() and doc_type in ('driving_licence', 'psv_badge', 'insurance');
 select public.submit_driver_application();
 select t.expect_error($$update public.drivers set status = 'approved' where id = auth.uid()$$, '%permission denied%');
 select t.expect_error($$update public.drivers set is_online = true where id = auth.uid()$$, '%permission denied%');
@@ -102,6 +106,7 @@ update public.drivers set id_number = '87654321', licence_number = 'DL999', phot
 insert into public.vehicles (driver_id, make, model, year, colour, plate) values (auth.uid(), 'Mazda', 'Demio', 2017, 'Blue', 'KDB 456B');
 insert into public.driver_documents (driver_id, doc_type, file_path, mime_type)
 select auth.uid(), code, auth.uid() || '/' || code || '-1.jpg', 'image/jpeg' from public.document_types where country_iso = 'ke';
+update public.driver_documents set expires_on = current_date + 365 where driver_id = auth.uid();
 select public.submit_driver_application();
 select t.ok((select count(*) from public.driver_documents) = 5, 'driver 2 sees only own 5 documents');
 select t.ok((select count(*) from public.drivers) = 1, 'driver 2 sees only own driver row');

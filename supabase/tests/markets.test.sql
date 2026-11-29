@@ -63,6 +63,7 @@ update public.drivers set id_number = 'X1', licence_number = 'NY123', photo_path
 insert into public.vehicles (driver_id, make, model, year, colour, plate) values (auth.uid(), 'Toyota', 'Camry', 2020, 'Black', 'NYC1234');
 insert into public.driver_documents (driver_id, doc_type, file_path, mime_type)
 values (auth.uid(), 'us_drivers_license', auth.uid() || '/us_drivers_license-1.jpg', 'image/jpeg');
+update public.driver_documents set expires_on = current_date + 365 where driver_id = auth.uid();
 select public.submit_driver_application();  -- Kenyan documents are NOT required in the US
 select t.ok((select submitted_at from public.drivers where id = auth.uid()) is not null, 'US driver submits with only US documents');
 
