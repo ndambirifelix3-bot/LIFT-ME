@@ -197,6 +197,18 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
   paid; all screens checked in a browser. Test fee removed and LIVETEST code turned off afterwards.
 - Client to decide: fee amounts (e.g. KES 100 / $5?) and the first launch promo code.
 
+## Driver document expiry — live 2026-11-29
+- Licence, PSV badge, insurance (Kenya) and licence, registration, insurance (USA) have expiry dates. New
+  applications need the dates; an expired document blocks submitting and going online.
+- Daily at 09:00 Kenya: push reminders 14 and 3 days before; on expiry the driver is taken offline and told;
+  one email to the admin team listing expired / expiring documents (admin-notify kind documents_expiring).
+- Approved drivers: Account → My documents (add a missing date once, or upload a renewed copy with its new
+  date; files must be named renewal-…, the only uploads approved drivers may make). Both flag the document
+  "Renewed: please check" on the admin's driver page, with a Checked button.
+- Driver Home shows a card when a document is expired, expiring within 14 days or missing its date.
+- Existing documents have no date yet: they keep working; drivers are asked to add it.
+- Tested live 2026-11-29 with the Kenyan test driver (licence date added; PSV badge renewed with a test file).
+
 ## Business dashboard — live 2026-11-29
 - Admin → Overview → Business: last 7 / 30 days, 13 weeks or 12 months vs the period before — completed trips,
   trip value, Lift Me earnings, paid to drivers, new riders/drivers, % of requests completed, promo cost and
