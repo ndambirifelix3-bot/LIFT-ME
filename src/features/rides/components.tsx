@@ -12,6 +12,7 @@ import { useSignedPhoto } from './hooks';
 import type { RideDetails } from './types';
 import { useRideTypeName } from './rideTypes';
 import { MessageButton } from '@/features/chat/MessageButton';
+import { CallButton } from '@/features/calls/CallButton';
 import { CHAT_OPEN } from '@/features/chat/useChat';
 
 export function DriverCard({ details }: { details: RideDetails }) {
@@ -30,11 +31,16 @@ export function DriverCard({ details }: { details: RideDetails }) {
           <Text style={type.h3}>{d.full_name}</Text>
           <Text style={type.small}>{d.rating ? `★ ${d.rating}` : 'New driver'}</Text>
         </View>
-        {CHAT_OPEN.includes(details.ride.status) ? <MessageButton rideId={details.ride.id} role="passenger" /> : null}
-        {d.phone ? (
-          <Button title="Call" small variant="outline" onPress={() => Linking.openURL(`tel:${d.phone}`)} />
-        ) : null}
       </View>
+      {CHAT_OPEN.includes(details.ride.status) ? (
+        <View style={styles.contactRow}>
+          <CallButton rideId={details.ride.id} role="passenger" />
+          <MessageButton rideId={details.ride.id} role="passenger" />
+          {d.phone ? <Button title="Phone" small variant="outline" onPress={() => Linking.openURL(`tel:${d.phone}`)} /> : null}
+        </View>
+      ) : d.phone ? (
+        <Button title="Phone" small variant="outline" onPress={() => Linking.openURL(`tel:${d.phone}`)} style={{ alignSelf: 'flex-start', marginTop: space.sm }} />
+      ) : null}
       {d.vehicle ? (
         <View style={styles.plateRow}>
           <Text style={type.body}>{d.vehicle.colour} {d.vehicle.make} {d.vehicle.model}</Text>
@@ -194,6 +200,7 @@ export function RatePanel({ details, who }: { details: RideDetails; who: 'driver
 }
 
 const styles = StyleSheet.create({
+  contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
   avatar: { width: 56, height: 56, borderRadius: 28 },
   avatarEmpty: { backgroundColor: colors.ivory, alignItems: 'center', justifyContent: 'center' },
   plateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.md },

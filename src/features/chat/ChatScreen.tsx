@@ -7,7 +7,9 @@ import { ErrorMessage, Header, Loading } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useRideDetails } from '@/features/rides/hooks';
 import { colors, fonts, radius, space, type } from '@/theme';
-import { CHAT_OPEN, useChat, useMarkRead } from './useChat';
+import { CallButton } from '@/features/calls/CallButton';
+import { callLogText, useRideCalls } from '@/features/calls/useRideCall';
+import { CHAT_OPEN, type ChatMessage, useChat, useMarkRead } from './useChat';
 
 const QUICK: Record<'passenger' | 'driver', string[]> = {
   passenger: ['I’m at the pickup', 'Coming out now', 'Please wait 2 minutes', 'Where are you?'],
@@ -21,6 +23,7 @@ export function ChatScreen({ role }: { role: 'passenger' | 'driver' }) {
   const me = session?.user.id;
   const details = useRideDetails(id);
   const chat = useChat(id);
+  const calls = useRideCalls(id);
   useMarkRead(id, chat.data, me);
   const [text, setText] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -31,6 +34,11 @@ export function ChatScreen({ role }: { role: 'passenger' | 'driver' }) {
   const open = !!ride && CHAT_OPEN.includes(ride.status);
   const messages = chat.data ?? [];
   const lastMine = [...messages].reverse().find((m) => m.sender_id === me);
+  // Messages and calls, in time order.
+  const items = [
+    ...messages.map((m) => ({ at: m.created_at, m, c: null })),
+    ...(calls.data ?? []).map((c) => ({ at: c.created_at, m: null as ChatMessage | null, c })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
 
   const send = (body: string) => {
     const b = body.trim();
@@ -46,6 +54,7 @@ export function ChatScreen({ role }: { role: 'passenger' | 'driver' }) {
             title={other?.full_name?.split(' ')[0] || (role === 'passenger' ? 'Your driver' : 'Your passenger')}
             subtitle={role === 'passenger' ? 'Your driver' : 'Your passenger'}
             back
+            right={open ? <CallButton rideId={id!} role={role} /> : undefined}
           />
         </View>
         <ScrollView
@@ -60,7 +69,19 @@ export function ChatScreen({ role }: { role: 'passenger' | 'driver' }) {
               {open ? 'Send a message to help you find each other. Never share payment details in chat.' : 'No messages on this ride.'}
             </Text>
           ) : null}
-          {messages.map((m) => {
+          {items.map(({ m, c }) => {
+            if (c) {
+              const missedByMe = c.callee_id === me && c.status === 'missed';
+              return (
+                <View key={`c-${c.id}`} style={styles.callLog}>
+                  <Ionicons name={missedByMe ? 'call-outline' : 'call'} size={14} color={missedByMe ? colors.error : colors.secondary} />
+                  <Text style={[type.small, missedByMe && { color: colors.error }]}>
+                    {callLogText(c)} · {new Date(c.created_at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                  </Text>
+                </View>
+              );
+            }
+            if (!m) return null;
             const mine = m.sender_id === me;
             return (
               <View key={m.id} style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
@@ -128,6 +149,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.ivory },
   head: { paddingHorizontal: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   list: { padding: space.lg, gap: space.sm, width: '100%', maxWidth: 640, alignSelf: 'center', flexGrow: 1, justifyContent: 'flex-end' },
+  callLog: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingVertical: space.xs },
   empty: { textAlign: 'center', marginVertical: space.xl },
   bubble: { maxWidth: '80%', paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.black, borderBottomRightRadius: 4 },

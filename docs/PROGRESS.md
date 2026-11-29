@@ -252,6 +252,17 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
 - Read-only after the trip ends. Only the two people (and admins, on Admin → Rides → ride) can read it.
 - Max 500 characters, 15 messages a minute. Messages can't be edited or deleted (kept for complaints).
 
+## In-app calls over the internet (rider ↔ driver) — live 2026-11-29
+- **Call** button (next to Message and Phone) while a driver is assigned; also at the top of the chat.
+- Incoming-call screen with Answer / Decline opens by itself when the app is open; otherwise a push
+  "Incoming call" opens it. Rings 45 s, then "Missed call" (push + shown in the chat). Mute, hang up, timer.
+- Voice goes phone-to-phone (WebRTC). Connection details travel on a PRIVATE Realtime channel `call:<id>`
+  that only the two people on the call can join (tested: other accounts are refused).
+- Relay for mobile networks: Edge Function `call-ice` turns a Cloudflare TURN key into short-lived credentials.
+  **Needs secrets CLOUDFLARE_TURN_KEY_ID + CLOUDFLARE_TURN_KEY_API_TOKEN** (until then: direct connections only,
+  which often fail on mobile data). Move the TURN key to the client's Cloudflare account at handover.
+- Web only (the phone-store apps would need a native calling library). The normal "Phone" call stays as backup.
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);

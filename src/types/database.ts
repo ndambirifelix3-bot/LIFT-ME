@@ -1052,6 +1052,64 @@ export type Database = {
           },
         ]
       }
+      ride_calls: {
+        Row: {
+          answered_at: string | null
+          callee_id: string
+          caller_id: string
+          caller_role: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          ride_id: string
+          status: string
+        }
+        Insert: {
+          answered_at?: string | null
+          callee_id: string
+          caller_id: string
+          caller_role: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          ride_id: string
+          status?: string
+        }
+        Update: {
+          answered_at?: string | null
+          callee_id?: string
+          caller_id?: string
+          caller_role?: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          ride_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_calls_callee_id_fkey"
+            columns: ["callee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_calls_caller_id_fkey"
+            columns: ["caller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_calls_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ride_events: {
         Row: {
           actor_id: string | null
@@ -1847,6 +1905,26 @@ export type Database = {
         Args: { p_reason: string; p_ride_id: string }
         Returns: undefined
       }
+      answer_ride_call: {
+        Args: { p_call_id: string }
+        Returns: {
+          answered_at: string | null
+          callee_id: string
+          caller_id: string
+          caller_role: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          ride_id: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_calls"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       assert_active_user: {
         Args: never
         Returns: {
@@ -1878,6 +1956,15 @@ export type Database = {
         }
         Returns: number
       }
+      call_caller_label: {
+        Args: { c: Database["public"]["Tables"]["ride_calls"]["Row"] }
+        Returns: string
+      }
+      call_url: {
+        Args: { c: Database["public"]["Tables"]["ride_calls"]["Row"] }
+        Returns: string
+      }
+      can_use_call_channel: { Args: { p_topic: string }; Returns: boolean }
       cancel_ride: {
         Args: { p_reason?: string; p_ride_id: string }
         Returns: {
@@ -2321,6 +2408,27 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      end_ride_call: {
+        Args: { p_call_id: string; p_failed?: boolean }
+        Returns: {
+          answered_at: string | null
+          callee_id: string
+          caller_id: string
+          caller_role: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          ride_id: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_calls"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      expire_ringing_calls: { Args: never; Returns: number }
       expire_searching_rides: { Args: never; Returns: number }
       format_money: {
         Args: { p_amount: number; p_currency: string; p_decimals: number }
@@ -2357,6 +2465,10 @@ export type Database = {
         Returns: undefined
       }
       make_point: { Args: { p_lat: number; p_lng: number }; Returns: unknown }
+      mark_call_missed: {
+        Args: { c: Database["public"]["Tables"]["ride_calls"]["Row"] }
+        Returns: undefined
+      }
       mark_ride_messages_read: { Args: { p_ride_id: string }; Returns: number }
       market_at_point: {
         Args: { p_lat: number; p_lng: number }
@@ -2674,6 +2786,26 @@ export type Database = {
       }
       setting_int: { Args: { p_key: string }; Returns: number }
       setting_text: { Args: { p_key: string }; Returns: string }
+      start_ride_call: {
+        Args: { p_ride_id: string }
+        Returns: {
+          answered_at: string | null
+          callee_id: string
+          caller_id: string
+          caller_role: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          ride_id: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_calls"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       start_trip: {
         Args: { p_ride_id: string }
         Returns: {
