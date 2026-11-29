@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { EmptyState, ErrorMessage, Header, ListItem, Loading, Pill, Screen, toneForStatus } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useRideHistory } from '@/features/rides/hooks';
+import { pickupLabel } from '@/features/rides/schedule';
 import { formatDateTime, formatMoney, RIDE_STATUS_LABEL } from '@/lib/format';
 
 export default function PassengerRides() {
@@ -18,10 +19,10 @@ export default function PassengerRides() {
         <ListItem
           key={r.id}
           title={r.dropoff_address}
-          subtitle={`${formatDateTime(r.requested_at)} · ${formatMoney(r.fare, r.currency)}`}
+          subtitle={`${r.status === 'scheduled' && r.scheduled_for ? `Pickup ${pickupLabel(r.scheduled_for)}` : formatDateTime(r.requested_at)} · ${formatMoney(r.fare, r.currency)}`}
           right={<Pill text={RIDE_STATUS_LABEL[r.status]} tone={toneForStatus(r.status)} />}
           onPress={() =>
-            router.push(['searching', 'accepted', 'arrived', 'in_progress'].includes(r.status) ? `/passenger/trip/${r.id}` : `/passenger/ride/${r.id}`)
+            router.push(['scheduled', 'searching', 'accepted', 'arrived', 'in_progress'].includes(r.status) ? `/passenger/trip/${r.id}` : `/passenger/ride/${r.id}`)
           }
         />
       ))}

@@ -34,7 +34,7 @@ export function Pill({ text, tone = 'neutral' }: { text: string; tone?: keyof ty
 export function toneForStatus(status: string): keyof typeof PILL {
   if (['completed', 'approved', 'paid', 'resolved'].includes(status)) return 'good';
   if (['cancelled', 'rejected', 'failed', 'suspended', 'no_driver_found'].includes(status)) return 'bad';
-  if (['searching', 'pending', 'accepted', 'arrived', 'in_progress', 'open'].includes(status)) return 'wait';
+  if (['scheduled', 'searching', 'pending', 'accepted', 'arrived', 'in_progress', 'open'].includes(status)) return 'wait';
   return 'neutral';
 }
 

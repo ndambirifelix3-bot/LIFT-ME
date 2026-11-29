@@ -22,12 +22,12 @@ export default function AdminRideDetail() {
   const d = details.data;
   if (!d) return <AdminPage title="Ride"><ErrorMessage error={details.error} /></AdminPage>;
   const r = d.ride;
-  const active = ['searching', 'accepted', 'arrived', 'in_progress'].includes(r.status);
+  const active = ['scheduled', 'searching', 'accepted', 'arrived', 'in_progress'].includes(r.status);
 
   return (
     <AdminPage
       title={`Ride ${r.id.slice(0, 8)}`}
-      subtitle={formatDateTime(r.requested_at)}
+      subtitle={r.scheduled_for ? `Booked ${formatDateTime(r.requested_at)} · pickup ${formatDateTime(r.scheduled_for)}` : formatDateTime(r.requested_at)}
       actions={<Button small variant="outline" title="Back" onPress={() => router.push('/admin/rides')} />}
       onRefresh={() => details.refetch()}
       refreshing={details.isRefetching}

@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { space } from '@/theme';
 import { methodLabel } from '@/features/payments/cards';
 
-const FILTERS = ['all', 'active', 'completed', 'cancelled', 'no_driver_found'] as const;
+const FILTERS = ['all', 'active', 'scheduled', 'completed', 'cancelled', 'no_driver_found'] as const;
 
 export default function AdminRides() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');

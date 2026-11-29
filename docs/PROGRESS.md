@@ -236,6 +236,15 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
 - Admin → Promo codes lists only admin-made codes (invite and reward codes are hidden there).
 - Lift Me pays both discounts (the driver's commission is still worked out on the full fare).
 
+## Scheduled rides (book for later) — live 2026-11-29
+- On "Choose your ride": **Now / Later**, then a day (today to 7 days ahead) and a time (every 15 min, at least 30 min away).
+- The price is fixed at booking. Riders can have up to 3 bookings, shown on Home ("Booked rides") and in Rides.
+- Reminder push 1 hour before. About 15 minutes before pickup the system starts finding a driver like a normal
+  request and keeps trying until 5 minutes after the pickup time. Drivers see "Booked ride: pickup <time>".
+- Free to cancel while booked. If no driver accepts, the rider is told. If the rider is on another trip, the booking closes.
+- Settings (table `settings`): schedule_min_minutes 30, schedule_max_days 7, schedule_max_per_passenger 3,
+  schedule_dispatch_minutes 15, schedule_search_after_minutes 5, schedule_reminder_minutes 60.
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);

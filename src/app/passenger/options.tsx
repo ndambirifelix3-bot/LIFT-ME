@@ -9,6 +9,8 @@ import { useMarket } from '@/features/markets';
 import { cardLabel, useSavedCard } from '@/features/payments/cards';
 import { useReferral } from '@/features/referrals/useReferral';
 import { RideTypeIcon } from '@/features/rides/rideTypes';
+import { SchedulePicker } from '@/features/rides/SchedulePicker';
+import { pickupLabel } from '@/features/rides/schedule';
 import type { Ride } from '@/features/rides/types';
 import { formatCountdown, formatDistance, formatDuration, formatMoney, secondsUntil } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
@@ -36,6 +38,8 @@ export default function RideOptions() {
   const method: Method = picked && methods.includes(picked) ? picked : preferred;
   const needsCard = method === 'card' && !savedCard.data;
   const [left, setLeft] = useState(secondsUntil(quote?.expires_at));
+  // null = ride now; a time = book for later.
+  const [pickupAt, setPickupAt] = useState<Date | null>(null);
   // Promo code: checked by the server against this quote; the discount shows on each ride type.
   const [promoOpen, setPromoOpen] = useState(false);
   const [promoText, setPromoText] = useState('');
@@ -64,6 +68,7 @@ export default function RideOptions() {
         p_ride_type: rideType!,
         p_payment_method: method,
         p_promo_code: applied?.code,
+        p_scheduled_for: pickupAt?.toISOString(),
       });
       if (error) throw error;
       return data as unknown as Ride;
@@ -86,7 +91,12 @@ export default function RideOptions() {
         ) : needsCard ? (
           <Button title="Add a card" onPress={() => router.push('/passenger/payment?from=options')} loading={savedCard.isLoading} />
         ) : (
-          <Button title={`Request ${quote.options.find((o) => o.ride_type === rideType)?.display_name ?? "ride"}`} onPress={() => request.mutate()} loading={request.isPending} disabled={!rideType} />
+          <Button
+            title={pickupAt ? `Book for ${pickupLabel(pickupAt)}` : `Request ${quote.options.find((o) => o.ride_type === rideType)?.display_name ?? 'ride'}`}
+            onPress={() => request.mutate()}
+            loading={request.isPending}
+            disabled={!rideType}
+          />
         )
       }
     >
@@ -96,6 +106,10 @@ export default function RideOptions() {
         {pickupNote ? <Row label="Note" value={pickupNote} /> : null}
         <Row label="To" value={dropoff.address} />
       </Card>
+
+      <SectionTitle>When</SectionTitle>
+      <SchedulePicker value={pickupAt} onChange={setPickupAt} />
+      <View style={{ height: space.md }} />
 
       {quote.options.map((o) => {
         const selected = o.ride_type === rideType;

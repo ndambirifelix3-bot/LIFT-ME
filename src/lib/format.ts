@@ -84,6 +84,7 @@ export function formatCountdown(totalSeconds: number): string {
 }
 
 export const RIDE_STATUS_LABEL: Record<string, string> = {
+  scheduled: 'Booked',
   searching: 'Finding a driver',
   accepted: 'Driver on the way',
   arrived: 'Driver arrived',

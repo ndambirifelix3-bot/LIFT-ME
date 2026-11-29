@@ -1172,6 +1172,8 @@ export type Database = {
           quote_id: string | null
           requested_at: string
           ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
           search_expires_at: string
           share_token: string
           started_at: string | null
@@ -1213,6 +1215,8 @@ export type Database = {
           quote_id?: string | null
           requested_at?: string
           ride_type: string
+          scheduled_for?: string | null
+          scheduled_reminded_at?: string | null
           search_expires_at: string
           share_token?: string
           started_at?: string | null
@@ -1254,6 +1258,8 @@ export type Database = {
           quote_id?: string | null
           requested_at?: string
           ride_type?: string
+          scheduled_for?: string | null
+          scheduled_reminded_at?: string | null
           search_expires_at?: string
           share_token?: string
           started_at?: string | null
@@ -1549,6 +1555,8 @@ export type Database = {
           quote_id: string | null
           requested_at: string
           ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
           search_expires_at: string
           share_token: string
           started_at: string | null
@@ -1863,6 +1871,8 @@ export type Database = {
           quote_id: string | null
           requested_at: string
           ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
           search_expires_at: string
           share_token: string
           started_at: string | null
@@ -1969,6 +1979,8 @@ export type Database = {
           quote_id: string | null
           requested_at: string
           ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
           search_expires_at: string
           share_token: string
           started_at: string | null
@@ -2097,6 +2109,8 @@ export type Database = {
           quote_id: string | null
           requested_at: string
           ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
           search_expires_at: string
           share_token: string
           started_at: string | null
@@ -2192,6 +2206,8 @@ export type Database = {
           quote_id: string | null
           requested_at: string
           ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
           search_expires_at: string
           share_token: string
           started_at: string | null
@@ -2246,6 +2262,8 @@ export type Database = {
           quote_id: string | null
           requested_at: string
           ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
           search_expires_at: string
           share_token: string
           started_at: string | null
@@ -2422,6 +2440,7 @@ export type Database = {
           p_promo_code?: string
           p_quote_id: string
           p_ride_type: string
+          p_scheduled_for?: string
         }
         Returns: {
           accepted_at: string | null
@@ -2459,6 +2478,8 @@ export type Database = {
           quote_id: string | null
           requested_at: string
           ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
           search_expires_at: string
           share_token: string
           started_at: string | null
@@ -2498,6 +2519,10 @@ export type Database = {
         Args: { r: Database["public"]["Tables"]["rides"]["Row"] }
         Returns: string
       }
+      ride_pickup_time_text: {
+        Args: { p_ride: Database["public"]["Tables"]["rides"]["Row"] }
+        Returns: string
+      }
       ride_transition_allowed: {
         Args: {
           p_from: Database["public"]["Enums"]["ride_status"]
@@ -2515,6 +2540,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      scheduled_rides_tick: { Args: never; Returns: number }
       set_driver_online: {
         Args: { p_online: boolean }
         Returns: {
@@ -2622,6 +2648,8 @@ export type Database = {
           quote_id: string | null
           requested_at: string
           ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
           search_expires_at: string
           share_token: string
           started_at: string | null
@@ -2680,6 +2708,7 @@ export type Database = {
       payment_method: "cash" | "mpesa" | "card"
       payment_status: "pending" | "paid" | "failed"
       ride_status:
+        | "scheduled"
         | "searching"
         | "accepted"
         | "arrived"
@@ -2820,6 +2849,7 @@ export const Constants = {
       payment_method: ["cash", "mpesa", "card"],
       payment_status: ["pending", "paid", "failed"],
       ride_status: [
+        "scheduled",
         "searching",
         "accepted",
         "arrived",

@@ -62,6 +62,24 @@ export function useActiveRide(userId: string | undefined, as: 'passenger' | 'dri
   });
 }
 
+/** Passenger: rides booked for later, soonest first. */
+export function useScheduledRides(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['scheduled-rides', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('rides')
+        .select('id, scheduled_for, pickup_address, dropoff_address, fare, currency, ride_type')
+        .eq('passenger_id', userId!)
+        .eq('status', 'scheduled')
+        .order('scheduled_for', { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function useRideHistory(userId: string | undefined, as: 'passenger' | 'driver') {
   return useQuery({
     queryKey: ['ride-history', as, userId],

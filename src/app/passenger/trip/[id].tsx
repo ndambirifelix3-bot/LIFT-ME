@@ -13,6 +13,7 @@ import { supabase } from '@/lib/supabase';
 import { colors, space, type } from '@/theme';
 import { methodLabel } from '@/features/payments/cards';
 import { cancelFeeNow } from '@/features/rides/fees';
+import { pickupLabel } from '@/features/rides/schedule';
 
 function confirmAsync(title: string, message: string): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n\n${message}`));
@@ -72,7 +73,9 @@ export default function PassengerTrip() {
     const fee = cancelFeeNow(ride, d.market);
     const money = (n: number) => formatMoney(n, ride.currency, d.market?.currency_decimals);
     const msg =
-      ride.status === 'searching'
+      ride.status === 'scheduled'
+        ? 'Your booking will be cancelled. There is no charge.'
+        : ride.status === 'searching'
         ? 'Stop looking for a driver?'
         : fee.fee > 0
           ? `A ${money(fee.fee)} cancellation fee applies, because your driver ${ride.status === 'arrived' ? 'is already here' : 'has been on the way for a while'}.`
@@ -102,6 +105,7 @@ export default function PassengerTrip() {
 
   const status = ride.status;
   const headline: Record<string, string> = {
+    scheduled: ride.scheduled_for ? `Booked for ${pickupLabel(ride.scheduled_for)}` : 'Booked',
     searching: 'Finding your driver…',
     accepted: 'Your driver is on the way',
     arrived: 'Your driver has arrived',
@@ -125,6 +129,22 @@ export default function PassengerTrip() {
       ) : null}
 
       {['searching', 'accepted', 'arrived'].includes(status) ? <NotificationsCard role="passenger" compact /> : null}
+
+      {status === 'scheduled' ? (
+        <>
+          <Card>
+            <Row label="Pickup time" value={ride.scheduled_for ? pickupLabel(ride.scheduled_for) : '—'} />
+            <Row label="Pickup" value={ride.pickup_address} />
+            {ride.pickup_note ? <Row label="Note" value={ride.pickup_note} /> : null}
+            <Row label="Destination" value={ride.dropoff_address} />
+            <Row label="Fare" value={`${formatMoney(ride.fare, ride.currency, d.market?.currency_decimals)} · ${methodLabel(ride.payment_method)}`} />
+          </Card>
+          <Notice text="We start looking for a driver about 15 minutes before your pickup time and send you a notification. Be ready at the pickup point." />
+          <NotificationsCard role="passenger" compact />
+          <Button title="Cancel booking" variant="ghost" onPress={doCancel} loading={cancel.isPending} style={{ marginTop: space.sm }} />
+          <Button title="Back to home" variant="outline" onPress={() => router.replace('/passenger')} style={{ marginTop: space.sm }} />
+        </>
+      ) : null}
 
       {status === 'searching' ? (
         <Card>
@@ -167,7 +187,11 @@ export default function PassengerTrip() {
         <EmptyState
           icon={status === 'cancelled' ? 'close-circle-outline' : 'sad-outline'}
           title={status === 'cancelled' ? `Cancelled${ride.cancelled_by && ride.cancelled_by !== 'passenger' ? ` by the ${ride.cancelled_by}` : ''}` : 'No drivers were available'}
-          message={status === 'no_driver_found' ? 'All nearby drivers are busy right now. Please try again in a few minutes.' : ride.cancel_reason ?? undefined}
+          message={status === 'no_driver_found'
+            ? ride.cancel_reason === 'passenger_on_another_trip'
+              ? 'You were on another trip at the booked time, so this booking was closed.'
+              : 'All nearby drivers are busy right now. Please try again in a few minutes.'
+            : ride.cancel_reason ?? undefined}
           action="Back to home"
           onAction={() => router.replace('/passenger')}
         />

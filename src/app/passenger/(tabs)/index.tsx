@@ -7,7 +7,8 @@ import { Map } from '@/components/Map';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useBooking } from '@/features/booking/store';
 import { useMyLocation } from '@/features/location';
-import { useActiveRide } from '@/features/rides/hooks';
+import { useActiveRide, useScheduledRides } from '@/features/rides/hooks';
+import { pickupLabel } from '@/features/rides/schedule';
 import { useUnpaidFee } from '@/features/rides/useUnpaidFee';
 import { useMarket } from '@/features/markets';
 import { formatMoney } from '@/lib/format';
@@ -22,6 +23,7 @@ export default function PassengerHome() {
   const loc = useMyLocation();
   const reset = useBooking((s) => s.reset);
   const unpaid = useUnpaidFee();
+  const upcoming = useScheduledRides(session?.user.id);
   const feeMarket = useMarket(unpaid.data?.market_code);
 
   if (active.isLoading) return <Loading />;
@@ -68,6 +70,21 @@ export default function PassengerHome() {
               <Button title="Pay now" variant="dark" small onPress={() => router.push(`/passenger/ride/${unpaid.data!.id}`)} />
             </Card>
           ) : null}
+          {upcoming.data?.length ? (
+            <Card>
+              <Text style={[type.label, { marginBottom: space.xs }]}>Booked rides</Text>
+              {upcoming.data.map((r) => (
+                <Pressable key={r.id} onPress={() => router.push(`/passenger/trip/${r.id}`)} style={styles.upcoming} accessibilityRole="button">
+                  <Ionicons name="calendar-outline" size={20} color={colors.text} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={type.h3}>{r.scheduled_for ? pickupLabel(r.scheduled_for) : ''}</Text>
+                    <Text style={type.small} numberOfLines={1}>To {r.dropoff_address}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={colors.secondary} />
+                </Pressable>
+              ))}
+            </Card>
+          ) : null}
           <Pressable style={styles.whereTo} onPress={startBooking} accessibilityRole="button" accessibilityLabel="Where to?">
             <Ionicons name="search" size={20} color={colors.text} />
             <Text style={styles.whereText}>Where to?</Text>
@@ -83,6 +100,7 @@ const styles = StyleSheet.create({
   greeting: { backgroundColor: colors.black, alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.pill },
   hello: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
   sheet: { gap: space.sm },
+  upcoming: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   whereTo: {
     flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.white, borderRadius: radius.lg,
     paddingHorizontal: space.lg, minHeight: 60, borderWidth: 1, borderColor: colors.border,
