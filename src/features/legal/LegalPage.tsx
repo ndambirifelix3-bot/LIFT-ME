@@ -1,5 +1,4 @@
 import { Link } from 'expo-router';
-import { DeveloperCredit } from '@/components/DeveloperCredit';
 import { StyleSheet, Text, View } from 'react-native';
 import { Header, Notice, Screen } from '@/components';
 import { colors, fonts, space, type } from '@/theme';
@@ -33,7 +32,6 @@ export function LegalPage({ title, sections, other }: { title: string; sections:
       <View style={styles.footer}>
         <Text style={type.small}>Questions? {LEGAL.email}</Text>
         <Link href={other.href} style={styles.link}>{other.label}</Link>
-        <DeveloperCredit />
       </View>
     </Screen>
   );

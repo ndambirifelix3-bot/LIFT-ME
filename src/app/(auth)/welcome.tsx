@@ -1,5 +1,4 @@
 import { Link, Redirect, router } from 'expo-router';
-import { DeveloperCredit } from '@/components/DeveloperCredit';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Logo } from '@/components';
@@ -25,7 +24,6 @@ export default function Welcome() {
           By continuing you agree to the Lift Me <Link href="/terms" style={styles.legalLink}>Terms of Use</Link> and{' '}
           <Link href="/privacy" style={styles.legalLink}>Privacy Policy</Link>.
         </Text>
-        <DeveloperCredit tone="dark" />
       </View>
     </SafeAreaView>
   );
