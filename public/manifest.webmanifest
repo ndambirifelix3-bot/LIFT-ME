@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Lift Me",
   "short_name": "Lift Me",
-  "description": "Book a ride, track your driver and pay with M-Pesa or cash. Move smarter.",
+  "description": "Rides, bodas, package delivery, airport cabs, towing and group hire. See the price first and track your driver live.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
