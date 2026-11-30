@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { DeveloperCredit } from '@/components/DeveloperCredit';
 import { Header, ListItem, Screen, SectionTitle } from '@/components';
 import { AccountBasics } from '@/features/auth/AccountActions';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -32,6 +33,7 @@ export default function PassengerAccount() {
       <ListItem icon="gift-outline" title="Invite friends" subtitle="Give friends a discount, get one when they ride" onPress={() => router.push('/passenger/invite')} />
       <SectionTitle>Support</SectionTitle>
       <ListItem icon="help-buoy-outline" title="Help & safety" subtitle="Report a problem, emergency numbers" onPress={() => router.push('/passenger/help')} />
+      <DeveloperCredit />
     </Screen>
   );
 }
