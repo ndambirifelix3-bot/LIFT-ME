@@ -29,6 +29,8 @@ export class CallSession {
   private pendingIce: RTCIceCandidateInit[] = [];
   private helloTimer: ReturnType<typeof setInterval> | null = null;
   private dropTimer: ReturnType<typeof setTimeout> | null = null;
+  private stateTimer: ReturnType<typeof setInterval> | null = null;
+  private connected = false;
   private iceServers: RTCIceServer[] | null = null;
   private gotOffer = false;
   private closed = false;
@@ -43,6 +45,7 @@ export class CallSession {
   /** Caller: right after starting the call (the microphone prompt shows while it rings). */
   async prepareCaller() {
     await this.getMic();
+    this.onState('idle'); // microphone allowed: the screen shows "Ringing…"
     await this.join();
   }
 
@@ -71,6 +74,7 @@ export class CallSession {
     if (tellOther) this.send({ t: 'bye' });
     this.stopHello();
     if (this.dropTimer) clearTimeout(this.dropTimer);
+    if (this.stateTimer) clearInterval(this.stateTimer);
     this.mic?.getTracks().forEach((t) => t.stop());
     this.pc?.close();
     if (this.audio) {
@@ -138,22 +142,40 @@ export class CallSession {
       this.audio.srcObject = e.streams[0] ?? new MediaStream([e.track]);
       this.audio.play().catch(() => undefined);
     };
-    pc.onconnectionstatechange = () => {
-      if (this.pc !== pc || this.closed) return;
-      const s = pc.connectionState;
-      if (s === 'connected') {
-        if (this.dropTimer) clearTimeout(this.dropTimer);
-        this.onState('connected');
-      } else if (s === 'disconnected') {
-        // Usually a short network hiccup; give it 15 s to come back.
-        this.onState('reconnecting');
-        if (this.dropTimer) clearTimeout(this.dropTimer);
-        this.dropTimer = setTimeout(() => pc.connectionState !== 'connected' && this.fail(), 15_000);
-      } else if (s === 'failed') {
-        this.fail();
-      }
-    };
+    // Some Android browsers report "connected" late (or only on the ICE state), so watch both,
+    // and check once a second as a backstop.
+    const check = () => this.checkState(pc);
+    pc.onconnectionstatechange = check;
+    pc.oniceconnectionstatechange = check;
+    if (this.stateTimer) clearInterval(this.stateTimer);
+    this.stateTimer = setInterval(check, 1000);
     return pc;
+  }
+
+  private checkState(pc: RTCPeerConnection) {
+    if (this.pc !== pc || this.closed) return;
+    const ice = pc.iceConnectionState;
+    const conn = pc.connectionState;
+    const up = conn === 'connected' || ice === 'connected' || ice === 'completed';
+    if (up) {
+      if (this.dropTimer) clearTimeout(this.dropTimer);
+      this.dropTimer = null;
+      if (!this.connected) {
+        this.connected = true;
+        this.onState('connected');
+      }
+    } else if (conn === 'failed' || ice === 'failed') {
+      this.fail();
+    } else if (this.connected && (conn === 'disconnected' || ice === 'disconnected')) {
+      // Usually a short network hiccup; give it 15 s to come back.
+      this.connected = false;
+      this.onState('reconnecting');
+      if (this.dropTimer) clearTimeout(this.dropTimer);
+      this.dropTimer = setTimeout(() => {
+        const st = pc.iceConnectionState;
+        if (!(pc.connectionState === 'connected' || st === 'connected' || st === 'completed')) this.fail();
+      }, 15_000);
+    }
   }
 
   private fail() {
@@ -177,7 +199,12 @@ export class CallSession {
 
     if (this.role === 'caller') {
       if (s.t === 'hello') {
-        // (Again on a repeated hello: the callee may have missed the first offer.)
+        // A repeated hello: re-send the same offer, never start a second connection.
+        const cur = this.pc;
+        if (cur && cur.connectionState !== 'failed' && cur.connectionState !== 'closed') {
+          if (cur.signalingState === 'have-local-offer' && cur.localDescription) this.send({ t: 'offer', sdp: cur.localDescription.toJSON() });
+          return;
+        }
         this.onState('connecting');
         const pc = await this.makePeer();
         const offer = await pc.createOffer({ offerToReceiveAudio: true });
@@ -190,6 +217,12 @@ export class CallSession {
     } else if (s.t === 'offer') {
       this.gotOffer = true;
       this.stopHello();
+      // The same offer again (our answer got lost): answer again on the same connection.
+      const cur = this.pc;
+      if (cur && cur.remoteDescription?.sdp === s.sdp.sdp) {
+        if (cur.localDescription) this.send({ t: 'answer', sdp: cur.localDescription.toJSON() });
+        return;
+      }
       const pc = await this.makePeer();
       await pc.setRemoteDescription(s.sdp);
       await this.flushIce();
