@@ -78,6 +78,9 @@ export function Map({ center, markers = [], polyline, centerPin, onCenterChange,
           attributionControl: false, // added below, top-right, where bottom sheets can't cover it
           dragRotate: false,
           pitchWithRotate: false,
+          // Many Android screens have 3x pixels: drawing the map at 2x looks the same and is much lighter.
+          pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          fadeDuration: 0,
         });
         map.touchZoomRotate.disableRotation();
         // The © OpenStreetMap / OpenFreeMap credit is required by the map licence: keep it visible.

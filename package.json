@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:db": "bash supabase/tests/run_local.sh",
-    "build:web": "LIFTME_WEB_EXPORT=1 expo export -p web --clear && node scripts/subset-fonts.mjs dist && node scripts/build-sentry-web.mjs dist"
+    "build:web": "LIFTME_WEB_EXPORT=1 expo export -p web --clear && node scripts/subset-fonts.mjs dist && node scripts/build-sentry-web.mjs dist && node scripts/write-precache.mjs dist"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

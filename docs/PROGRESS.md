@@ -264,6 +264,16 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
   Cloudflare account and replace both secrets**, then cancel Realtime on the developer's account.
 - Web only (the phone-store apps would need a native calling library). The normal "Phone" call stays as backup.
 
+## Fixes after real-phone testing — 2026-11-30
+- Calls: the site's Permissions-Policy blocked the microphone (`microphone=()`), so Android couldn't answer → now `(self)`.
+- Blank call buttons: icon fonts kept their old file name after new icons were added, and phones cache them for a
+  year → the build now renames each shrunk font by its content (and updates the code files that point to it).
+- Android drivers got no requests: Android browsers only report location when the phone moves, so a waiting driver
+  went "stale" after 2 min → a 20-second "still here" location update while online (fresh GPS reading every ~minute).
+- Android speed: map drawn at max 2x pixel density (was up to 3x) and no tile fade; all screens' code is preloaded in
+  the background a few seconds after start (dist/precache.json), skipped on Data Saver.
+- Call screen: green Answer (pulsing) and red hang-up buttons like a phone.
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);

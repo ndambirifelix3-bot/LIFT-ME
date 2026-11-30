@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Loading } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -14,6 +14,9 @@ import { playTone } from './tones';
 import { callDuration, formatCallTime, type RideCall, useRideCall } from './useRideCall';
 
 const RING_SECONDS = 45;
+// The colours phones use for answer / hang up.
+const CALL_GREEN = '#34C759';
+const CALL_RED = '#FF3B30';
 
 /** A voice call over the internet with the other person on the ride. */
 export function CallScreen({ role }: { role: 'passenger' | 'driver' }) {
@@ -164,8 +167,8 @@ export function CallScreen({ role }: { role: 'passenger' | 'driver' }) {
 
       {c.status === 'ringing' && !amCaller && callsSupported() ? (
         <View style={styles.row}>
-          <RoundButton icon="close" label="Decline" color={colors.error} onPress={() => endCall()} />
-          <RoundButton icon="call" label="Answer" color={colors.success} onPress={answer} disabled={busy} />
+          <RoundButton icon="call" rotate label="Decline" color={CALL_RED} onPress={() => endCall()} />
+          <RoundButton icon="call" label="Answer" color={CALL_GREEN} onPress={answer} disabled={busy} pulse />
         </View>
       ) : live ? (
         <View style={styles.row}>
@@ -181,7 +184,7 @@ export function CallScreen({ role }: { role: 'passenger' | 'driver' }) {
               }}
             />
           ) : null}
-          <RoundButton icon="call" rotate label={amCaller && c.status === 'ringing' ? 'Cancel' : 'Hang up'} color={colors.error} onPress={() => endCall()} />
+          <RoundButton icon="call" rotate label={amCaller && c.status === 'ringing' ? 'Cancel' : 'Hang up'} color={CALL_RED} onPress={() => endCall()} />
         </View>
       ) : (
         <View style={styles.row}>
@@ -208,21 +211,36 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function RoundButton({ icon, label, color, iconColor = colors.white, onPress, disabled, rotate }: {
+function RoundButton({ icon, label, color, iconColor = colors.white, onPress, disabled, rotate, pulse }: {
   icon: React.ComponentProps<typeof Ionicons>['name']; label: string; color: string; iconColor?: string;
-  onPress: () => void; disabled?: boolean; rotate?: boolean;
+  onPress: () => void; disabled?: boolean; rotate?: boolean; pulse?: boolean;
 }) {
+  // Answer button "breathes" while the phone rings.
+  const [scale] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!pulse) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(scale, { toValue: 1.12, duration: 600, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(scale, { toValue: 1, duration: 600, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse, scale]);
   return (
     <View style={{ alignItems: 'center', gap: space.sm }}>
-      <Pressable
-        onPress={onPress}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        style={({ pressed }) => [styles.round, { backgroundColor: color, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }]}
-      >
-        <Ionicons name={icon} size={30} color={iconColor} style={rotate ? { transform: [{ rotate: '135deg' }] } : undefined} />
-      </Pressable>
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Pressable
+          onPress={onPress}
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          style={({ pressed }) => [styles.round, { backgroundColor: color, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }]}
+        >
+          <Ionicons name={icon} size={34} color={iconColor} style={rotate ? { transform: [{ rotate: '135deg' }] } : undefined} />
+        </Pressable>
+      </Animated.View>
       <Text style={styles.btnLabel}>{label}</Text>
     </View>
   );
@@ -238,6 +256,6 @@ const styles = StyleSheet.create({
   status: { fontFamily: fonts.semibold, fontSize: 18, color: colors.brand, marginTop: space.md, textAlign: 'center' },
   error: { fontFamily: fonts.regular, fontSize: 15, color: '#FF8A80', textAlign: 'center', marginTop: space.sm },
   row: { flexDirection: 'row', justifyContent: 'space-evenly', marginBottom: space.xl },
-  round: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+  round: { width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center' },
   btnLabel: { fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
 });

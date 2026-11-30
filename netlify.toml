@@ -56,4 +56,4 @@
     # Stops other sites from showing Lift Me inside a frame (click-jacking).
     X-Frame-Options = "DENY"
     # Location is used (pickup point, driver tracking); camera for driver document photos.
-    Permissions-Policy = "geolocation=(self), camera=(self), microphone=()"
+    Permissions-Policy = "geolocation=(self), camera=(self), microphone=(self)"

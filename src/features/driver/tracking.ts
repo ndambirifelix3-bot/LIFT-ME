@@ -12,7 +12,12 @@ import { supabase } from '@/lib/supabase';
  */
 export const DRIVER_LOCATION_TASK = 'lift-me-driver-location';
 
+let lastLoc: Location.LocationObject | null = null;
+let lastSentAt = 0;
+
 async function send(loc: Location.LocationObject) {
+  lastLoc = loc;
+  lastSentAt = Date.now();
   const { error } = await supabase.rpc('update_driver_location', {
     p_lat: loc.coords.latitude,
     p_lng: loc.coords.longitude,
@@ -29,6 +34,36 @@ if (Platform.OS !== 'web') {
 }
 
 let foregroundSub: Location.LocationSubscription | null = null;
+
+/**
+ * Web: "I'm still here" updates. Android browsers only report a new position when the phone MOVES,
+ * so a driver waiting in one spot would look switched off after 2 minutes and get no requests.
+ * Every few seconds we send the latest position again (and refresh it from the GPS now and then).
+ */
+let heartbeat: ReturnType<typeof setInterval> | null = null;
+let beats = 0;
+
+function startHeartbeat(intervalMs: number) {
+  stopHeartbeat();
+  heartbeat = setInterval(async () => {
+    if (Date.now() - lastSentAt < intervalMs - 500) return; // the GPS just reported: nothing to do
+    beats += 1;
+    if (beats % 4 === 0) {
+      // Fresh reading about once a minute; fall back to the last one if the GPS is slow.
+      const fresh = await Promise.race([
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => null),
+        new Promise<null>((r) => setTimeout(() => r(null), 8000)),
+      ]);
+      if (fresh) return void send(fresh);
+    }
+    if (lastLoc) void send(lastLoc);
+  }, intervalMs);
+}
+
+function stopHeartbeat() {
+  if (heartbeat) clearInterval(heartbeat);
+  heartbeat = null;
+}
 
 /**
  * Web only: keep the screen on while the driver is online. A browser can't send location with the
@@ -53,7 +88,11 @@ async function takeWakeLock() {
 }
 
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => void takeWakeLock());
+  document.addEventListener('visibilitychange', () => {
+    void takeWakeLock();
+    // Back on the screen: report straight away (timers were paused while hidden).
+    if (document.visibilityState === 'visible' && heartbeat && lastLoc) void send(lastLoc);
+  });
 }
 
 export type TrackingMode = 'background' | 'foreground';
@@ -101,12 +140,15 @@ export async function startDriverTracking(intervalSeconds: number): Promise<Trac
     { accuracy: Location.Accuracy.High, timeInterval: interval, distanceInterval: 15 },
     (loc) => void send(loc),
   );
+  // Native phones report on a timer by themselves; browsers need the heartbeat.
+  if (Platform.OS === 'web') startHeartbeat(Math.max(interval, 20_000));
   return 'foreground';
 }
 
 export async function stopDriverTracking() {
   foregroundSub?.remove();
   foregroundSub = null;
+  stopHeartbeat();
   wantWakeLock = false;
   await wakeLock?.release().catch(() => undefined);
   wakeLock = null;

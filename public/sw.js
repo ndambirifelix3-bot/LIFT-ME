@@ -93,7 +93,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname === '/sw.js') return;
+  if (url.pathname === '/sw.js' || url.pathname === '/precache.json') return; // always the server's latest
   event.respondWith(staleWhileRevalidate(request));
 });
 

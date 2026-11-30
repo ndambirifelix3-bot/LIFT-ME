@@ -12,6 +12,7 @@ import '@/features/driver/tracking'; // registers the background location task a
 import '@/features/pwa/pwa'; // web only: service worker + install prompt, must start early
 import { ExitGuard } from '@/features/pwa/ExitGuard';
 import { UpdateBanner } from '@/features/pwa/UpdateBanner';
+import { warmScreens } from '@/features/pwa/warmScreens';
 import '@/features/pwa/updates'; // web only: recover from old cached versions, offer updates
 import { colors } from '@/theme';
 
@@ -28,6 +29,9 @@ function RootLayout() {
         },
       }),
   );
+
+  // Web: fetch the other screens' code in the background so they open instantly.
+  useEffect(() => warmScreens(), []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => undefined);
