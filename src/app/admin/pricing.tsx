@@ -143,6 +143,8 @@ function MarketSettingsCard({ market }: { market: Market }) {
   const [methods, setMethods] = useState<Market['payment_methods']>(market.payment_methods);
   const [emergency, setEmergency] = useState((Array.isArray(market.emergency_numbers) ? market.emergency_numbers : []).join(', '));
   const [support, setSupport] = useState(market.support_phone);
+  const [whatsapp, setWhatsapp] = useState(market.support_whatsapp);
+  const [supportEmail, setSupportEmail] = useState(market.support_email);
   const [placeholder, setPlaceholder] = useState(market.prices_are_placeholder);
   const [freeDays, setFreeDays] = useState(String(market.new_driver_free_days));
   const [freeTrips, setFreeTrips] = useState(String(market.new_driver_free_trips));
@@ -172,6 +174,8 @@ function MarketSettingsCard({ market }: { market: Market }) {
       const fMax = friendMax.trim() === '' ? null : fromMoneyInput(friendMax, market.currency_decimals);
       const rMax = rewardMax.trim() === '' ? null : fromMoneyInput(rewardMax, market.currency_decimals);
       if ((friendMax.trim() && !fMax) || (rewardMax.trim() && !rMax)) throw new Error('Invite limits: enter an amount, or leave empty for no limit.');
+      if (whatsapp.trim() && !/^\+[1-9]\d{7,14}$/.test(whatsapp.trim())) throw new Error('WhatsApp: the full number with + and country code, e.g. +254748158751.');
+      if (supportEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(supportEmail.trim())) throw new Error('Support email: enter a valid email address.');
       const numbers = emergency.split(',').map((s) => s.trim()).filter(Boolean);
       if (numbers.some((x) => !/^[0-9+]{2,15}$/.test(x))) throw new Error('Emergency numbers: digits only, separated by commas.');
       const { error } = await supabase.from('markets').update({
@@ -179,6 +183,8 @@ function MarketSettingsCard({ market }: { market: Market }) {
         payment_methods: methods,
         emergency_numbers: numbers,
         support_phone: support.trim(),
+        support_whatsapp: whatsapp.trim(),
+        support_email: supportEmail.trim().toLowerCase(),
         prices_are_placeholder: placeholder,
         new_driver_free_days: +freeDays,
         new_driver_free_trips: +freeTrips,
@@ -206,6 +212,12 @@ function MarketSettingsCard({ market }: { market: Market }) {
         </View>
         <View style={{ flexGrow: 1, flexBasis: 200 }}>
           <Input label="Support phone (shown on Help page)" value={support} onChangeText={setSupport} keyboardType="phone-pad" />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 200 }}>
+          <Input label="Support WhatsApp (+ country code)" value={whatsapp} onChangeText={setWhatsapp} keyboardType="phone-pad" />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 200 }}>
+          <Input label="Support email" value={supportEmail} onChangeText={setSupportEmail} keyboardType="email-address" autoCapitalize="none" />
         </View>
       </View>
       <Text style={[type.label, { marginBottom: space.sm }]}>Launch offer for new drivers: no commission</Text>

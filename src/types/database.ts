@@ -511,7 +511,9 @@ export type Database = {
           referral_reward_max: number | null
           referral_reward_percent: number
           sort_order: number
+          support_email: string
           support_phone: string
+          support_whatsapp: string
           timezone: string
           traffic_factor: number
           updated_at: string
@@ -545,7 +547,9 @@ export type Database = {
           referral_reward_max?: number | null
           referral_reward_percent?: number
           sort_order?: number
+          support_email?: string
           support_phone?: string
+          support_whatsapp?: string
           timezone: string
           traffic_factor?: number
           updated_at?: string
@@ -579,7 +583,9 @@ export type Database = {
           referral_reward_max?: number | null
           referral_reward_percent?: number
           sort_order?: number
+          support_email?: string
           support_phone?: string
+          support_whatsapp?: string
           timezone?: string
           traffic_factor?: number
           updated_at?: string

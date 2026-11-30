@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Linking, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { z } from 'zod';
 import { Button, Card, Chip, ErrorMessage, Input, ListItem, Notice, Pill, SectionTitle, toneForStatus } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useMarket, useMyMarket } from '@/features/markets';
 import { formatDateTime } from '@/lib/format';
+import { formatPhoneForDisplay } from '@/lib/phone';
 import { supabase } from '@/lib/supabase';
-import { colors, space, type } from '@/theme';
+import { colors, fonts, radius, space, type } from '@/theme';
 
 const CATEGORIES = [
   { key: 'safety', label: 'Safety' },
@@ -72,6 +74,8 @@ export function HelpContent({ rideId }: { rideId?: string }) {
   const listed = Array.isArray(market?.emergency_numbers) ? (market.emergency_numbers as unknown[]).map(String) : [];
   const numbers = listed.length ? listed : ['112']; // 112 works on most mobile networks worldwide
   const supportPhone = market?.support_phone;
+  const whatsapp = market?.support_whatsapp;
+  const email = market?.support_email;
   const category = useWatch({ control, name: 'category' });
 
   return (
@@ -83,10 +87,35 @@ export function HelpContent({ rideId }: { rideId?: string }) {
             <Button key={n} title={`Call ${n}`} variant="danger" style={{ flex: 1, backgroundColor: colors.white }} onPress={() => Linking.openURL(`tel:${n}`)} />
           ))}
         </View>
-        {supportPhone ? (
-          <Button title={`Call Lift Me support (${supportPhone})`} variant="ghost" onPress={() => Linking.openURL(`tel:${supportPhone}`)} />
-        ) : null}
       </Card>
+
+      {supportPhone || whatsapp || email ? (
+        <>
+          <SectionTitle>Contact Lift Me</SectionTitle>
+          <Card>
+            <Text style={[type.small, { marginBottom: space.md }]}>
+              Trouble with a booking, a payment or a lost item? Reach our {market?.name ?? ''} support team.
+            </Text>
+            <View style={styles.contactRow}>
+              {supportPhone ? (
+                <ContactButton icon="call" label="Call" color="#101010" bg="#FFC107" onPress={() => Linking.openURL(`tel:${supportPhone}`)} />
+              ) : null}
+              {whatsapp ? (
+                <ContactButton
+                  icon="logo-whatsapp" label="WhatsApp" color="#FFFFFF" bg="#25D366"
+                  onPress={() => Linking.openURL(`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hello Lift Me support, ')}`)}
+                />
+              ) : null}
+              {email ? (
+                <ContactButton icon="mail" label="Email" color="#FFFFFF" bg="#3D7BF7" onPress={() => Linking.openURL(`mailto:${email}?subject=${encodeURIComponent('Lift Me help')}`)} />
+              ) : null}
+            </View>
+            {supportPhone ? <Text style={styles.contactLine}>Phone: {formatPhoneForDisplay(supportPhone)}</Text> : null}
+            {whatsapp ? <Text style={styles.contactLine}>WhatsApp: {formatPhoneForDisplay(whatsapp)}</Text> : null}
+            {email ? <Text style={styles.contactLine}>Email: {email}</Text> : null}
+          </Card>
+        </>
+      ) : null}
 
       <SectionTitle>Report a problem</SectionTitle>
       {rideId ? <Notice text="This report will be linked to your trip." /> : null}
@@ -118,3 +147,21 @@ export function HelpContent({ rideId }: { rideId?: string }) {
     </>
   );
 }
+
+function ContactButton({ icon, label, color, bg, onPress }: {
+  icon: React.ComponentProps<typeof Ionicons>['name']; label: string; color: string; bg: string; onPress: () => void;
+}) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.contactBtn, { backgroundColor: bg }, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={label}>
+      <Ionicons name={icon} size={20} color={color} />
+      <Text style={[styles.contactText, { color }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.md },
+  contactBtn: { flexGrow: 1, flexBasis: 100, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderRadius: radius.md, paddingHorizontal: space.sm },
+  contactText: { fontFamily: fonts.semibold, fontSize: 14 },
+  contactLine: { fontFamily: fonts.regular, fontSize: 14, color: colors.text, marginTop: 2 },
+});
