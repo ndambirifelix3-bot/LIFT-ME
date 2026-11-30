@@ -10,7 +10,7 @@
  * - Opening the app: latest page from the server, or the saved copy if the network is slow (see openPage).
  * Bump VERSION to force every phone to drop the old cache.
  */
-const VERSION = 'v3'; // v3: drops caches that may hold a page saved in place of a missing app file
+const VERSION = 'v4'; // v4: forces phones off copies that missed an update (2026-11-30). v3: drops caches holding a page saved in place of a missing app file
 const CACHE = `liftme-${VERSION}`;
 const PRECACHE = ['/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/brand/splash-logo.png'];
 // Last good copy of the main page (the same for every address), used when the network is slow.

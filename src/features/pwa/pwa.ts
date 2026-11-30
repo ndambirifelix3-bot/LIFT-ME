@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
+import { reloadForUpdate } from './updates';
 
 /**
  * Installable web app (PWA) support. Does nothing in the Android / iPhone apps.
@@ -35,10 +36,24 @@ if (isWeb) {
   // Only in the real website build: during development a service worker would serve stale code.
   if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
     const register = () =>
-      navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('Service worker not registered', err));
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((reg) => {
+          // Coming back to the app: ask the server whether there's a newer service worker.
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') reg.update().catch(() => undefined);
+          });
+        })
+        .catch((err) => console.warn('Service worker not registered', err));
     // This code can load after the page's `load` event has already fired; then register right away.
     if (document.readyState === 'complete') register();
     else window.addEventListener('load', register, { once: true });
+    // A new service worker took over (a new release cleared the old saved copies): reload once so the
+    // phone shows the new version now, not on the next launch. (Not on the very first install.)
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) reloadForUpdate();
+    });
   }
 }
 

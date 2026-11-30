@@ -17,11 +17,21 @@ const RELOAD_KEY = 'liftme.reloadedForUpdate';
 let updateReady = false;
 const listeners = new Set<() => void>();
 
-/** Main code file of the running app, e.g. /_expo/static/js/web/entry-abc123.js */
+/**
+ * Fingerprint of the running app: the names of ALL its code files (entry + shared), e.g.
+ * "entry-abc.js __common-def.js". A release can change only the shared file, so the entry alone isn't enough.
+ */
+const CORE = /\/(entry|__common|__expo-metro-runtime)-[a-f0-9]+\.js$/; // listed in the page; screen files load later
+export function fingerprint(names: Iterable<string>): string {
+  return [...new Set([...names].filter((n) => CORE.test(n)))].sort().join(' ');
+}
+
 function runningVersion(): string | null {
   if (!isWeb) return null;
-  const script = [...document.querySelectorAll('script[src]')].map((s) => (s as HTMLScriptElement).src).find((src) => CODE.test(src));
-  return script ? (script.match(CODE)?.[0] ?? null) : null;
+  const names = [...document.querySelectorAll('script[src]')]
+    .map((s) => (s as HTMLScriptElement).src.match(CODE)?.[0])
+    .filter((n): n is string => !!n);
+  return fingerprint(names) || null;
 }
 
 /** Reloads to fetch the newest version — at most once a minute, so a real outage can't cause a loop. */
@@ -49,7 +59,9 @@ async function checkForUpdate() {
   if (!running || updateReady) return;
   try {
     const res = await fetch('/', { cache: 'no-store' });
-    const latest = (await res.text()).match(CODE)?.[0];
+    const html = await res.text();
+    const names = [...html.matchAll(new RegExp(CODE.source, 'g'))].map((m) => m[0]);
+    const latest = fingerprint(names) || null;
     if (latest && latest !== running) {
       updateReady = true;
       listeners.forEach((l) => l());
