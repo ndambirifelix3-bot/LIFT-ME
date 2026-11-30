@@ -14,7 +14,7 @@ export default function PassengerAccount() {
   const card = useSavedCard();
   return (
     <Screen>
-      <Header title="Account" />
+      <Header title="Profile" />
       <AccountBasics />
       {cardsOffered ? (
         <>
@@ -27,6 +27,7 @@ export default function PassengerAccount() {
           />
         </>
       ) : null}
+      <ListItem icon="bookmark-outline" title="Saved places" subtitle="Home, work and favourites" onPress={() => router.push('/passenger/places')} />
       <SectionTitle>Share</SectionTitle>
       <ListItem icon="gift-outline" title="Invite friends" subtitle="Give friends a discount, get one when they ride" onPress={() => router.push('/passenger/invite')} />
       <SectionTitle>Support</SectionTitle>

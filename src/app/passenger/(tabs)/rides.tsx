@@ -11,7 +11,7 @@ export default function PassengerRides() {
 
   return (
     <Screen onRefresh={() => rides.refetch()} refreshing={rides.isRefetching}>
-      <Header title="Your rides" />
+      <Header title="Activity" subtitle="Your trips, deliveries and receipts." />
       {rides.isLoading ? <Loading /> : null}
       <ErrorMessage error={rides.error} onRetry={() => rides.refetch()} />
       {rides.data?.length === 0 ? <EmptyState icon="time-outline" title="No rides yet" message="Your trips and receipts will appear here." /> : null}

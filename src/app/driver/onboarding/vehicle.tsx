@@ -40,7 +40,8 @@ export default function VehicleDetails() {
       return new Set(data.map((x) => x.ride_type));
     },
   });
-  const types = (allTypes.data ?? []).filter((t) => !market || offered.data?.has(t.ride_type));
+  // Real vehicles only (parcel and airport jobs are done by ordinary cars and bodas).
+  const types = (allTypes.data ?? []).filter((t) => t.driver_selectable && (!market || offered.data?.has(t.ride_type)));
   const [picked, setPicked] = useState<string | null>(null);
   const rideType = picked ?? v?.ride_type ?? null;
   const [typeError, setTypeError] = useState<string | null>(null);
@@ -94,6 +95,9 @@ export default function VehicleDetails() {
       <SectionTitle>What do you drive?</SectionTitle>
       {group('motorcycle', 'Motorbike (boda)')}
       {group('car', 'Car')}
+      {group('van', 'Van (group hire)')}
+      {group('bus', 'Bus (group hire)')}
+      {group('tow_truck', 'Tow truck')}
       {typeError ? <Text style={styles.error}>{typeError}</Text> : null}
       <Text style={[type.small, { marginVertical: space.sm }]}>Our team checks this when approving your application.</Text>
       <SectionTitle>Vehicle</SectionTitle>

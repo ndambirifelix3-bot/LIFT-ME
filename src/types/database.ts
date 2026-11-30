@@ -74,6 +74,44 @@ export type Database = {
         }
         Relationships: []
       }
+      airports: {
+        Row: {
+          code: string
+          is_active: boolean
+          lat: number
+          lng: number
+          market_code: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          code: string
+          is_active?: boolean
+          lat: number
+          lng: number
+          market_code: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          code?: string
+          is_active?: boolean
+          lat?: number
+          lng?: number
+          market_code?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "airports_market_code_fkey"
+            columns: ["market_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       document_types: {
         Row: {
           code: string
@@ -662,10 +700,12 @@ export type Database = {
           countries: string[] | null
           description: string
           display_name: string
+          driver_selectable: boolean
           is_active: boolean
           is_electric: boolean
           ride_type: string
           seats: number
+          service: string
           sort_order: number
           tier: number
           updated_at: string
@@ -676,10 +716,12 @@ export type Database = {
           countries?: string[] | null
           description?: string
           display_name: string
+          driver_selectable?: boolean
           is_active?: boolean
           is_electric?: boolean
           ride_type: string
           seats?: number
+          service?: string
           sort_order?: number
           tier?: number
           updated_at?: string
@@ -690,10 +732,12 @@ export type Database = {
           countries?: string[] | null
           description?: string
           display_name?: string
+          driver_selectable?: boolean
           is_active?: boolean
           is_electric?: boolean
           ride_type?: string
           seats?: number
+          service?: string
           sort_order?: number
           tier?: number
           updated_at?: string
@@ -1278,6 +1322,8 @@ export type Database = {
           scheduled_for: string | null
           scheduled_reminded_at: string | null
           search_expires_at: string
+          service: string
+          service_details: Json
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -1321,6 +1367,8 @@ export type Database = {
           scheduled_for?: string | null
           scheduled_reminded_at?: string | null
           search_expires_at: string
+          service?: string
+          service_details?: Json
           share_token?: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
@@ -1364,6 +1412,8 @@ export type Database = {
           scheduled_for?: string | null
           scheduled_reminded_at?: string | null
           search_expires_at?: string
+          service?: string
+          service_details?: Json
           share_token?: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
@@ -1410,6 +1460,47 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "pricing"
             referencedColumns: ["ride_type"]
+          },
+        ]
+      }
+      saved_places: {
+        Row: {
+          address: string
+          created_at: string
+          id: string
+          kind: string
+          label: string
+          lat: number
+          lng: number
+          user_id: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          id?: string
+          kind: string
+          label: string
+          lat: number
+          lng: number
+          user_id?: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          label?: string
+          lat?: number
+          lng?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_places_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1661,6 +1752,8 @@ export type Database = {
           scheduled_for: string | null
           scheduled_reminded_at: string | null
           search_expires_at: string
+          service: string
+          service_details: Json
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2006,6 +2099,8 @@ export type Database = {
           scheduled_for: string | null
           scheduled_reminded_at: string | null
           search_expires_at: string
+          service: string
+          service_details: Json
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2073,6 +2168,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      clean_service_details: {
+        Args: {
+          p_details: Json
+          p_market: string
+          p_seats: number
+          p_service: string
+        }
+        Returns: Json
+      }
       complete_trip: {
         Args: { p_ride_id: string }
         Returns: {
@@ -2114,6 +2218,8 @@ export type Database = {
           scheduled_for: string | null
           scheduled_reminded_at: string | null
           search_expires_at: string
+          service: string
+          service_details: Json
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2244,6 +2350,8 @@ export type Database = {
           scheduled_for: string | null
           scheduled_reminded_at: string | null
           search_expires_at: string
+          service: string
+          service_details: Json
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2341,6 +2449,8 @@ export type Database = {
           scheduled_for: string | null
           scheduled_reminded_at: string | null
           search_expires_at: string
+          service: string
+          service_details: Json
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2397,6 +2507,8 @@ export type Database = {
           scheduled_for: string | null
           scheduled_reminded_at: string | null
           search_expires_at: string
+          service: string
+          service_details: Json
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2594,6 +2706,7 @@ export type Database = {
       request_account_deletion: { Args: never; Returns: undefined }
       request_ride: {
         Args: {
+          p_details?: Json
           p_payment_method: Database["public"]["Enums"]["payment_method"]
           p_promo_code?: string
           p_quote_id: string
@@ -2639,6 +2752,8 @@ export type Database = {
           scheduled_for: string | null
           scheduled_reminded_at: string | null
           search_expires_at: string
+          service: string
+          service_details: Json
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2847,6 +2962,8 @@ export type Database = {
           scheduled_for: string | null
           scheduled_reminded_at: string | null
           search_expires_at: string
+          service: string
+          service_details: Json
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]

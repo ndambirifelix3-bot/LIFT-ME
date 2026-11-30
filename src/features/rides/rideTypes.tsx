@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database';
 
-export type RideType = Pick<Tables<'pricing'>, 'ride_type' | 'display_name' | 'description' | 'seats' | 'vehicle_kind' | 'is_electric' | 'sort_order'>;
+export type RideType = Pick<Tables<'pricing'>, 'ride_type' | 'display_name' | 'description' | 'seats' | 'vehicle_kind' | 'is_electric' | 'sort_order' | 'service' | 'driver_selectable'>;
 
 export function useRideTypes() {
   return useQuery({
@@ -16,7 +16,7 @@ export function useRideTypes() {
     queryFn: async (): Promise<RideType[]> => {
       const { data, error } = await supabase
         .from('pricing')
-        .select('ride_type, display_name, description, seats, vehicle_kind, is_electric, sort_order')
+        .select('ride_type, display_name, description, seats, vehicle_kind, is_electric, sort_order, service, driver_selectable')
         .order('sort_order');
       if (error) throw error;
       return data;
@@ -37,7 +37,12 @@ export function fallbackName(code: string): string {
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
-export function rideTypeIcon(t: { ride_type: string; vehicle_kind?: string | null; is_electric?: boolean | null; seats?: number | null }): IconName {
+export function rideTypeIcon(t: { ride_type: string; vehicle_kind?: string | null; is_electric?: boolean | null; seats?: number | null; service?: string | null }): IconName {
+  if (t.service === 'delivery' || t.ride_type.startsWith('parcel')) return 'package-variant-closed';
+  if (t.service === 'airport' || t.ride_type.startsWith('airport')) return 'airplane';
+  if (t.vehicle_kind === 'tow_truck') return 'tow-truck';
+  if (t.vehicle_kind === 'bus') return 'bus';
+  if (t.vehicle_kind === 'van') return 'van-passenger';
   if (t.vehicle_kind === 'motorcycle') return t.is_electric ? 'motorbike-electric' : 'motorbike';
   if (t.ride_type.includes('premium')) return 'car-sports';
   if ((t.seats ?? 4) >= 5) return 'van-passenger';

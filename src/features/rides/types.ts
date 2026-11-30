@@ -12,6 +12,8 @@ export type QuoteOption = {
   /** 'car' or 'motorcycle' (boda). */
   vehicle_kind?: string;
   is_electric?: boolean;
+  /** ride | delivery | airport | towing | group */
+  service?: 'ride' | 'delivery' | 'airport' | 'towing' | 'group';
   fare: number;
   currency: string;
 };

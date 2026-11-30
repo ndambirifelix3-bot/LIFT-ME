@@ -7,6 +7,8 @@ import { Button, ErrorMessage, Header, ListItem, Screen } from '@/components';
 import { useBooking } from '@/features/booking/store';
 import { useMyLocation } from '@/features/location';
 import { newSessionToken, placeDetails, reverseGeocode, searchPlaces } from '@/features/places/api';
+import { useSavedPlaces } from '@/features/places/saved';
+import { SERVICE_CARDS } from '@/features/services/catalog';
 import { colors, fonts, radius, space, type } from '@/theme';
 
 type Field = 'pickup' | 'dropoff';
@@ -21,7 +23,9 @@ function useDebounced<T>(value: T, ms = 350) {
 }
 
 export default function WhereTo() {
-  const { pickup, dropoff, setPickup, setDropoff } = useBooking();
+  const { pickup, dropoff, setPickup, setDropoff, card } = useBooking();
+  const svc = SERVICE_CARDS[card];
+  const saved = useSavedPlaces();
   const loc = useMyLocation();
   const [focus, setFocus] = useState<Field>(pickup ? 'dropoff' : 'pickup');
   const [text, setText] = useState({ pickup: pickup?.address ?? '', dropoff: dropoff?.address ?? '' });
@@ -84,15 +88,15 @@ export default function WhereTo() {
   const ready = !!pickup && !!dropoff;
   const fields = useMemo(
     () => [
-      { key: 'pickup' as const, icon: 'ellipse' as const, placeholder: 'Pickup location' },
-      { key: 'dropoff' as const, icon: 'flag' as const, placeholder: 'Where to?' },
+      { key: 'pickup' as const, icon: 'ellipse' as const, placeholder: svc.pickupLabel },
+      { key: 'dropoff' as const, icon: 'flag' as const, placeholder: svc.dropoffLabel },
     ],
-    [],
+    [svc],
   );
 
   return (
     <Screen footer={ready ? <Button title="Next: confirm pickup" onPress={() => router.push('/passenger/confirm-pickup')} /> : undefined}>
-      <Header title="Plan your ride" back />
+      <Header title={svc.planTitle} back />
       <View style={styles.box}>
         {fields.map((f) => (
           <View key={f.key} style={[styles.field, focus === f.key && styles.fieldActive]}>
@@ -156,6 +160,29 @@ export default function WhereTo() {
         />
       ) : null}
 
+      {/* Saved places: one tap fills the field being typed in. */}
+      {!text[focus].trim() && saved.data?.length
+        ? saved.data.map((p) => (
+            <ListItem
+              key={p.id}
+              icon={p.kind === 'home' ? 'home-outline' : p.kind === 'work' ? 'briefcase-outline' : 'star-outline'}
+              title={p.label}
+              subtitle={p.address}
+              onPress={() => {
+                const value = { lat: p.lat, lng: p.lng, address: p.address };
+                if (focus === 'pickup') {
+                  pickupTouched.current = true;
+                  setPickup(value);
+                  setText((t) => ({ ...t, pickup: value.address }));
+                  setFocus('dropoff');
+                } else {
+                  setDropoff(value);
+                  setText((t) => ({ ...t, dropoff: value.address }));
+                }
+              }}
+            />
+          ))
+        : null}
       {suggestions.isFetching || choosing ? <ActivityIndicator color={colors.black} style={{ marginTop: space.lg }} /> : null}
       <ErrorMessage error={error ?? suggestions.error} />
       {(suggestions.data ?? []).map((s) => (

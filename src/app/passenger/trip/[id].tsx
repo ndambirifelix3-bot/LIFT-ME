@@ -14,6 +14,7 @@ import { colors, space, type } from '@/theme';
 import { methodLabel } from '@/features/payments/cards';
 import { cancelFeeNow } from '@/features/rides/fees';
 import { pickupLabel } from '@/features/rides/schedule';
+import { detailsSummary } from '@/features/services/details';
 
 function confirmAsync(title: string, message: string): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n\n${message}`));
@@ -163,6 +164,9 @@ export default function PassengerTrip() {
             {ride.pickup_note ? <Row label="Note" value={ride.pickup_note} /> : null}
             <Row label="Destination" value={ride.dropoff_address} />
             <Row label="Fare" value={`${formatMoney(ride.fare, ride.currency)} · ${methodLabel(ride.payment_method)}`} />
+            {detailsSummary(ride.service, ride.service_details as Record<string, unknown>).map((line) => (
+              <Text key={line} style={[type.small, { marginTop: 4 }]}>{line}</Text>
+            ))}
           </Card>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <Button title="Share trip" variant="outline" onPress={shareTrip} style={{ flex: 1 }} />

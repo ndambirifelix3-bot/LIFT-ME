@@ -274,6 +274,22 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
   the background a few seconds after start (dist/precache.json), skipped on Data Saver.
 - Call screen: green Answer (pulsing) and red hang-up buttons like a phone.
 
+## New passenger home + more services — live 2026-11-30
+- Home: map on top, sheet with Where to?, saved places (+ / Home / Work / favourites), "Get around" (Ride, Boda in
+  Kenya, Book later) and "More services" (Package delivery, Airport cab, Towing, Group hire), with Lift Me's own
+  colourful illustrations (src/components/ServiceArt.tsx). Tabs: Home, Activity, Wallet, Services, Profile.
+- Services are ride types with `pricing.service` (ride / delivery / airport / towing / group):
+  Parcel by Boda (KE), Parcel by Car, Airport Cab, Airport XL, Tow Truck, Shuttle Van (14), Shuttle Bus (33).
+  Who can take them: bodas → parcel_boda; cars → parcel_car; Lift/XL/Premium → airport_cab; XL → airport_xl;
+  tow trucks, vans and buses are their own vehicle types (drivers can register them).
+- Each service asks for its details (receiver + phone + item; flight + bags; car + problem; group size), checked by
+  the server (`clean_service_details`) and shown to the driver on the request and during the job.
+- Commissions (Admin → Pricing): delivery 15% KE / 20% US · airport 15% / 20% · towing 12% / 15% ·
+  group hire 10% / 12% · cars 12% KE · bodas 10% KE. New-driver free period applies to all.
+- **Prices for the new services are placeholders** — the client must set real ones in Admin → Pricing.
+- Airports list (table `airports`): JKIA, Wilson, Mombasa, Kisumu, Eldoret; Indianapolis, South Bend, Chicago O'Hare.
+- Saved places (table `saved_places`, private to each user): Profile → Saved places, or the Home/Work chips.
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);

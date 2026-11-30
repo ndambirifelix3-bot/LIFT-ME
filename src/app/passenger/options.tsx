@@ -10,7 +10,10 @@ import { cardLabel, useSavedCard } from '@/features/payments/cards';
 import { useReferral } from '@/features/referrals/useReferral';
 import { RideTypeIcon } from '@/features/rides/rideTypes';
 import { SchedulePicker } from '@/features/rides/SchedulePicker';
-import { pickupLabel } from '@/features/rides/schedule';
+import { pickupLabel, scheduleDays, timeSlots } from '@/features/rides/schedule';
+import { SERVICE_CARDS } from '@/features/services/catalog';
+import { DetailsForm } from '@/features/services/DetailsForm';
+import { detailsPayload, detailsProblem, type DetailsDraft } from '@/features/services/details';
 import type { Ride } from '@/features/rides/types';
 import { formatCountdown, formatDistance, formatDuration, formatMoney, secondsUntil } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
@@ -26,8 +29,14 @@ const METHOD_LABEL: Record<Method, { label: string; icon: 'cash-outline' | 'phon
 };
 
 export default function RideOptions() {
-  const { quote, pickup, dropoff, pickupNote, reset } = useBooking();
-  const [rideType, setRideType] = useState<string | null>(quote?.options[0]?.ride_type ?? null);
+  const { quote, pickup, dropoff, pickupNote, reset, card, airport } = useBooking();
+  const svc = SERVICE_CARDS[card];
+  // Only this service's vehicles (Boda card: bodas only).
+  const options = (quote?.options ?? []).filter(
+    (o) => (o.service ?? 'ride') === svc.service && (card !== 'boda' || o.vehicle_kind === 'motorcycle'),
+  );
+  const [rideType, setRideType] = useState<string | null>(options[0]?.ride_type ?? null);
+  const [details, setDetails] = useState<DetailsDraft>(() => (svc.service === 'airport' ? { luggage: '1' } : ({} as DetailsDraft)));
   const market = useMarket(quote?.market_code);
   // Only the payment methods this city offers, in the order the market lists them.
   const methods = (market?.payment_methods ?? ['cash']) as Method[];
@@ -39,7 +48,11 @@ export default function RideOptions() {
   const needsCard = method === 'card' && !savedCard.data;
   const [left, setLeft] = useState(secondsUntil(quote?.expires_at));
   // null = ride now; a time = book for later.
-  const [pickupAt, setPickupAt] = useState<Date | null>(null);
+  const [pickupAt, setPickupAt] = useState<Date | null>(() => {
+    if (card !== 'later') return null;
+    const now = new Date();
+    return timeSlots(scheduleDays(now)[0], now)[0] ?? null;
+  });
   // Promo code: checked by the server against this quote; the discount shows on each ride type.
   const [promoOpen, setPromoOpen] = useState(false);
   const [promoText, setPromoText] = useState('');
@@ -69,6 +82,7 @@ export default function RideOptions() {
         p_payment_method: method,
         p_promo_code: applied?.code,
         p_scheduled_for: pickupAt?.toISOString(),
+        p_details: (detailsPayload(svc.service, details, airport) ?? undefined) as never,
       });
       if (error) throw error;
       return data as unknown as Ride;
@@ -82,6 +96,8 @@ export default function RideOptions() {
 
   if (!quote || !pickup || !dropoff) return <Redirect href="/passenger" />;
   const expired = left <= 0;
+  const selected = options.find((o) => o.ride_type === rideType);
+  const problem = detailsProblem(svc.service, details, selected?.seats ?? 0);
 
   return (
     <Screen
@@ -92,26 +108,29 @@ export default function RideOptions() {
           <Button title="Add a card" onPress={() => router.push('/passenger/payment?from=options')} loading={savedCard.isLoading} />
         ) : (
           <Button
-            title={pickupAt ? `Book for ${pickupLabel(pickupAt)}` : `Request ${quote.options.find((o) => o.ride_type === rideType)?.display_name ?? 'ride'}`}
+            title={problem || (pickupAt ? `Book for ${pickupLabel(pickupAt)}` : `Request ${selected?.display_name ?? 'ride'}`)}
             onPress={() => request.mutate()}
             loading={request.isPending}
-            disabled={!rideType}
+            disabled={!rideType || !!problem}
           />
         )
       }
     >
-      <Header title="Choose your ride" subtitle={`${formatDistance(quote.distance_m, market?.distance_unit)} · about ${formatDuration(quote.duration_s)}`} back />
+      <Header title={svc.service === 'ride' ? 'Choose your ride' : svc.title} subtitle={`${formatDistance(quote.distance_m, market?.distance_unit)} · about ${formatDuration(quote.duration_s)}`} back />
       <Card>
-        <Row label="From" value={pickup.address} />
+        <Row label={svc.service === 'delivery' ? 'Pick up' : svc.service === 'towing' ? 'Car is at' : 'From'} value={pickup.address} />
         {pickupNote ? <Row label="Note" value={pickupNote} /> : null}
-        <Row label="To" value={dropoff.address} />
+        <Row label={svc.service === 'delivery' ? 'Deliver to' : 'To'} value={dropoff.address} />
       </Card>
 
       <SectionTitle>When</SectionTitle>
       <SchedulePicker value={pickupAt} onChange={setPickupAt} />
       <View style={{ height: space.md }} />
 
-      {quote.options.map((o) => {
+      {!options.length ? (
+        <Notice tone="error" text={`${svc.title} isn’t available in this area yet. Try another service.`} />
+      ) : null}
+      {options.map((o) => {
         const selected = o.ride_type === rideType;
         return (
           <Pressable
@@ -128,7 +147,7 @@ export default function RideOptions() {
                 {o.is_electric ? <Text style={styles.electric}>⚡ Electric</Text> : null}
               </View>
               <Text style={[styles.optSub, selected && { color: colors.ivory }]}>
-                {o.description} · {o.seats === 1 ? '1 passenger' : `${o.seats} seats`}
+                {o.description}{o.service === 'ride' || o.service === 'airport' || o.service === 'group' ? ` · ${o.seats === 1 ? '1 passenger' : `${o.seats} seats`}` : ''}
               </Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
@@ -143,7 +162,9 @@ export default function RideOptions() {
         );
       })}
 
-      {quote.options.find((o) => o.ride_type === rideType)?.vehicle_kind === 'motorcycle' ? (
+      <DetailsForm service={svc.service} value={details} onChange={setDetails} airport={airport} seats={selected?.seats ?? 0} />
+
+      {selected?.vehicle_kind === 'motorcycle' && svc.service === 'ride' ? (
         <Notice text="Boda: one passenger, light luggage only. Your rider will give you a helmet — please wear it." />
       ) : null}
 

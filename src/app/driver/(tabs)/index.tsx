@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { MessageButton } from '@/features/chat/MessageButton';
 import { CallButton } from '@/features/calls/CallButton';
+import { detailsSummary } from '@/features/services/details';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -202,6 +203,9 @@ function Offers({ uid }: { uid: string }) {
               <Text style={type.body}><Text style={{ fontFamily: fonts.semibold }}>Pickup: </Text>{r.pickup_address}</Text>
               {r.pickup_note ? <Text style={type.small}>Note: {r.pickup_note}</Text> : null}
               <Text style={type.body}><Text style={{ fontFamily: fonts.semibold }}>To: </Text>{r.dropoff_address}</Text>
+              {detailsSummary(r.service, r.service_details as Record<string, unknown>).map((line) => (
+                <Text key={line} style={[type.small, { color: colors.text }]}>{line}</Text>
+              ))}
             </View>
             <View style={{ flexDirection: 'row', gap: space.sm }}>
               <Button title="Decline" variant="outline" style={{ flex: 1 }} onPress={() => decline.mutate(r.id)} disabled={accept.isPending} />
@@ -254,6 +258,9 @@ function ActiveRide({ ride }: { ride: Ride }) {
         <Row label="Pickup" value={r.pickup_address} />
         {r.pickup_note ? <Row label="Note" value={r.pickup_note} /> : null}
         <Row label="Drop-off" value={r.dropoff_address} />
+        {detailsSummary(r.service, r.service_details as Record<string, unknown>).map((line) => (
+          <Text key={line} style={[type.small, { color: colors.text, marginTop: 4 }]}>{line}</Text>
+        ))}
         <Row label="Payment" value={methodLabel(r.payment_method)} />
       </Card>
       <View style={{ borderRadius: 16, overflow: 'hidden', marginBottom: space.md }}>
