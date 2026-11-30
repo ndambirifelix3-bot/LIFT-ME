@@ -48,6 +48,23 @@ export function reloadForUpdate(): boolean {
   return true;
 }
 
+/**
+ * The "Update now" button: drop the saved copy of the old page (so the reload can't open it again),
+ * ask for the newest service worker, then reload. The login stays (it's kept in the browser).
+ */
+export async function applyUpdate(): Promise<void> {
+  if (!isWeb) return;
+  try {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('liftme-')).map(async (k) => (await caches.open(k)).delete('/__liftme-shell')));
+    const reg = await navigator.serviceWorker?.getRegistration();
+    await Promise.race([reg?.update(), new Promise((r) => setTimeout(r, 3000))]);
+  } catch {
+    // no service worker or cache: a plain reload still gets the new version
+  }
+  window.location.reload();
+}
+
 /** True for "a part of the app could not be loaded" errors (old version asking for a removed file). */
 export function isStaleCodeError(err: unknown): boolean {
   const msg = String((err as { message?: string })?.message ?? err ?? '');
@@ -88,7 +105,8 @@ if (isWeb && process.env.NODE_ENV === 'production') {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkForUpdate();
   });
-  setInterval(checkForUpdate, 15 * 60 * 1000);
+  // A small request (the page is a few KB), so checking often is cheap.
+  setInterval(() => document.visibilityState === 'visible' && checkForUpdate(), 2 * 60 * 1000);
   setTimeout(checkForUpdate, 20_000);
 }
 
