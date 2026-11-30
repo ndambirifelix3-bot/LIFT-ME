@@ -39,5 +39,6 @@ done
 "${PSQL[@]}" -f "$HERE/scheduled_rides.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_chat.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_calls.test.sql" >/dev/null
+"${PSQL[@]}" -f "$HERE/services.test.sql" >/dev/null
 bash "$HERE/concurrent_accept.test.sh" "$PORT"
 echo "ALL DATABASE TESTS PASSED"

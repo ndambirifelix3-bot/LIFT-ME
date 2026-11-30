@@ -10,7 +10,7 @@ insert into auth.users (id, phone) values
   ('00000000-0000-0000-0000-0000000000a3', '254700000003');  -- passenger
 
 -- ===================== CATALOGUE =====================
-select t.ok((select string_agg(ride_type, ',' order by sort_order) from public.pricing)
+select t.ok((select string_agg(ride_type, ',' order by sort_order) from public.pricing where service = 'ride')
             = 'boda_electric,boda,lift_mini,lift,lift_xl,lift_premium', 'six ride types, cheapest first');
 select t.ok((select vehicle_kind from public.pricing where ride_type = 'boda_electric') = 'motorcycle'
             and (select is_electric from public.pricing where ride_type = 'boda_electric'), 'Boda Electric is an electric motorbike');
@@ -66,7 +66,7 @@ update public.driver_locations set location = public.make_point(-1.2870, 36.8180
 -- ===================== WHO GETS WHICH REQUEST =====================
 create temp table vq as
   select * from public.create_quote('00000000-0000-0000-0000-0000000000a3', -1.2864, 36.8172, 'CBD', null, -1.30, 36.79, 'Kilimani', 4000, 600, null);
-select t.ok((select count(*) from jsonb_array_elements((select options from vq))) = 6, 'Nairobi quote offers all six ride types');
+select t.ok((select count(*) from jsonb_array_elements((select options from vq)) o where o ->> 'service' = 'ride') = 6, 'Nairobi quote offers all six ride types');
 select t.ok((select o ->> 'vehicle_kind' from jsonb_array_elements((select options from vq)) o where o ->> 'ride_type' = 'boda') = 'motorcycle',
             'quote options say which are motorbikes');
 grant select on vq to authenticated;
