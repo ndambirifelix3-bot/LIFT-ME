@@ -94,7 +94,7 @@ export function HelpContent({ rideId }: { rideId?: string }) {
           <SectionTitle>Contact Lift Me</SectionTitle>
           <Card>
             <Text style={[type.small, { marginBottom: space.md }]}>
-              Trouble with a booking, a payment or a lost item? Reach our {market?.name ?? ''} support team.
+              Trouble with a booking, a payment or a lost item? Reach our support team.
             </Text>
             <View style={styles.contactRow}>
               {supportPhone ? (
