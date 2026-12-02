@@ -301,6 +301,17 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
 - Fixed: finishing a trip showed "Something went wrong" (home + summary opened the same live channel name).
 - Tests: `ride_codes.test.sql`; run_local.sh switches the codes off for the older tests.
 
+## Drivers pay by Paybill + cash-trip owed amount — live 2026-12-02 (sandbox; hidden until the Paybill number is set)
+- **After each cash trip** the driver gets a notification ("KES X commission on your cash trip. You now owe Lift Me KES Y")
+  and the trip summary shows the commission added and the new total owed (or "no commission" on the welcome offer).
+- **Paying by Paybill:** Earnings shows Lift Me's Paybill number and the account number = the driver's phone (07…).
+  Safaricom calls `paybill-confirm`; `record_paybill_payment` finds the driver by that phone, lowers the balance and
+  sends "Payment received ✅". Duplicate callbacks are counted once.
+- **Wrong account number:** the payment waits in Admin → Paybill payments; the admin types the driver's phone to assign it.
+- **To switch on:** Admin → Pricing → Kenya → "M-Pesa Paybill for drivers". Then register the URLs once on the live Paybill
+  (`paybill-admin` action `register`) — needs the client's Paybill and live Daraja keys (M-Pesa is sandbox-only for now).
+- Tested: DB tests; sandbox URL registration accepted by Safaricom; live matching + push checked on the test driver (then reversed).
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);
