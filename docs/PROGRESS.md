@@ -290,6 +290,17 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
 - Airports list (table `airports`): JKIA, Wilson, Mombasa, Kisumu, Eldoret; Indianapolis, South Bend, Chicago O'Hare.
 - Saved places (table `saved_places`, private to each user): Profile → Saved places, or the Home/Work chips.
 
+## Safety codes + fixes — live 2026-12-02
+- **Ride PIN:** every ride gets a 4-digit PIN (table `ride_secrets`, readable only by the passenger/admins). The rider sees
+  it above the map while the driver is on the way; the driver types it to start (`start_trip_with_pin`). `start_trip`
+  without a PIN is refused (`ride_pin_needed`) where the country requires it.
+- **Delivery code:** package deliveries get a 4-digit code for the receiver; the sender sends it by WhatsApp/SMS from the
+  trip screen; the driver types it to finish (`complete_delivery`). The old body is `complete_trip_unchecked` (internal).
+- 10 wrong tries lock that code (driver contacts support). Admin → Pricing → country: switches for both (on in KE + US).
+- Fixed: signed-out screens never received their data (start-up "no session" wiped loading queries).
+- Fixed: finishing a trip showed "Something went wrong" (home + summary opened the same live channel name).
+- Tests: `ride_codes.test.sql`; run_local.sh switches the codes off for the older tests.
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);

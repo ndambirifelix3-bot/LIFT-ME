@@ -231,8 +231,10 @@ function ActiveRide({ ride }: { ride: Ride }) {
   const r = details.data?.ride ?? ride;
   const passenger = details.data?.passenger;
   const queryClient = useQueryClient();
-  // After a code is accepted: reload the ride and the driver's lists (same as the other ride buttons).
-  const refreshRide = () => queryClient.invalidateQueries();
+  // After a code is accepted: reload the ride and the driver's lists (same keys as the other ride buttons).
+  const refreshRide = () => {
+    for (const key of ['ride', 'active-ride', 'ride-history', 'offers', 'earnings', 'wallet']) queryClient.invalidateQueries({ queryKey: [key] });
+  };
   const toPickup = r.status === 'accepted' || r.status === 'arrived';
   const target = toPickup ? { lat: r.pickup_lat, lng: r.pickup_lng } : { lat: r.dropoff_lat, lng: r.dropoff_lng };
   const error = arrived.error ?? start.error ?? complete.error ?? cancel.error;

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { supabase } from '@/lib/supabase';
 import { ACTIVE_STATUSES, type RideDetails } from './types';
 
@@ -22,11 +22,13 @@ export function useRideDetails(rideId: string | undefined, opts?: { poll?: numbe
  */
 export function useRideRealtime(rideId: string | undefined, driverId: string | null | undefined) {
   const queryClient = useQueryClient();
+  // Own channel name per screen: the home screen and the trip summary can both be open at once.
+  const instance = useId();
   useEffect(() => {
     if (!rideId) return;
     const refresh = () => queryClient.invalidateQueries({ queryKey: ['ride', rideId] });
     let channel = supabase
-      .channel(`ride-${rideId}`)
+      .channel(`ride-${rideId}-${instance}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rides', filter: `id=eq.${rideId}` }, refresh)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'payments', filter: `ride_id=eq.${rideId}` }, refresh);
     if (driverId) {
@@ -40,7 +42,7 @@ export function useRideRealtime(rideId: string | undefined, driverId: string | n
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [rideId, driverId, queryClient]);
+  }, [rideId, driverId, queryClient, instance]);
 }
 
 export function useActiveRide(userId: string | undefined, as: 'passenger' | 'driver') {

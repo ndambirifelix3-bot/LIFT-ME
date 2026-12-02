@@ -3,7 +3,8 @@ import { useEffect, useId } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database';
 
-export type RideCall = Tables<'ride_calls'>;
+// Without the helper functions the type generator lists as columns.
+export type RideCall = Omit<Tables<'ride_calls'>, 'call_caller_label' | 'call_url' | 'mark_call_missed'>;
 
 /** One call, kept live (answered / declined / ended by the other phone). */
 export function useRideCall(callId: string | undefined) {

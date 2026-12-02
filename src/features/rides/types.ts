@@ -1,6 +1,9 @@
 import type { Tables } from '@/types/database';
 
-export type Ride = Tables<'rides'>;
+// Helper functions that take a ride (e.g. ride_money) show up as extra "columns" in the generated types;
+// they are not part of a ride row the app reads.
+type RideHelpers = 'delivery_code_needed' | 'ride_commission_percent' | 'ride_money' | 'ride_pickup_time_text' | 'ride_pin_needed';
+export type Ride = Omit<Tables<'rides'>, RideHelpers>;
 export type RideStatus = Ride['status'];
 export type Payment = Tables<'payments'>;
 

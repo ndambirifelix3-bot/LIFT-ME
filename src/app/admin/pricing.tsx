@@ -146,6 +146,8 @@ function MarketSettingsCard({ market }: { market: Market }) {
   const [whatsapp, setWhatsapp] = useState(market.support_whatsapp);
   const [supportEmail, setSupportEmail] = useState(market.support_email);
   const [placeholder, setPlaceholder] = useState(market.prices_are_placeholder);
+  const [ridePin, setRidePin] = useState(market.ride_pin_required);
+  const [deliveryCode, setDeliveryCode] = useState(market.delivery_code_required);
   const [freeDays, setFreeDays] = useState(String(market.new_driver_free_days));
   const [freeTrips, setFreeTrips] = useState(String(market.new_driver_free_trips));
   const [cancelFee, setCancelFee] = useState(toMoneyInput(market.cancellation_fee, market.currency_decimals));
@@ -186,6 +188,8 @@ function MarketSettingsCard({ market }: { market: Market }) {
         support_whatsapp: whatsapp.trim(),
         support_email: supportEmail.trim().toLowerCase(),
         prices_are_placeholder: placeholder,
+        ride_pin_required: ridePin,
+        delivery_code_required: deliveryCode,
         new_driver_free_days: +freeDays,
         new_driver_free_trips: +freeTrips,
         cancellation_fee: fee,
@@ -275,6 +279,15 @@ function MarketSettingsCard({ market }: { market: Market }) {
             onPress={() => setMethods((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]))}
           />
         ))}
+      </View>
+      <Text style={[type.label, { marginBottom: space.sm }]}>Safety codes</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm }}>
+        <Switch value={ridePin} onValueChange={setRidePin} {...switchColors} />
+        <Text style={[type.body, { flexShrink: 1 }]}>Ride PIN: the driver enters the passenger’s 4-digit PIN to start the trip</Text>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.lg }}>
+        <Switch value={deliveryCode} onValueChange={setDeliveryCode} {...switchColors} />
+        <Text style={[type.body, { flexShrink: 1 }]}>Delivery code: the driver enters the receiver’s code to finish a delivery</Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.lg }}>
         <Switch value={placeholder} onValueChange={setPlaceholder} {...switchColors} />

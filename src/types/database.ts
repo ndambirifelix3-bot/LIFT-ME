@@ -19,16 +19,17 @@ export type Database = {
           action: string
           admin_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: number
           target_id: string | null
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: never
           target_id?: string | null
           target_type: string
@@ -37,7 +38,7 @@ export type Database = {
           action?: string
           admin_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: never
           target_id?: string | null
           target_type?: string
@@ -50,16 +51,17 @@ export type Database = {
           error: string | null
           id: number
           kind: string
-          payload: Json
+          payload: NonNullable<Json>
           recipients: string[] | null
           sent_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
           id?: never
           kind: string
-          payload?: Json
+          payload?: NonNullable<Json>
           recipients?: string[] | null
           sent_at?: string | null
         }
@@ -68,7 +70,7 @@ export type Database = {
           error?: string | null
           id?: never
           kind?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           recipients?: string[] | null
           sent_at?: string | null
         }
@@ -84,6 +86,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           is_active?: boolean
@@ -123,6 +126,7 @@ export type Database = {
           required: boolean
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           country_iso?: string | null
@@ -157,6 +161,7 @@ export type Database = {
           reminded_on: string | null
           uploaded_at: string
         }
+        ComputedFields: never
         Insert: {
           doc_type: string
           driver_id: string
@@ -210,6 +215,7 @@ export type Database = {
           reference: string | null
           ride_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance_after?: number
@@ -267,6 +273,7 @@ export type Database = {
           location: unknown
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           driver_id: string
           heading?: number | null
@@ -307,6 +314,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payment_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           checkout_request_id?: string | null
@@ -370,6 +378,7 @@ export type Database = {
           submitted_at: string | null
           wallet_balance: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -442,6 +451,7 @@ export type Database = {
           ride_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_fare: number
           commission_percent?: number | null
@@ -493,10 +503,11 @@ export type Database = {
           created_at: string
           currency: string
           currency_decimals: number
+          delivery_code_required: boolean
           distance_unit: string
           driver_debt_limit: number | null
           driver_payment_instructions: string
-          emergency_numbers: Json
+          emergency_numbers: NonNullable<Json>
           is_active: boolean
           max_trip_distance_m: number | null
           name: string
@@ -510,6 +521,7 @@ export type Database = {
           referral_friend_percent: number
           referral_reward_max: number | null
           referral_reward_percent: number
+          ride_pin_required: boolean
           sort_order: number
           support_email: string
           support_phone: string
@@ -518,6 +530,7 @@ export type Database = {
           traffic_factor: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cancellation_fee?: number
           cancellation_free_seconds?: number
@@ -529,10 +542,11 @@ export type Database = {
           created_at?: string
           currency: string
           currency_decimals?: number
+          delivery_code_required?: boolean
           distance_unit?: string
           driver_debt_limit?: number | null
           driver_payment_instructions?: string
-          emergency_numbers?: Json
+          emergency_numbers?: NonNullable<Json>
           is_active?: boolean
           max_trip_distance_m?: number | null
           name: string
@@ -546,6 +560,7 @@ export type Database = {
           referral_friend_percent?: number
           referral_reward_max?: number | null
           referral_reward_percent?: number
+          ride_pin_required?: boolean
           sort_order?: number
           support_email?: string
           support_phone?: string
@@ -565,10 +580,11 @@ export type Database = {
           created_at?: string
           currency?: string
           currency_decimals?: number
+          delivery_code_required?: boolean
           distance_unit?: string
           driver_debt_limit?: number | null
           driver_payment_instructions?: string
-          emergency_numbers?: Json
+          emergency_numbers?: NonNullable<Json>
           is_active?: boolean
           max_trip_distance_m?: number | null
           name?: string
@@ -582,6 +598,7 @@ export type Database = {
           referral_friend_percent?: number
           referral_reward_max?: number | null
           referral_reward_percent?: number
+          ride_pin_required?: boolean
           sort_order?: number
           support_email?: string
           support_phone?: string
@@ -596,19 +613,20 @@ export type Database = {
         Row: {
           checkout_request_id: string | null
           id: number
-          payload: Json
+          payload: NonNullable<Json>
           received_at: string
         }
+        ComputedFields: never
         Insert: {
           checkout_request_id?: string | null
           id?: never
-          payload: Json
+          payload: NonNullable<Json>
           received_at?: string
         }
         Update: {
           checkout_request_id?: string | null
           id?: never
-          payload?: Json
+          payload?: NonNullable<Json>
           received_at?: string
         }
         Relationships: []
@@ -637,6 +655,7 @@ export type Database = {
           stripe_payment_intent_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           card_brand?: string | null
@@ -717,6 +736,7 @@ export type Database = {
           updated_at: string
           vehicle_kind: string
         }
+        ComputedFields: never
         Insert: {
           can_take?: string[]
           countries?: string[] | null
@@ -763,6 +783,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
           role_chosen: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delete_requested_at?: string | null
@@ -805,6 +826,7 @@ export type Database = {
           starts_at: string
           uses_per_passenger: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -872,6 +894,7 @@ export type Database = {
           vapid_private_key: string | null
           vapid_public_key: string | null
         }
+        ComputedFields: never
         Insert: {
           function_url?: string | null
           id?: boolean
@@ -903,6 +926,7 @@ export type Database = {
           url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -948,6 +972,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -989,7 +1014,7 @@ export type Database = {
           expires_at: string
           id: string
           market_code: string
-          options: Json
+          options: NonNullable<Json>
           passenger_id: string
           pickup: unknown
           pickup_address: string
@@ -997,6 +1022,7 @@ export type Database = {
           polyline: string | null
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency: string
@@ -1007,7 +1033,7 @@ export type Database = {
           expires_at: string
           id?: string
           market_code: string
-          options: Json
+          options: NonNullable<Json>
           passenger_id: string
           pickup: unknown
           pickup_address: string
@@ -1025,7 +1051,7 @@ export type Database = {
           expires_at?: string
           id?: string
           market_code?: string
-          options?: Json
+          options?: NonNullable<Json>
           passenger_id?: string
           pickup?: unknown
           pickup_address?: string
@@ -1060,6 +1086,7 @@ export type Database = {
           ride_id: string
           stars: number
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -1113,7 +1140,11 @@ export type Database = {
           id: string
           ride_id: string
           status: string
+          call_caller_label: string | null
+          call_url: string | null
+          mark_call_missed: undefined | null
         }
+        ComputedFields: "call_caller_label" | "call_url" | "mark_call_missed"
         Insert: {
           answered_at?: string | null
           callee_id: string
@@ -1171,6 +1202,7 @@ export type Database = {
           ride_id: string
           to_status: Database["public"]["Enums"]["ride_status"]
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           actor_role: string
@@ -1211,6 +1243,7 @@ export type Database = {
           sender_id: string
           sender_role: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -1255,6 +1288,7 @@ export type Database = {
           response: Database["public"]["Enums"]["offer_response"]
           ride_id: string
         }
+        ComputedFields: never
         Insert: {
           driver_id: string
           expires_at: string
@@ -1283,6 +1317,49 @@ export type Database = {
             foreignKeyName: "ride_offers_ride_id_fkey"
             columns: ["ride_id"]
             isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_secrets: {
+        Row: {
+          code_attempts: number
+          delivery_code: string | null
+          passenger_id: string
+          pin_attempts: number
+          ride_id: string
+          start_pin: string
+        }
+        ComputedFields: never
+        Insert: {
+          code_attempts?: number
+          delivery_code?: string | null
+          passenger_id: string
+          pin_attempts?: number
+          ride_id: string
+          start_pin: string
+        }
+        Update: {
+          code_attempts?: number
+          delivery_code?: string | null
+          passenger_id?: string
+          pin_attempts?: number
+          ride_id?: string
+          start_pin?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_secrets_passenger_id_fkey"
+            columns: ["passenger_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_secrets_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: true
             referencedRelation: "rides"
             referencedColumns: ["id"]
           },
@@ -1329,11 +1406,22 @@ export type Database = {
           scheduled_reminded_at: string | null
           search_expires_at: string
           service: string
-          service_details: Json
+          service_details: NonNullable<Json>
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          delivery_code_needed: boolean | null
+          ride_commission_percent: number | null
+          ride_money: string | null
+          ride_pickup_time_text: string | null
+          ride_pin_needed: boolean | null
         }
+        ComputedFields:
+          | "delivery_code_needed"
+          | "ride_commission_percent"
+          | "ride_money"
+          | "ride_pickup_time_text"
+          | "ride_pin_needed"
         Insert: {
           accepted_at?: string | null
           arrived_at?: string | null
@@ -1374,7 +1462,7 @@ export type Database = {
           scheduled_reminded_at?: string | null
           search_expires_at: string
           service?: string
-          service_details?: Json
+          service_details?: NonNullable<Json>
           share_token?: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
@@ -1419,7 +1507,7 @@ export type Database = {
           scheduled_reminded_at?: string | null
           search_expires_at?: string
           service?: string
-          service_details?: Json
+          service_details?: NonNullable<Json>
           share_token?: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
@@ -1480,6 +1568,7 @@ export type Database = {
           lng: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
@@ -1519,6 +1608,7 @@ export type Database = {
           market_code: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           area: unknown
           created_at?: string
@@ -1550,19 +1640,20 @@ export type Database = {
           description: string | null
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           description?: string | null
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1577,6 +1668,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           card_brand?: string | null
           card_exp_month?: number | null
@@ -1619,6 +1711,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           category: string
@@ -1671,6 +1764,7 @@ export type Database = {
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           colour: string
           created_at?: string
@@ -1759,7 +1853,7 @@ export type Database = {
           scheduled_reminded_at: string | null
           search_expires_at: string
           service: string
-          service_details: Json
+          service_details: NonNullable<Json>
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -1898,7 +1992,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      admin_send_test_email: { Args: never; Returns: undefined }
+      admin_send_test_email: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       admin_set_driver_market: {
         Args: { p_driver_id: string; p_market_code: string }
         Returns: {
@@ -2025,7 +2122,7 @@ export type Database = {
         }
       }
       assert_active_user: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           delete_requested_at: string | null
@@ -2044,7 +2141,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      auto_offline_quiet_drivers: { Args: never; Returns: number }
+      auto_offline_quiet_drivers: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       average_rating: { Args: { p_user_id: string }; Returns: number }
       calculate_fare: {
         Args: {
@@ -2056,11 +2156,21 @@ export type Database = {
         Returns: number
       }
       call_caller_label: {
-        Args: { c: Database["public"]["Tables"]["ride_calls"]["Row"] }
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["ride_calls"]["Row"],
+            Database["public"]["Tables"]["ride_calls"]["ComputedFields"]
+          >
+        }
         Returns: string
       }
       call_url: {
-        Args: { c: Database["public"]["Tables"]["ride_calls"]["Row"] }
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["ride_calls"]["Row"],
+            Database["public"]["Tables"]["ride_calls"]["ComputedFields"]
+          >
+        }
         Returns: string
       }
       can_use_call_channel: { Args: { p_topic: string }; Returns: boolean }
@@ -2106,7 +2216,7 @@ export type Database = {
           scheduled_reminded_at: string | null
           search_expires_at: string
           service: string
-          service_details: Json
+          service_details: NonNullable<Json>
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2183,6 +2293,10 @@ export type Database = {
         }
         Returns: Json
       }
+      complete_delivery: {
+        Args: { p_code: string; p_ride_id: string }
+        Returns: Json
+      }
       complete_trip: {
         Args: { p_ride_id: string }
         Returns: {
@@ -2225,7 +2339,61 @@ export type Database = {
           scheduled_reminded_at: string | null
           search_expires_at: string
           service: string
-          service_details: Json
+          service_details: NonNullable<Json>
+          share_token: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["ride_status"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rides"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      complete_trip_unchecked: {
+        Args: { p_ride_id: string }
+        Returns: {
+          accepted_at: string | null
+          arrived_at: string | null
+          cancel_reason: string | null
+          cancellation_fee: number
+          cancelled_at: string | null
+          cancelled_by: Database["public"]["Enums"]["user_role"] | null
+          commission_percent: number | null
+          commission_waived: boolean
+          completed_at: string | null
+          currency: string
+          distance_m: number
+          driver_earnings: number | null
+          driver_id: string | null
+          dropoff: unknown
+          dropoff_address: string
+          dropoff_lat: number
+          dropoff_lng: number
+          duration_s: number
+          fare: number
+          id: string
+          market_code: string
+          passenger_id: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          pickup: unknown
+          pickup_address: string
+          pickup_lat: number
+          pickup_lng: number
+          pickup_note: string | null
+          platform_commission: number | null
+          polyline: string | null
+          promo_code: string | null
+          promo_discount: number
+          quote_id: string | null
+          requested_at: string
+          ride_type: string
+          scheduled_for: string | null
+          scheduled_reminded_at: string | null
+          search_expires_at: string
+          service: string
+          service_details: NonNullable<Json>
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2293,7 +2461,7 @@ export type Database = {
           expires_at: string
           id: string
           market_code: string
-          options: Json
+          options: NonNullable<Json>
           passenger_id: string
           pickup: unknown
           pickup_address: string
@@ -2309,12 +2477,24 @@ export type Database = {
         }
       }
       current_user_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
       }
       decline_ride: { Args: { p_ride_id: string }; Returns: undefined }
+      delivery_code_needed: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["rides"]["Row"],
+            Database["public"]["Tables"]["rides"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       dispatch_ride: { Args: { p_ride_id: string }; Returns: number }
-      document_expiry_check: { Args: never; Returns: number }
+      document_expiry_check: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       driver_arrived: {
         Args: { p_ride_id: string }
         Returns: {
@@ -2357,7 +2537,7 @@ export type Database = {
           scheduled_reminded_at: string | null
           search_expires_at: string
           service: string
-          service_details: Json
+          service_details: NonNullable<Json>
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2369,8 +2549,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      driver_can_edit_application: { Args: never; Returns: boolean }
-      driver_can_renew_documents: { Args: never; Returns: boolean }
+      driver_can_edit_application: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      driver_can_renew_documents: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       driver_debt_limit: { Args: { p_driver_id: string }; Returns: number }
       driver_expired_documents: {
         Args: { p_driver_id: string }
@@ -2456,7 +2642,7 @@ export type Database = {
           scheduled_reminded_at: string | null
           search_expires_at: string
           service: string
-          service_details: Json
+          service_details: NonNullable<Json>
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2514,7 +2700,7 @@ export type Database = {
           scheduled_reminded_at: string | null
           search_expires_at: string
           service: string
-          service_details: Json
+          service_details: NonNullable<Json>
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2546,18 +2732,24 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      expire_ringing_calls: { Args: never; Returns: number }
-      expire_searching_rides: { Args: never; Returns: number }
+      expire_ringing_calls: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      expire_searching_rides: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       format_money: {
         Args: { p_amount: number; p_currency: string; p_decimals: number }
         Returns: string
       }
-      get_driver_earnings: { Args: never; Returns: Json }
-      get_my_referral: { Args: never; Returns: Json }
-      get_my_wallet: { Args: never; Returns: Json }
+      get_driver_earnings: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_my_referral: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_my_wallet: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ride_details: { Args: { p_ride_id: string }; Returns: Json }
       get_shared_trip: { Args: { p_token: string }; Returns: Json }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       ledger_cash_commission: {
         Args: { p_ride_id: string }
         Returns: undefined
@@ -2584,7 +2776,12 @@ export type Database = {
       }
       make_point: { Args: { p_lat: number; p_lng: number }; Returns: unknown }
       mark_call_missed: {
-        Args: { c: Database["public"]["Tables"]["ride_calls"]["Row"] }
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["ride_calls"]["Row"],
+            Database["public"]["Tables"]["ride_calls"]["ComputedFields"]
+          >
+        }
         Returns: undefined
       }
       mark_ride_messages_read: { Args: { p_ride_id: string }; Returns: number }
@@ -2593,7 +2790,7 @@ export type Database = {
         Returns: string
       }
       market_centers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           country_iso: string
@@ -2634,7 +2831,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      mpesa_recheck_dispatch: { Args: never; Returns: undefined }
+      mpesa_recheck_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       point_in_service_area: {
         Args: { p_lat: number; p_lng: number }
         Returns: boolean
@@ -2662,6 +2862,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      random_code4: { Args: Record<PropertyKey, never>; Returns: string }
       rate_ride: {
         Args: { p_comment?: string; p_ride_id: string; p_stars: number }
         Returns: {
@@ -2709,7 +2910,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      request_account_deletion: { Args: never; Returns: undefined }
+      request_account_deletion: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       request_ride: {
         Args: {
           p_details?: Json
@@ -2759,7 +2963,7 @@ export type Database = {
           scheduled_reminded_at: string | null
           search_expires_at: string
           service: string
-          service_details: Json
+          service_details: NonNullable<Json>
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2791,16 +2995,40 @@ export type Database = {
         }
       }
       ride_commission_percent: {
-        Args: { p_ride: Database["public"]["Tables"]["rides"]["Row"] }
+        Args: {
+          p_ride: Omit<
+            Database["public"]["Tables"]["rides"]["Row"],
+            Database["public"]["Tables"]["rides"]["ComputedFields"]
+          >
+        }
         Returns: number
       }
       ride_money: {
-        Args: { r: Database["public"]["Tables"]["rides"]["Row"] }
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["rides"]["Row"],
+            Database["public"]["Tables"]["rides"]["ComputedFields"]
+          >
+        }
         Returns: string
       }
       ride_pickup_time_text: {
-        Args: { p_ride: Database["public"]["Tables"]["rides"]["Row"] }
+        Args: {
+          p_ride: Omit<
+            Database["public"]["Tables"]["rides"]["Row"],
+            Database["public"]["Tables"]["rides"]["ComputedFields"]
+          >
+        }
         Returns: string
+      }
+      ride_pin_needed: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["rides"]["Row"],
+            Database["public"]["Tables"]["rides"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
       }
       ride_transition_allowed: {
         Args: {
@@ -2819,7 +3047,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      scheduled_rides_tick: { Args: never; Returns: number }
+      scheduled_rides_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       send_ride_message: {
         Args: { p_body: string; p_ride_id: string }
         Returns: {
@@ -2969,7 +3200,7 @@ export type Database = {
           scheduled_reminded_at: string | null
           search_expires_at: string
           service: string
-          service_details: Json
+          service_details: NonNullable<Json>
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
@@ -2981,8 +3212,12 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      start_trip_with_pin: {
+        Args: { p_pin: string; p_ride_id: string }
+        Returns: Json
+      }
       submit_driver_application: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string | null

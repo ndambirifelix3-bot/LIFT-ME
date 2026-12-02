@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database';
 
@@ -33,10 +33,11 @@ export function useMyDriver(userId: string | undefined) {
 /** Incoming requests for this driver (live + polling fallback for weak internet). */
 export function useOffers(userId: string | undefined, enabled: boolean) {
   const queryClient = useQueryClient();
+  const instance = useId(); // own channel name per screen using it
   useEffect(() => {
     if (!userId || !enabled) return;
     const channel = supabase
-      .channel(`offers-${userId}`)
+      .channel(`offers-${userId}-${instance}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ride_offers', filter: `driver_id=eq.${userId}` }, () =>
         queryClient.invalidateQueries({ queryKey: ['offers', userId] }),
       )
@@ -44,7 +45,7 @@ export function useOffers(userId: string | undefined, enabled: boolean) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, enabled, queryClient]);
+  }, [userId, enabled, queryClient, instance]);
 
   return useQuery({
     queryKey: ['offers', userId],

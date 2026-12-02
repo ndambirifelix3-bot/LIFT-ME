@@ -124,6 +124,9 @@ export default function PassengerTrip() {
         <Pill text={RIDE_STATUS_LABEL[status]} tone={toneForStatus(status)} />
       </View>
 
+      {/* The PIN first: the driver asks for it when they arrive. */}
+      {status === 'accepted' || status === 'arrived' ? <RidePinCard details={d} /> : null}
+
       {['accepted', 'arrived', 'in_progress', 'searching'].includes(status) ? (
         <View style={styles.map}>
           <Map center={center} markers={markers} polyline={status === 'in_progress' || status === 'searching' ? ride.polyline : undefined} height={280} followKey={`${status}-${driverLoc?.updated_at ?? ''}`} />
@@ -160,7 +163,6 @@ export default function PassengerTrip() {
       {['accepted', 'arrived', 'in_progress'].includes(status) ? (
         <>
           {status === 'arrived' ? <Notice text="Meet your driver at the pickup point. Check the number plate before you get in." /> : null}
-          {status !== 'in_progress' ? <RidePinCard details={d} /> : null}
           {ride.service === 'delivery' ? <DeliveryCodeCard details={d} /> : null}
           <DriverCard details={d} />
           <Card>
