@@ -19,6 +19,8 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
   echo "migrate: $(basename "$f")"
   "${PSQL[@]}" -f "$f" >/dev/null
 done
+# Older tests start and finish trips without codes; ride_codes.test.sql switches the codes back on.
+"${PSQL[@]}" -c "update public.markets set ride_pin_required = false, delivery_code_required = false" >/dev/null
 "${PSQL[@]}" -f "$HERE/rls_and_rides.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/markets.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/push.test.sql" >/dev/null
@@ -40,5 +42,6 @@ done
 "${PSQL[@]}" -f "$HERE/ride_chat.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_calls.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/services.test.sql" >/dev/null
+"${PSQL[@]}" -f "$HERE/ride_codes.test.sql" >/dev/null
 bash "$HERE/concurrent_accept.test.sh" "$PORT"
 echo "ALL DATABASE TESTS PASSED"

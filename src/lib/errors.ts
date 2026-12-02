@@ -74,6 +74,8 @@ const MESSAGES: Record<string, string> = {
   details_passengers: 'Check how many people are travelling (it must fit the vehicle).',
   details_invalid: 'Some booking details are not right. Please check them.',
   too_many_saved_places: 'You have saved 20 places. Remove one to add another.',
+  ride_pin_needed: 'Ask the passenger for their 4-digit ride PIN to start the trip.',
+  delivery_code_needed: 'Ask the receiver for the 4-digit delivery code to finish the delivery.',
   missing_expiry_dates: 'Please add the expiry date for each document (Documents step).',
   document_expired: 'One of your documents has expired. Upload the new one in Account → My documents.',
   expiry_must_be_future: 'The expiry date must be in the future.',

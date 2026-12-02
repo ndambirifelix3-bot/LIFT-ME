@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { MessageButton } from '@/features/chat/MessageButton';
 import { CallButton } from '@/features/calls/CallButton';
 import { detailsSummary } from '@/features/services/details';
+import { CodeEntry } from '@/features/rides/CodeEntry';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -24,6 +25,7 @@ import { formatCountdown, formatDistance, formatDuration, formatMoney, RIDE_STAT
 import { supabase } from '@/lib/supabase';
 import { colors, fonts, space, switchColors, type } from '@/theme';
 import { methodLabel } from '@/features/payments/cards';
+import { friendlyError } from '@/lib/errors';
 import { noShowSecondsLeft } from '@/features/rides/fees';
 
 function navigate(lat: number, lng: number) {
@@ -228,6 +230,9 @@ function ActiveRide({ ride }: { ride: Ride }) {
 
   const r = details.data?.ride ?? ride;
   const passenger = details.data?.passenger;
+  const queryClient = useQueryClient();
+  // After a code is accepted: reload the ride and the driver's lists (same as the other ride buttons).
+  const refreshRide = () => queryClient.invalidateQueries();
   const toPickup = r.status === 'accepted' || r.status === 'arrived';
   const target = toPickup ? { lat: r.pickup_lat, lng: r.pickup_lng } : { lat: r.dropoff_lat, lng: r.dropoff_lng };
   const error = arrived.error ?? start.error ?? complete.error ?? cancel.error;
@@ -276,9 +281,42 @@ function ActiveRide({ ride }: { ride: Ride }) {
       <ErrorMessage error={error} />
       <Button title={toPickup ? 'Navigate to pickup' : 'Navigate to drop-off'} variant="dark" onPress={() => navigate(target.lat, target.lng)} style={{ marginBottom: space.sm }} />
       {r.status === 'accepted' ? <Button title="I've arrived" onPress={() => arrived.mutate(undefined)} loading={arrived.isPending} /> : null}
-      {r.status === 'arrived' ? <Button title="Start trip" onPress={() => start.mutate(undefined)} loading={start.isPending} /> : null}
+      {r.status === 'arrived' ? (
+        details.data?.market?.ride_pin_required ? (
+          <CodeEntry
+            title="Ride PIN"
+            hint="Ask the passenger for their 4-digit PIN. It confirms you have the right passenger before the trip starts."
+            button="Start trip"
+            onSubmit={async (pin) => {
+              const { data, error: e } = await supabase.rpc('start_trip_with_pin', { p_ride_id: ride.id, p_pin: pin });
+              if (e) throw new Error(friendlyError(e));
+              const res = data as unknown as { ok: boolean; reason?: string; attempts_left?: number };
+              if (res.ok) refreshRide();
+              return res;
+            }}
+          />
+        ) : (
+          <Button title="Start trip" onPress={() => start.mutate(undefined)} loading={start.isPending} />
+        )
+      ) : null}
       {r.status === 'arrived' ? <NoShowButton ride={r} market={details.data?.market ?? null} /> : null}
-      {r.status === 'in_progress' ? (
+      {r.status === 'in_progress' && r.service === 'delivery' && details.data?.market?.delivery_code_required ? (
+        <CodeEntry
+          title="Delivery code"
+          hint="Hand over the package, then ask the receiver for their 4-digit delivery code."
+          button="Complete delivery"
+          onSubmit={async (code) => {
+            const { data, error: e } = await supabase.rpc('complete_delivery', { p_ride_id: ride.id, p_code: code });
+            if (e) throw new Error(friendlyError(e));
+            const res = data as unknown as { ok: boolean; reason?: string; attempts_left?: number };
+            if (res.ok) {
+              refreshRide();
+              router.push(`/driver/ride/${ride.id}`);
+            }
+            return res;
+          }}
+        />
+      ) : r.status === 'in_progress' ? (
         <Button
           title="Complete trip"
           loading={complete.isPending}

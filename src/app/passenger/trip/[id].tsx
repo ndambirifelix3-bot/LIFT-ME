@@ -15,6 +15,7 @@ import { methodLabel } from '@/features/payments/cards';
 import { cancelFeeNow } from '@/features/rides/fees';
 import { pickupLabel } from '@/features/rides/schedule';
 import { detailsSummary } from '@/features/services/details';
+import { DeliveryCodeCard, RidePinCard } from '@/features/rides/RideCodes';
 
 function confirmAsync(title: string, message: string): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n\n${message}`));
@@ -147,6 +148,7 @@ export default function PassengerTrip() {
         </>
       ) : null}
 
+      {status === 'searching' && ride.service === 'delivery' ? <DeliveryCodeCard details={d} /> : null}
       {status === 'searching' ? (
         <Card>
           <Text style={type.body}>We are asking drivers near you. This can take up to {formatCountdown(left)}.</Text>
@@ -158,6 +160,8 @@ export default function PassengerTrip() {
       {['accepted', 'arrived', 'in_progress'].includes(status) ? (
         <>
           {status === 'arrived' ? <Notice text="Meet your driver at the pickup point. Check the number plate before you get in." /> : null}
+          {status !== 'in_progress' ? <RidePinCard details={d} /> : null}
+          {ride.service === 'delivery' ? <DeliveryCodeCard details={d} /> : null}
           <DriverCard details={d} />
           <Card>
             <Row label="Pickup" value={ride.pickup_address} />
