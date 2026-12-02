@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:db": "bash supabase/tests/run_local.sh",
+    "test:e2e": "node --test --test-timeout=180000 \"e2e/*.test.mjs\"",
     "build:web": "LIFTME_WEB_EXPORT=1 expo export -p web --clear && node scripts/subset-fonts.mjs dist && node scripts/build-sentry-web.mjs dist && node scripts/write-precache.mjs dist"
   },
   "dependencies": {

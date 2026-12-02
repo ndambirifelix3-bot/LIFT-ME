@@ -65,3 +65,23 @@ The Expo Go app keeps sending the driver's location only while it's open. Backgr
 | Nobody accepts | After 2 minutes → "No driver found" (server job + server check) |
 | Two drivers accept | One gets the ride; the other sees "Another driver took this ride" |
 | M-Pesa sandbox | Pay with M-Pesa → STK prompt → enter PIN → status turns *paid* only after the callback is confirmed with M-Pesa |
+
+
+## End-to-end journeys (real app in a browser, live Supabase, test accounts)
+Run after any change, before pushing:
+
+```bash
+npm run build:web && npm run test:e2e
+```
+
+`e2e/journeys.test.mjs` opens the built site in phone-sized browser tabs and checks, with the Kenyan test
+passenger (0700 000 001) and test driver (0700 000 011):
+1. Signed out: the login phone box lists every country, Kenya and the USA first (country search works).
+2. Passenger home shows every service and the five tabs.
+3. Ride: the rider sees the PIN; a wrong PIN is refused; the right PIN starts the trip; "Complete trip" opens the summary.
+4. Delivery: the sender sees the delivery code + WhatsApp; the driver needs the PIN, then the code, to finish.
+5. Chat: a quick reply from the rider reaches the driver.
+6. A new release shows the "Update available" pop-up.
+7. Security: a driver cannot read ride codes or start without the PIN.
+Every journey tidies up: open test rides cancelled, test cash marked collected, the test driver taken offline.
+Never add real people's accounts to these tests.
