@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Card, Header, ListItem, Loading, Pill, Row, Screen, SectionTitle, toneForStatus } from '@/components';
-import { AccountBasics } from '@/features/auth/AccountActions';
+import { AccountBasics, AccountFooter } from '@/features/auth/AccountActions';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useMyDriver } from '@/features/driver/hooks';
 import { useRideTypeName } from '@/features/rides/rideTypes';
@@ -47,6 +47,7 @@ export default function DriverAccount() {
       ) : null}
       <SectionTitle>Support</SectionTitle>
       <ListItem icon="help-buoy-outline" title="Help & safety" subtitle="Report a problem, emergency numbers" onPress={() => router.push('/driver/help')} />
+      <AccountFooter />
     </Screen>
   );
 }

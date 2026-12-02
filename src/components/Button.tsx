@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
 import { colors, fonts, radius } from '@/theme';
 
-type Variant = 'primary' | 'dark' | 'outline' | 'outlineLight' | 'ghost' | 'danger';
+type Variant = 'primary' | 'dark' | 'outline' | 'outlineLight' | 'ghost' | 'danger' | 'dangerSolid';
 
 type Props = {
   title: string;
@@ -59,4 +59,5 @@ const variantStyles: Record<Variant, { box: ViewStyle; text: { color: string } }
   outlineLight: { box: { borderWidth: 1.5, borderColor: colors.white, backgroundColor: 'transparent' }, text: { color: colors.white } },
   ghost: { box: { backgroundColor: 'transparent' }, text: { color: colors.text } },
   danger: { box: { borderWidth: 1, borderColor: colors.error, backgroundColor: 'transparent' }, text: { color: colors.error } },
+  dangerSolid: { box: { backgroundColor: colors.error }, text: { color: colors.white } },
 };

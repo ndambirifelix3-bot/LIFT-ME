@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, Slot, usePathname } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components';
 import { RoleGate } from '@/features/auth/RoleGate';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -27,6 +27,7 @@ export default function AdminLayout() {
   const wide = width >= 900;
   const path = usePathname();
   const { signOut } = useAuth();
+  const insets = useSafeAreaInsets();
 
   const links = NAV.map((n) => {
     const active = n.href === '/admin' ? path === '/admin' : path.startsWith(n.href);
@@ -41,6 +42,13 @@ export default function AdminLayout() {
     );
   });
 
+  const logout = (
+    <Pressable onPress={() => confirm('Log out?', '', signOut)} style={({ pressed }) => [styles.logout, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+      <Ionicons name="log-out-outline" size={18} color={colors.white} />
+      <Text style={[styles.linkText, { color: colors.white, fontFamily: fonts.semibold }]}>Log out</Text>
+    </Pressable>
+  );
+
   return (
     <RoleGate role="admin">
       <SafeAreaView style={[styles.wrap, { flexDirection: wide ? 'row' : 'column' }]} edges={['top', 'left', 'right']}>
@@ -54,13 +62,11 @@ export default function AdminLayout() {
           ) : (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>{links}</ScrollView>
           )}
-          <Pressable onPress={() => confirm('Log out?', '', signOut)} style={[styles.link, !wide && styles.linkNarrow]} accessibilityRole="button">
-            <Ionicons name="log-out-outline" size={18} color={colors.ivory} />
-            <Text style={styles.linkText}>Log out</Text>
-          </Pressable>
+          {wide ? logout : null}
         </View>
         <View style={{ flex: 1 }}>
           <Slot />
+          {!wide ? <View style={[styles.bottomBar, { paddingBottom: space.md + insets.bottom }]}>{logout}</View> : null}
         </View>
       </SafeAreaView>
     </RoleGate>
@@ -77,5 +83,7 @@ const styles = StyleSheet.create({
   link: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10 },
   linkNarrow: { paddingVertical: 8 },
   linkActive: { backgroundColor: colors.brand },
+  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, backgroundColor: colors.error },
+  bottomBar: { padding: space.md, backgroundColor: colors.ivory, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   linkText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ivory },
 });

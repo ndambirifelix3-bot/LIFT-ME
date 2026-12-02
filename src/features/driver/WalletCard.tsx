@@ -14,7 +14,7 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
   const owed = wallet.balance > 0;
   return (
     <Card style={owes && wallet.over_limit ? { borderColor: colors.error, borderWidth: 2 } : undefined}>
-      <Text style={type.label}>{owes ? 'You owe Lift Me' : owed ? 'Lift Me owes you' : 'Your balance'}</Text>
+      <Text style={type.label}>{owed ? 'Lift Me owes you' : 'You owe Lift Me'}</Text>
       <Text style={[styles.amount, owes && { color: colors.error }, owed && { color: colors.success }]}>
         {money(Math.abs(wallet.balance))}
       </Text>
@@ -23,7 +23,9 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
           ? 'Commission on cash trips (you kept the full fare).'
           : owed
             ? 'Your share of trips paid by M-Pesa. Lift Me sends it to you as a payout.'
-            : 'All settled. Commission on cash trips and your share of M-Pesa trips show here.'}
+            : wallet.launch_offer?.active
+              ? 'Nothing to pay. You are on the welcome offer, so no commission is added. After it ends, the commission on each cash trip is added here.'
+              : 'Nothing to pay. After each cash trip, Lift Me\'s commission is added here and you pay it by M-Pesa.'}
       </Text>
       {owes && wallet.debt_limit != null ? (
         <View style={{ marginTop: space.md }}>
