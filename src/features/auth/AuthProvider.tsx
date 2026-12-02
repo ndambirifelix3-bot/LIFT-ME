@@ -55,9 +55,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(data.session);
       setInitializing(false);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
-      if (!next) queryClient.clear();
+      // Wipe loaded data only on a real log-out. (At start-up, signed out, Supabase also reports "no session";
+      // wiping then threw away data still loading, e.g. the country list on the login screen.)
+      if (event === 'SIGNED_OUT') queryClient.clear();
     });
     return () => sub.subscription.unsubscribe();
   }, [queryClient]);
