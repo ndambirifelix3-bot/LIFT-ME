@@ -23,6 +23,8 @@ export type Wallet = {
   launch_offer?: { active: boolean; ends_at?: string | null; trips_left?: number | null };
   /** The driver's country takes M-Pesa: show "Pay now with M-Pesa". */
   can_pay_mpesa?: boolean;
+  /** Lift Me's Paybill: business number + the driver's account number (their phone, 07…). Null when not set up. */
+  paybill?: { number: string; account: string } | null;
   entries: LedgerEntry[];
 };
 

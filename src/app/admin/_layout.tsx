@@ -12,6 +12,7 @@ const NAV = [
   { href: '/admin', label: 'Overview', icon: 'grid-outline' },
   { href: '/admin/drivers', label: 'Drivers', icon: 'car-outline' },
   { href: '/admin/money', label: 'Driver money', icon: 'wallet-outline' },
+  { href: '/admin/paybill', label: 'Paybill payments', icon: 'cash-outline' },
   { href: '/admin/rides', label: 'Rides', icon: 'navigate-outline' },
   { href: '/admin/pricing', label: 'Pricing', icon: 'pricetag-outline' },
   { href: '/admin/promos', label: 'Promo codes', icon: 'gift-outline' },

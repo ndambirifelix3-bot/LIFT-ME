@@ -1,18 +1,56 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { Text } from 'react-native';
 import { Button, Card, ErrorMessage, Header, Loading, Notice, Row, Screen } from '@/components';
 import { RatePanel, Receipt } from '@/features/rides/components';
 import { useRideAction, useRideDetails, useRideRealtime } from '@/features/rides/hooks';
 import { paymentLabel } from '@/features/payments/cards';
+import { useWallet } from '@/features/driver/wallet';
 import { formatMoney } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { space, type } from '@/theme';
+
+/** After a cash trip: the commission now added to what the driver owes Lift Me, and the new total. */
+function CashCommissionNote({ rideId, waived }: { rideId: string; waived: boolean }) {
+  const { data: w, refetch } = useWallet();
+  const missing = !!w && !waived && !w.entries.some((e) => e.ride_id === rideId && e.kind === 'cash_commission');
+  // Just confirmed the cash: fetch the wallet again so the new commission shows.
+  useEffect(() => { if (missing) void refetch(); }, [missing, refetch]);
+  if (!w) return null;
+  const money = (n: number) => formatMoney(n, w.currency, w.currency_decimals);
+  const entry = w.entries.find((e) => e.ride_id === rideId && e.kind === 'cash_commission');
+  if (!entry) {
+    return waived ? <Notice tone="success" text="Welcome offer: no commission on this cash trip. You keep the whole fare." /> : null;
+  }
+  const after = entry.balance_after;
+  return (
+    <Card>
+      <Text style={type.h3}>Cash trip: commission owed</Text>
+      <Row label="Added to what you owe Lift Me" value={money(-entry.amount)} />
+      <Row
+        label={after < 0 ? 'You owe Lift Me now' : 'Your balance now'}
+        value={money(Math.abs(w.balance))}
+        bold
+      />
+      <Text style={[type.small, { marginVertical: space.sm }]}>
+        {w.debt_limit != null && w.balance < 0
+          ? w.over_limit
+            ? `You owe more than ${money(w.debt_limit)}. Pay to go online again.`
+            : `You can keep driving while you owe up to ${money(w.debt_limit)}.`
+          : 'You kept the full fare in cash, so the commission is added to your balance.'}
+        {w.paybill ? ` Pay by M-Pesa Paybill ${w.paybill.number}, account ${w.paybill.account}.` : ''}
+      </Text>
+      <Button title="See balance and pay" variant="dark" small onPress={() => router.push('/driver/earnings')} />
+    </Card>
+  );
+}
 
 /** Trip summary for the driver: collect cash, see M-Pesa status, rate the passenger. */
 export default function DriverRideDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const details = useRideDetails(id);
   useRideRealtime(id, null);
+  const wallet = useWallet();
   const cash = useRideAction(() => supabase.rpc('confirm_cash_payment', { p_ride_id: id! }));
 
   if (details.isLoading) return <Loading />;
@@ -66,6 +104,9 @@ export default function DriverRideDetail() {
             </Card>
           ) : null}
           {r.status !== 'cancelled' && p?.status === 'paid' ? <Notice tone="success" text={`Paid · ${paymentLabel(p)}`} /> : null}
+          {r.status === 'completed' && p?.method === 'cash' && p.status === 'paid' && wallet.data ? (
+            <CashCommissionNote rideId={r.id} waived={!!r.commission_waived} />
+          ) : null}
           <Receipt details={d} />
           <RatePanel details={d} who="passenger" />
           <Button title="Back to home" variant="dark" onPress={() => router.replace('/driver')} />

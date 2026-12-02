@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
 import { Button, Card, Notice } from '@/components';
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import { colors, fonts, space, type } from '@/theme';
@@ -33,6 +34,7 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
           )}
         </View>
       ) : null}
+      {owes && wallet.paybill ? <PaybillCard paybill={wallet.paybill} amount={money(-wallet.balance)} /> : null}
       {owes && wallet.can_pay_mpesa ? <MpesaPayCard wallet={wallet} /> : null}
       {owes && wallet.payment_instructions ? (
         <View style={styles.howTo}>
@@ -41,6 +43,44 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
         </View>
       ) : null}
     </Card>
+  );
+}
+
+/** How to pay through Lift Me's M-Pesa Paybill. The account number is the driver's phone, so it is matched automatically. */
+export function PaybillCard({ paybill, amount }: { paybill: { number: string; account: string }; amount: string }) {
+  return (
+    <View style={styles.paybill}>
+      <Text style={[type.label, { marginBottom: space.sm }]}>Pay with M-Pesa Paybill</Text>
+      <CopyLine label="Business number" value={paybill.number} />
+      <CopyLine label="Account number (your phone)" value={paybill.account} />
+      <CopyLine label="Amount" value={amount} copy={false} />
+      <Text style={[type.small, { marginTop: space.sm }]}>
+        M-Pesa → Lipa na M-Pesa → Pay Bill. Use exactly this account number and your balance clears by itself within a minute. You will get a notification.
+      </Text>
+    </View>
+  );
+}
+
+function CopyLine({ label, value, copy = true }: { label: string; value: string; copy?: boolean }) {
+  const [done, setDone] = useState(false);
+  const canCopy = copy && Platform.OS === 'web' && typeof navigator !== 'undefined' && !!navigator.clipboard;
+  return (
+    <View style={styles.copyRow}>
+      <View style={{ flex: 1 }}>
+        <Text style={type.small}>{label}</Text>
+        <Text style={styles.copyValue} selectable>{value}</Text>
+      </View>
+      {canCopy ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Copy ${label}`}
+          onPress={() => navigator.clipboard.writeText(value.replace(/\s/g, '')).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }, () => {})}
+          style={styles.copyBtn}
+        >
+          <Text style={styles.copyBtnText}>{done ? 'Copied' : 'Copy'}</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -96,6 +136,11 @@ export function LedgerRow({ entry, decimals, admin = false }: { entry: LedgerEnt
 
 const styles = StyleSheet.create({
   amount: { fontFamily: fonts.bold, fontSize: 30, color: colors.text, marginVertical: 4 },
+  paybill: { marginTop: space.md, padding: space.md, borderRadius: 12, backgroundColor: '#E3F6EC' },
+  copyRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6 },
+  copyValue: { fontFamily: fonts.bold, fontSize: 20, color: colors.text, letterSpacing: 1 },
+  copyBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.black },
+  copyBtnText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.brand },
   howTo: { marginTop: space.md, padding: space.md, borderRadius: 12, backgroundColor: colors.ivory },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   delta: { fontFamily: fonts.semibold, fontSize: 15 },

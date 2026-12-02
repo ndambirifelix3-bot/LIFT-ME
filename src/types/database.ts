@@ -510,6 +510,7 @@ export type Database = {
           emergency_numbers: NonNullable<Json>
           is_active: boolean
           max_trip_distance_m: number | null
+          mpesa_paybill: string
           name: string
           new_driver_free_days: number
           new_driver_free_trips: number
@@ -549,6 +550,7 @@ export type Database = {
           emergency_numbers?: NonNullable<Json>
           is_active?: boolean
           max_trip_distance_m?: number | null
+          mpesa_paybill?: string
           name: string
           new_driver_free_days?: number
           new_driver_free_trips?: number
@@ -587,6 +589,7 @@ export type Database = {
           emergency_numbers?: NonNullable<Json>
           is_active?: boolean
           max_trip_distance_m?: number | null
+          mpesa_paybill?: string
           name?: string
           new_driver_free_days?: number
           new_driver_free_trips?: number
@@ -630,6 +633,70 @@ export type Database = {
           received_at?: string
         }
         Relationships: []
+      }
+      paybill_payments: {
+        Row: {
+          account_ref: string
+          amount: number
+          created_at: string
+          currency: string
+          driver_id: string | null
+          id: string
+          matched_by: string | null
+          msisdn: string | null
+          payer_name: string | null
+          raw: NonNullable<Json>
+          shortcode: string | null
+          status: string
+          trans_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_ref?: string
+          amount: number
+          created_at?: string
+          currency?: string
+          driver_id?: string | null
+          id?: string
+          matched_by?: string | null
+          msisdn?: string | null
+          payer_name?: string | null
+          raw?: NonNullable<Json>
+          shortcode?: string | null
+          status: string
+          trans_id: string
+        }
+        Update: {
+          account_ref?: string
+          amount?: number
+          created_at?: string
+          currency?: string
+          driver_id?: string | null
+          id?: string
+          matched_by?: string | null
+          msisdn?: string | null
+          payer_name?: string | null
+          raw?: NonNullable<Json>
+          shortcode?: string | null
+          status?: string
+          trans_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paybill_payments_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "paybill_payments_matched_by_fkey"
+            columns: ["matched_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payments: {
         Row: {
@@ -1869,6 +1936,30 @@ export type Database = {
         Args: { p_email?: string; p_phone?: string }
         Returns: boolean
       }
+      admin_assign_paybill_payment: {
+        Args: { p_driver_phone: string; p_id: string }
+        Returns: {
+          account_ref: string
+          amount: number
+          created_at: string
+          currency: string
+          driver_id: string | null
+          id: string
+          matched_by: string | null
+          msisdn: string | null
+          payer_name: string | null
+          raw: NonNullable<Json>
+          shortcode: string | null
+          status: string
+          trans_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "paybill_payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_business_stats: {
         Args: { p_market_code: string; p_period?: string }
         Returns: Json
@@ -2750,6 +2841,7 @@ export type Database = {
       get_ride_details: { Args: { p_ride_id: string }; Returns: Json }
       get_shared_trip: { Args: { p_token: string }; Returns: Json }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      kenyan_phone: { Args: { p_text: string }; Returns: string }
       ledger_cash_commission: {
         Args: { p_ride_id: string }
         Returns: undefined
@@ -2835,6 +2927,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      paybill_credit_driver: {
+        Args: {
+          p_driver: string
+          p_payment: Omit<
+            Database["public"]["Tables"]["paybill_payments"]["Row"],
+            Database["public"]["Tables"]["paybill_payments"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
       point_in_service_area: {
         Args: { p_lat: number; p_lng: number }
         Returns: boolean
@@ -2880,6 +2982,18 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      record_paybill_payment: {
+        Args: {
+          p_account: string
+          p_amount: number
+          p_msisdn: string
+          p_name: string
+          p_raw: Json
+          p_shortcode: string
+          p_trans_id: string
+        }
+        Returns: Json
       }
       remove_push_subscription: {
         Args: { p_endpoint: string }

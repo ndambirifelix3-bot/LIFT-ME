@@ -145,6 +145,7 @@ function MarketSettingsCard({ market }: { market: Market }) {
   const [support, setSupport] = useState(market.support_phone);
   const [whatsapp, setWhatsapp] = useState(market.support_whatsapp);
   const [supportEmail, setSupportEmail] = useState(market.support_email);
+  const [paybill, setPaybill] = useState(market.mpesa_paybill);
   const [placeholder, setPlaceholder] = useState(market.prices_are_placeholder);
   const [ridePin, setRidePin] = useState(market.ride_pin_required);
   const [deliveryCode, setDeliveryCode] = useState(market.delivery_code_required);
@@ -178,6 +179,7 @@ function MarketSettingsCard({ market }: { market: Market }) {
       if ((friendMax.trim() && !fMax) || (rewardMax.trim() && !rMax)) throw new Error('Invite limits: enter an amount, or leave empty for no limit.');
       if (whatsapp.trim() && !/^\+[1-9]\d{7,14}$/.test(whatsapp.trim())) throw new Error('WhatsApp: the full number with + and country code, e.g. +254748158751.');
       if (supportEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(supportEmail.trim())) throw new Error('Support email: enter a valid email address.');
+      if (paybill.trim() && !/^\d{5,7}$/.test(paybill.trim())) throw new Error('Paybill: the business number only, 5 to 7 digits (or leave empty).');
       const numbers = emergency.split(',').map((s) => s.trim()).filter(Boolean);
       if (numbers.some((x) => !/^[0-9+]{2,15}$/.test(x))) throw new Error('Emergency numbers: digits only, separated by commas.');
       const { error } = await supabase.from('markets').update({
@@ -187,6 +189,7 @@ function MarketSettingsCard({ market }: { market: Market }) {
         support_phone: support.trim(),
         support_whatsapp: whatsapp.trim(),
         support_email: supportEmail.trim().toLowerCase(),
+        mpesa_paybill: paybill.trim(),
         prices_are_placeholder: placeholder,
         ride_pin_required: ridePin,
         delivery_code_required: deliveryCode,
@@ -223,6 +226,11 @@ function MarketSettingsCard({ market }: { market: Market }) {
         <View style={{ flexGrow: 1, flexBasis: 200 }}>
           <Input label="Support email" value={supportEmail} onChangeText={setSupportEmail} keyboardType="email-address" autoCapitalize="none" />
         </View>
+        {market.currency === 'KES' ? (
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <Input label="M-Pesa Paybill for drivers (account = their phone; empty = hidden)" value={paybill} onChangeText={setPaybill} keyboardType="number-pad" />
+          </View>
+        ) : null}
       </View>
       <Text style={[type.label, { marginBottom: space.sm }]}>Launch offer for new drivers: no commission</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
