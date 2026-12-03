@@ -169,6 +169,19 @@ describe('Lift Me journeys', { concurrency: false }, () => {
     await p.context().close();
   });
 
+  test('driver: Earnings opens the weekly statements', async () => {
+    const d = await phone(browser, driver);
+    await d.goto(`${app.url}/driver/earnings`, { waitUntil: 'networkidle' });
+    await wait(3000);
+    await d.getByText('Weekly statements', { exact: true }).click();
+    await wait(3000);
+    const lines = await text(d);
+    assert.ok(lines.some((l) => l.includes('Every Monday morning')), 'statements page opens');
+    assert.ok(lines.some((l) => l === 'You earned') || lines.includes('No statements yet'), `shows statements or the empty note: ${lines.join(' | ')}`);
+    assert.deepEqual(d.errors, []);
+    await d.context().close();
+  });
+
   test('chat: a quick reply from the rider reaches the driver', async () => {
     await driverReady(driver);
     const ride = await book(passenger, 'boda_electric');

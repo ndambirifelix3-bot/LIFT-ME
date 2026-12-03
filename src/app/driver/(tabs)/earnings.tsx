@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import { Card, EmptyState, ErrorMessage, Header, ListItem, Loading, Pill, Screen, SectionTitle, toneForStatus } from '@/components';
+import { Button, Card, EmptyState, ErrorMessage, Header, ListItem, Loading, Pill, Screen, SectionTitle, toneForStatus } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useEarnings } from '@/features/driver/hooks';
 import { useWallet } from '@/features/driver/wallet';
@@ -46,6 +46,7 @@ export default function DriverEarnings() {
           </View>
         </>
       ) : null}
+      <Button title="Weekly statements" variant="outline" onPress={() => router.push('/driver/statements')} />
       {w && w.entries.length ? (
         <>
           <SectionTitle>Money history</SectionTitle>

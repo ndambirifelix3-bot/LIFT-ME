@@ -442,6 +442,60 @@ export type Database = {
           },
         ]
       }
+      driver_statements: {
+        Row: {
+          balance: number
+          cash_trips: number
+          commission: number
+          created_at: string
+          currency: string
+          currency_decimals: number
+          driver_id: string
+          earnings: number
+          fares: number
+          tips: number
+          trips: number
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance?: number
+          cash_trips?: number
+          commission?: number
+          created_at?: string
+          currency: string
+          currency_decimals?: number
+          driver_id: string
+          earnings?: number
+          fares?: number
+          tips?: number
+          trips?: number
+          week_start: string
+        }
+        Update: {
+          balance?: number
+          cash_trips?: number
+          commission?: number
+          created_at?: string
+          currency?: string
+          currency_decimals?: number
+          driver_id?: string
+          earnings?: number
+          fares?: number
+          tips?: number
+          trips?: number
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_statements_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       drivers: {
         Row: {
           created_at: string
@@ -2538,6 +2592,29 @@ export type Database = {
           user_id: string
         }[]
       }
+      build_driver_statement: {
+        Args: { p_driver_id: string; p_week_start: string }
+        Returns: {
+          balance: number
+          cash_trips: number
+          commission: number
+          created_at: string
+          currency: string
+          currency_decimals: number
+          driver_id: string
+          earnings: number
+          fares: number
+          tips: number
+          trips: number
+          week_start: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "driver_statements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       calculate_fare: {
         Args: {
           p_distance_m: number
@@ -3806,6 +3883,10 @@ export type Database = {
       vehicle_can_take: {
         Args: { p_ride_type: string; p_vehicle_type: string }
         Returns: boolean
+      }
+      weekly_statements_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
     }
     Enums: {
