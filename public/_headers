@@ -6,6 +6,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: geolocation=(self), camera=(self), microphone=(self)
+  Strict-Transport-Security: max-age=31536000
 
 # The service worker and the main page must never be cached, or phones would miss app updates.
 /sw.js
