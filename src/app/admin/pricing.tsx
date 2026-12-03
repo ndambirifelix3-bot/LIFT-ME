@@ -148,6 +148,9 @@ function MarketSettingsCard({ market }: { market: Market }) {
   const [paybill, setPaybill] = useState(market.mpesa_paybill);
   const [placeholder, setPlaceholder] = useState(market.prices_are_placeholder);
   const [ridePin, setRidePin] = useState(market.ride_pin_required);
+  const [surgeOn, setSurgeOn] = useState(market.surge_enabled);
+  const [surgeMax, setSurgeMax] = useState(String(market.surge_max));
+  const [surgeMin, setSurgeMin] = useState(String(market.surge_min_demand));
   const [deliveryCode, setDeliveryCode] = useState(market.delivery_code_required);
   const [freeDays, setFreeDays] = useState(String(market.new_driver_free_days));
   const [freeTrips, setFreeTrips] = useState(String(market.new_driver_free_trips));
@@ -180,6 +183,8 @@ function MarketSettingsCard({ market }: { market: Market }) {
       if (whatsapp.trim() && !/^\+[1-9]\d{7,14}$/.test(whatsapp.trim())) throw new Error('WhatsApp: the full number with + and country code, e.g. +254748158751.');
       if (supportEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(supportEmail.trim())) throw new Error('Support email: enter a valid email address.');
       if (paybill.trim() && !/^\d{5,7}$/.test(paybill.trim())) throw new Error('Paybill: the business number only, 5 to 7 digits (or leave empty).');
+      if (!/^\d(\.\d)?$/.test(surgeMax.trim()) || +surgeMax < 1 || +surgeMax > 3) throw new Error('Busy-time cap: a number from 1.0 to 3.0, e.g. 1.6.');
+      if (!/^\d{1,3}$/.test(surgeMin.trim()) || +surgeMin < 1 || +surgeMin > 100) throw new Error('Busy-time start: a whole number of people from 1 to 100.');
       const numbers = emergency.split(',').map((s) => s.trim()).filter(Boolean);
       if (numbers.some((x) => !/^[0-9+]{2,15}$/.test(x))) throw new Error('Emergency numbers: digits only, separated by commas.');
       const { error } = await supabase.from('markets').update({
@@ -192,6 +197,9 @@ function MarketSettingsCard({ market }: { market: Market }) {
         mpesa_paybill: paybill.trim(),
         prices_are_placeholder: placeholder,
         ride_pin_required: ridePin,
+        surge_enabled: surgeOn,
+        surge_max: +surgeMax,
+        surge_min_demand: +surgeMin,
         delivery_code_required: deliveryCode,
         new_driver_free_days: +freeDays,
         new_driver_free_trips: +freeTrips,
@@ -297,6 +305,23 @@ function MarketSettingsCard({ market }: { market: Market }) {
         <Switch value={deliveryCode} onValueChange={setDeliveryCode} {...switchColors} />
         <Text style={[type.body, { flexShrink: 1 }]}>Delivery code: the driver enters the receiver’s code to finish a delivery</Text>
       </View>
+      <Text style={[type.label, { marginBottom: space.sm }]}>Busy-time pricing</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm }}>
+        <Switch value={surgeOn} onValueChange={setSurgeOn} {...switchColors} />
+        <Text style={[type.body, { flexShrink: 1 }]}>
+          Raise prices a little when many people nearby ask for rides and few drivers are free (rides now only; never towing, group hire or booked-for-later rides)
+        </Text>
+      </View>
+      {surgeOn ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <Input label="Highest multiplier (1.6 = at most 60% more)" value={surgeMax} onChangeText={setSurgeMax} keyboardType="decimal-pad" />
+          </View>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <Input label="Start only when at least … people nearby are asking" value={surgeMin} onChangeText={setSurgeMin} keyboardType="number-pad" />
+          </View>
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.lg }}>
         <Switch value={placeholder} onValueChange={setPlaceholder} {...switchColors} />
         <Text style={type.body}>Prices in {market.name} are still placeholders</Text>

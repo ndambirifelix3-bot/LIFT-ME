@@ -127,11 +127,20 @@ export default function RideOptions() {
       <SchedulePicker value={pickupAt} onChange={setPickupAt} />
       <View style={{ height: space.md }} />
 
+      {!pickupAt && options.some((o) => (o.surge ?? 1) > 1) ? (
+        <Notice
+          tone="brand"
+          text="Busy time: prices are a bit higher right now because many people nearby are asking for rides. Booking for later uses the normal price."
+        />
+      ) : null}
       {!options.length ? (
         <Notice tone="error" text={`${svc.title} isn’t available in this area yet. Try another service.`} />
       ) : null}
       {options.map((o) => {
         const selected = o.ride_type === rideType;
+        // Booked for later: the normal price (busy-time pricing only applies to rides now).
+        const surge = pickupAt ? 1 : (o.surge ?? 1);
+        const fare = pickupAt ? (o.base_fare ?? o.fare) : o.fare;
         return (
           <Pressable
             key={o.ride_type}
@@ -145,6 +154,7 @@ export default function RideOptions() {
               <View style={styles.titleRow}>
                 <Text style={[styles.optTitle, selected && { color: colors.white }]}>{o.display_name}</Text>
                 {o.is_electric ? <Text style={styles.electric}>⚡ Electric</Text> : null}
+                {surge > 1 ? <Text style={styles.busy}>Busy ×{surge.toFixed(1)}</Text> : null}
               </View>
               <Text style={[styles.optSub, selected && { color: colors.ivory }]}>
                 {o.description}{o.service === 'ride' || o.service === 'airport' || o.service === 'group' ? ` · ${o.seats === 1 ? '1 passenger' : `${o.seats} seats`}` : ''}
@@ -152,10 +162,10 @@ export default function RideOptions() {
             </View>
             <View style={{ alignItems: 'flex-end' }}>
               {discountFor(o.ride_type) > 0 ? (
-                <Text style={[styles.was, selected && { color: colors.ivory }]}>{formatMoney(o.fare, o.currency, market?.currency_decimals)}</Text>
+                <Text style={[styles.was, selected && { color: colors.ivory }]}>{formatMoney(fare, o.currency, market?.currency_decimals)}</Text>
               ) : null}
               <Text style={[styles.price, selected && { color: colors.brand }]}>
-                {formatMoney(o.fare - discountFor(o.ride_type), o.currency, market?.currency_decimals)}
+                {formatMoney(Math.max(0, fare - discountFor(o.ride_type)), o.currency, market?.currency_decimals)}
               </Text>
             </View>
           </Pressable>
@@ -220,6 +230,7 @@ export default function RideOptions() {
 const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
   electric: { fontFamily: fonts.bold, fontSize: 11, color: colors.success, backgroundColor: colors.successBg, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
+  busy: { fontFamily: fonts.bold, fontSize: 11, color: colors.error, backgroundColor: colors.errorBg, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
   option: {
     flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg,
     backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, marginBottom: space.sm,

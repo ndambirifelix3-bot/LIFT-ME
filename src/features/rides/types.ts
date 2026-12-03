@@ -18,6 +18,10 @@ export type QuoteOption = {
   /** ride | delivery | airport | towing | group */
   service?: 'ride' | 'delivery' | 'airport' | 'towing' | 'group';
   fare: number;
+  /** Fare without busy-time pricing (scheduled rides pay this). */
+  base_fare?: number;
+  /** Busy-time multiplier, 1 = normal price. */
+  surge?: number;
   currency: string;
 };
 

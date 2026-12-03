@@ -68,6 +68,9 @@ export function Receipt({ details }: { details: RideDetails }) {
       <Row label="Ride type" value={rideTypeName} />
       {details.driver ? <Row label="Driver" value={details.driver.full_name} /> : null}
       <View style={styles.divider} />
+      {Number(r.surge_multiplier ?? 1) > 1 && r.status !== 'cancelled' ? (
+        <Row label="Busy-time price" value={`×${Number(r.surge_multiplier).toFixed(1)} (included)`} />
+      ) : null}
       {r.promo_code && r.promo_discount > 0 && r.status !== 'cancelled' ? (
         <Row label={`Promo ${r.promo_code}`} value={`− ${formatMoney(r.promo_discount, r.currency, details.market?.currency_decimals)}`} />
       ) : null}

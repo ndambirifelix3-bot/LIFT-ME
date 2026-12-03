@@ -586,6 +586,9 @@ export type Database = {
           support_email: string
           support_phone: string
           support_whatsapp: string
+          surge_enabled: boolean
+          surge_max: number
+          surge_min_demand: number
           timezone: string
           traffic_factor: number
           updated_at: string
@@ -626,6 +629,9 @@ export type Database = {
           support_email?: string
           support_phone?: string
           support_whatsapp?: string
+          surge_enabled?: boolean
+          surge_max?: number
+          surge_min_demand?: number
           timezone: string
           traffic_factor?: number
           updated_at?: string
@@ -665,6 +671,9 @@ export type Database = {
           support_email?: string
           support_phone?: string
           support_whatsapp?: string
+          surge_enabled?: boolean
+          surge_max?: number
+          surge_min_demand?: number
           timezone?: string
           traffic_factor?: number
           updated_at?: string
@@ -1536,6 +1545,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
           delivery_code_needed: boolean | null
           ride_commission_percent: number | null
           ride_money: string | null
@@ -1592,6 +1602,7 @@ export type Database = {
           share_token?: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier?: number
         }
         Update: {
           accepted_at?: string | null
@@ -1637,6 +1648,7 @@ export type Database = {
           share_token?: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier?: number
         }
         Relationships: [
           {
@@ -1983,6 +1995,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -2390,6 +2403,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -2533,6 +2547,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -2587,6 +2602,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -2731,6 +2747,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -2836,6 +2853,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -2894,6 +2912,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -3201,6 +3220,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -3438,6 +3458,7 @@ export type Database = {
           share_token: string
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
+          surge_multiplier: number
         }
         SetofOptions: {
           from: "*"
@@ -3476,6 +3497,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      surge_multiplier: {
+        Args: {
+          p_market: string
+          p_passenger: string
+          p_pickup: unknown
+          p_ride_type: string
+        }
+        Returns: number
       }
       unpaid_cancellation_fee_ride: {
         Args: { p_passenger_id: string }
