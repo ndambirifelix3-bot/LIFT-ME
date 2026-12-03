@@ -1,5 +1,5 @@
 import { Link, Redirect, router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Logo } from '@/components';
 import { homeForProfile, useAuth } from '@/features/auth/AuthProvider';
@@ -8,12 +8,14 @@ import { colors, fonts, space } from '@/theme';
 
 export default function Welcome() {
   const { session, profile } = useAuth();
+  // Shrinks on very narrow screens (or when someone zooms the page in to read it).
+  const logoWidth = Math.min(280, useWindowDimensions().width - 64);
   if (session && profile) return <Redirect href={homeForProfile(profile)} />;
 
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.top}>
-        <Logo width={280} />
+        <Logo width={logoWidth} />
         <Text style={styles.copy}>Safe, reliable rides in your city. Book in seconds and track your driver live.</Text>
       </View>
       <View style={styles.bottom}>

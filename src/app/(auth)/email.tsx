@@ -61,7 +61,7 @@ export default function EmailLogin() {
   return (
     <Screen footer={<Button title="Send code" onPress={submit} loading={send.isPending} />}>
       <Header title={text.title} subtitle="We'll email you a 6-digit code." back />
-      <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.lg }}>
+      <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.lg }} accessibilityRole="tablist">
         {(['login', 'signup'] as const).map((m) => (
           <Text
             key={m}

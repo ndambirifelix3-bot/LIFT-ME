@@ -348,6 +348,20 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
   fetches them one after another.
 - What is left is mostly the core app code (Expo Router, React) and waiting for the server's answers.
 
+## Tips, messages, weekly statements, fraud checks, accessibility — live 2026-12-03
+- **Tips** — after a finished trip (up to 3 days) the rider can tip by M-Pesa or saved card. Quick amounts per market
+  in Admin → Pricing ("Quick tip amounts"; KES 50/100/200, USD 2/3/5). The whole tip goes to the driver's wallet
+  (ledger kind `tip`), and the driver gets a push. M-Pesa tips are sandbox until the live Paybill keys are added.
+- **Admin → Messages** — send a short message to drivers, online drivers, riders or everyone (one market or all).
+  Arrives as a push and as a yellow banner on the home screen for 7 days (can be closed). Logged in admin actions.
+- **Weekly statements** — every Monday from 08:00 local time each driver gets last week's statement
+  (trips, fares, earnings, commission, tips) and a push; Driver → Earnings → "Weekly statements".
+- **Admin → Fraud checks** — read-only warnings (same rider + driver too often, very short trips, cancellation-fee
+  farming, many driver cancellations, referral rings, promo-heavy drivers) with advice. Nothing is blocked
+  automatically. The test rider/driver show up because the automatic tests make many quick trips between them.
+- **Accessibility** — axe-core (WCAG 2.2 AA) scan of 16 screens + 200% zoom: fixed login tabs for screen readers,
+  WhatsApp/Email button contrast, welcome logo at large zoom. Now 0 problems. Re-run: `npm run build:web && npm run test:a11y`.
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);

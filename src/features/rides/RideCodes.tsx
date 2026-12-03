@@ -73,8 +73,8 @@ export function DeliveryCodeCard({ details }: { details: RideDetails }) {
             accessibilityRole="button"
             accessibilityLabel="Send by WhatsApp"
           >
-            <Ionicons name="logo-whatsapp" size={18} color={colors.white} />
-            <Text style={[styles.btnText, { color: colors.white }]}>WhatsApp</Text>
+            <Ionicons name="logo-whatsapp" size={18} color={colors.black} />
+            <Text style={[styles.btnText, { color: colors.black }]}>WhatsApp</Text>
           </Pressable>
           <Pressable
             style={[styles.btn, { backgroundColor: colors.black }]}

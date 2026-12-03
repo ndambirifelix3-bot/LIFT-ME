@@ -14,7 +14,8 @@
     "test:db": "bash supabase/tests/run_local.sh",
     "test:speed": "node e2e/speed-check.mjs",
     "test:e2e": "node --test --test-timeout=180000 \"e2e/*.test.mjs\"",
-    "build:web": "LIFTME_WEB_EXPORT=1 expo export -p web --clear && node scripts/subset-fonts.mjs dist && node scripts/preload-first-screen.mjs dist && node scripts/build-sentry-web.mjs dist && node scripts/write-precache.mjs dist"
+    "build:web": "LIFTME_WEB_EXPORT=1 expo export -p web --clear && node scripts/subset-fonts.mjs dist && node scripts/preload-first-screen.mjs dist && node scripts/build-sentry-web.mjs dist && node scripts/write-precache.mjs dist",
+    "test:a11y": "node e2e/a11y-check.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -58,6 +59,7 @@
     "@sentry/browser": "^10.75.2",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "axe-core": "^4.10.3",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",

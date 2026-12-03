@@ -103,12 +103,12 @@ export function HelpContent({ rideId }: { rideId?: string }) {
               ) : null}
               {whatsapp ? (
                 <ContactButton
-                  icon="logo-whatsapp" label="WhatsApp" color="#FFFFFF" bg="#25D366"
+                  icon="logo-whatsapp" label="WhatsApp" color="#101010" bg="#25D366"
                   onPress={() => Linking.openURL(`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hello Lift Me support, ')}`)}
                 />
               ) : null}
               {email ? (
-                <ContactButton icon="mail" label="Email" color="#FFFFFF" bg="#3D7BF7" onPress={() => Linking.openURL(`mailto:${email}?subject=${encodeURIComponent('Lift Me help')}`)} />
+                <ContactButton icon="mail" label="Email" color="#FFFFFF" bg="#1F5FD1" onPress={() => Linking.openURL(`mailto:${email}?subject=${encodeURIComponent('Lift Me help')}`)} />
               ) : null}
             </View>
             {supportPhone ? <Text style={styles.contactLine}>Phone: {formatPhoneForDisplay(supportPhone)}</Text> : null}
