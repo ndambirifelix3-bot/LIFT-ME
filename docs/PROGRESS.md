@@ -60,7 +60,8 @@ Still to try once the owner has created the Supabase project and keys:
 - On iPhone in Expo Go the map is Apple Maps. Google is still used for search, routes and prices. Android always uses Google Maps.
 
 ## Suggested later (not needed for the pilot)
-Push notifications, in-app chat, scheduled rides, promo codes, driver payouts via M-Pesa B2C, Swahili translation, a web map for admins, and a cheaper SMS route (Africa's Talking).
+Push notifications, in-app chat, scheduled rides, promo codes, driver payouts via M-Pesa B2C, a web map for admins, and a cheaper SMS route (Africa's Talking).
+Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
 
 ## Push notifications (web) — live 2026-11-20
 - Migration `20261120000003_push_notifications.sql`, Edge Function `push-send`, service worker push handlers,
