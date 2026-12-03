@@ -439,6 +439,65 @@ export type Database = {
           },
         ]
       }
+      lost_items: {
+        Row: {
+          created_at: string
+          description: string
+          driver_id: string | null
+          driver_note: string | null
+          id: string
+          passenger_id: string
+          ride_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          driver_id?: string | null
+          driver_note?: string | null
+          id?: string
+          passenger_id: string
+          ride_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          driver_id?: string | null
+          driver_note?: string | null
+          id?: string
+          passenger_id?: string
+          ride_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lost_items_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lost_items_passenger_id_fkey"
+            columns: ["passenger_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lost_items_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       market_prices: {
         Row: {
           base_fare: number
@@ -2192,6 +2251,26 @@ export type Database = {
         Args: { p_reason: string; p_ride_id: string }
         Returns: undefined
       }
+      answer_lost_item: {
+        Args: { p_found: boolean; p_id: string; p_note?: string }
+        Returns: {
+          created_at: string
+          description: string
+          driver_id: string | null
+          driver_note: string | null
+          id: string
+          passenger_id: string
+          ride_id: string
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lost_items"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       answer_ride_call: {
         Args: { p_call_id: string }
         Returns: {
@@ -2383,6 +2462,26 @@ export type Database = {
           p_service: string
         }
         Returns: Json
+      }
+      close_lost_item: {
+        Args: { p_id: string }
+        Returns: {
+          created_at: string
+          description: string
+          driver_id: string | null
+          driver_note: string | null
+          id: string
+          passenger_id: string
+          ride_id: string
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lost_items"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       complete_delivery: {
         Args: { p_code: string; p_ride_id: string }
@@ -2866,6 +2965,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      lost_item_open: { Args: { p_ride_id: string }; Returns: boolean }
       make_point: { Args: { p_lat: number; p_lng: number }; Returns: unknown }
       mark_call_missed: {
         Args: {
@@ -3020,6 +3120,26 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "driver_documents"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      report_lost_item: {
+        Args: { p_description: string; p_ride_id: string }
+        Returns: {
+          created_at: string
+          description: string
+          driver_id: string | null
+          driver_note: string | null
+          id: string
+          passenger_id: string
+          ride_id: string
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lost_items"
           isOneToOne: true
           isSetofReturn: false
         }

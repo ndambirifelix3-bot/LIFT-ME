@@ -114,6 +114,42 @@ describe('Lift Me journeys', { concurrency: false }, () => {
     await d.context().close();
   });
 
+  test('lost item: rider reports, driver finds it, chat reopens, rider closes it', async () => {
+    const { ride, codes } = await rideAtPickup('boda_electric');
+    await rpc(driver, 'start_trip_with_pin', { p_ride_id: ride.id, p_pin: codes.start_pin });
+    await rpc(driver, 'complete_trip', { p_ride_id: ride.id });
+    await rpc(driver, 'confirm_cash_payment', { p_ride_id: ride.id });
+
+    const p = await phone(browser, passenger);
+    await p.goto(`${app.url}/passenger/trip/${ride.id}`, { waitUntil: 'networkidle' });
+    await wait(3000);
+    await p.getByText('Left something behind?', { exact: true }).click();
+    await p.getByLabel('Describe the item').fill('Blue water bottle (automatic test)');
+    await p.getByText('Send to driver', { exact: true }).click();
+    await wait(3000);
+    assert.ok((await text(p)).includes('Lost item reported'), 'rider sees the report');
+
+    const d = await phone(browser, driver);
+    await d.goto(`${app.url}/driver/ride/${ride.id}`, { waitUntil: 'networkidle' });
+    await wait(4000);
+    assert.ok((await text(d)).some((l) => l.includes('Blue water bottle')), 'driver sees what was left');
+    await d.getByText('I found it', { exact: true }).click();
+    await wait(4000);
+    assert.ok((await text(p)).some((l) => l.includes('Your driver found it')), 'rider told live that it was found');
+
+    await rpc(passenger, 'send_ride_message', { p_ride_id: ride.id, p_body: 'Thanks! Where can I collect it?' });
+    await d.goto(`${app.url}/driver/chat/${ride.id}`, { waitUntil: 'networkidle' });
+    await wait(4000);
+    assert.ok((await text(d)).includes('Thanks! Where can I collect it?'), 'chat reopened after the trip');
+
+    await p.getByText('I got it back', { exact: true }).click();
+    await wait(3000);
+    assert.ok((await text(p)).some((l) => l.includes('You got your item back')), 'closed');
+    assert.deepEqual([...p.errors, ...d.errors], []);
+    await p.context().close();
+    await d.context().close();
+  });
+
   test('chat: a quick reply from the rider reaches the driver', async () => {
     await driverReady(driver);
     const ride = await book(passenger, 'boda_electric');

@@ -9,6 +9,14 @@ import { formatPhoneForDisplay } from '@/lib/phone';
 import { supabase } from '@/lib/supabase';
 import { space, type } from '@/theme';
 
+const LOST_LABEL: Record<string, string> = {
+  reported: 'not answered yet',
+  found: 'found it (arranging return in chat)',
+  not_found: 'not in the vehicle',
+  returned: 'item returned to the passenger',
+  closed: 'report closed',
+};
+
 export default function AdminReports() {
   const qc = useQueryClient();
   const [filter, setFilter] = useState<'open' | 'resolved'>('open');
@@ -24,6 +32,17 @@ export default function AdminReports() {
         .limit(200);
       if (error) throw error;
       return data;
+    },
+  });
+  // Lost items: show where the driver's answer stands.
+  const lostRideIds = (q.data ?? []).filter((r) => r.category === 'lost_item' && r.ride_id).map((r) => r.ride_id as string);
+  const lost = useQuery({
+    queryKey: ['admin-lost', lostRideIds.join(',')],
+    enabled: lostRideIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('lost_items').select('ride_id, status, driver_note, created_at').in('ride_id', lostRideIds).order('created_at');
+      if (error) throw error;
+      return Object.fromEntries(data.map((x) => [x.ride_id, x]));
     },
   });
   const resolve = useMutation({
@@ -54,6 +73,12 @@ export default function AdminReports() {
             <Text style={type.small}>{formatDateTime(r.created_at)} · {r.user?.full_name} ({r.user?.role}) · {formatPhoneForDisplay(r.user?.phone)}</Text>
           </View>
           <Text style={type.body}>{r.message}</Text>
+          {r.category === 'lost_item' && r.ride_id && lost.data?.[r.ride_id] ? (
+            <Text style={[type.small, { marginTop: space.xs }]}>
+              Driver: {LOST_LABEL[lost.data[r.ride_id].status] ?? lost.data[r.ride_id].status}
+              {lost.data[r.ride_id].driver_note ? ` · “${lost.data[r.ride_id].driver_note}”` : ''}
+            </Text>
+          ) : null}
           {r.ride_id ? <Button small variant="outline" title="Open ride" style={{ alignSelf: 'flex-start', marginTop: space.sm }} onPress={() => router.push(`/admin/rides/${r.ride_id}`)} /> : null}
           {r.status === 'open' ? (
             <View style={{ marginTop: space.md }}>

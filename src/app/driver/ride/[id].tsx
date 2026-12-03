@@ -6,6 +6,7 @@ import { RatePanel, Receipt } from '@/features/rides/components';
 import { useRideAction, useRideDetails, useRideRealtime } from '@/features/rides/hooks';
 import { paymentLabel } from '@/features/payments/cards';
 import { useWallet } from '@/features/driver/wallet';
+import { DriverLostItem } from '@/features/rides/LostItem';
 import { formatMoney } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { space, type } from '@/theme';
@@ -107,6 +108,7 @@ export default function DriverRideDetail() {
           {r.status === 'completed' && p?.method === 'cash' && p.status === 'paid' && wallet.data ? (
             <CashCommissionNote rideId={r.id} waived={!!r.commission_waived} />
           ) : null}
+          {r.status === 'completed' ? <DriverLostItem rideId={r.id} /> : null}
           <Receipt details={d} />
           <RatePanel details={d} who="passenger" />
           <Button title="Back to home" variant="dark" onPress={() => router.replace('/driver')} />

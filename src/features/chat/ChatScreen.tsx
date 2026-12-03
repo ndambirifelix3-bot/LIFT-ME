@@ -9,6 +9,7 @@ import { useRideDetails } from '@/features/rides/hooks';
 import { colors, fonts, radius, space, type } from '@/theme';
 import { CallButton } from '@/features/calls/CallButton';
 import { callLogText, useRideCalls } from '@/features/calls/useRideCall';
+import { isLostItemOpen, useLostItem } from '@/features/rides/LostItem';
 import { CHAT_OPEN, type ChatMessage, useChat, useMarkRead } from './useChat';
 
 const QUICK: Record<'passenger' | 'driver', string[]> = {
@@ -24,6 +25,7 @@ export function ChatScreen({ role }: { role: 'passenger' | 'driver' }) {
   const details = useRideDetails(id);
   const chat = useChat(id);
   const calls = useRideCalls(id);
+  const lost = useLostItem(id, details.data?.ride.status === 'completed');
   useMarkRead(id, chat.data, me);
   const [text, setText] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -31,7 +33,9 @@ export function ChatScreen({ role }: { role: 'passenger' | 'driver' }) {
   if (details.isLoading || chat.isLoading) return <Loading />;
   const ride = details.data?.ride;
   const other = role === 'passenger' ? details.data?.driver : details.data?.passenger;
-  const open = !!ride && CHAT_OPEN.includes(ride.status);
+  // After the trip, chat opens again only while a lost item is being sorted out (no calls then).
+  const lostOpen = ride?.status === 'completed' && isLostItemOpen(lost.data);
+  const open = !!ride && (CHAT_OPEN.includes(ride.status) || lostOpen);
   const messages = chat.data ?? [];
   const lastMine = [...messages].reverse().find((m) => m.sender_id === me);
   // Messages and calls, in time order.
@@ -54,7 +58,7 @@ export function ChatScreen({ role }: { role: 'passenger' | 'driver' }) {
             title={other?.full_name?.split(' ')[0] || (role === 'passenger' ? 'Your driver' : 'Your passenger')}
             subtitle={role === 'passenger' ? 'Your driver' : 'Your passenger'}
             back
-            right={open ? <CallButton rideId={id!} role={role} /> : undefined}
+            right={open && !lostOpen ? <CallButton rideId={id!} role={role} /> : undefined}
           />
         </View>
         <ScrollView

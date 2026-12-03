@@ -5,6 +5,7 @@ import { Alert, Platform, Share, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, EmptyState, ErrorMessage, Loading, Notice, Pill, Row, Screen, toneForStatus } from '@/components';
 import { Map } from '@/components/Map';
 import type { MapProps } from '@/components/Map.types';
+import { PassengerLostItem } from '@/features/rides/LostItem';
 import { DriverCard, PassengerPayment, RatePanel, Receipt } from '@/features/rides/components';
 import { useRideAction, useRideDetails, useRideRealtime } from '@/features/rides/hooks';
 import { NotificationsCard } from '@/features/pwa/NotificationsCard';
@@ -188,6 +189,7 @@ export default function PassengerTrip() {
         <>
           <PassengerPayment details={d} />
           <Receipt details={d} />
+          <PassengerLostItem rideId={ride.id} completedAt={ride.completed_at} />
           <RatePanel details={d} who="driver" />
           <Button title="Done" variant="dark" onPress={() => router.replace('/passenger')} />
         </>

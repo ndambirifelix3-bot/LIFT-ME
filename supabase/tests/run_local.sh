@@ -41,6 +41,7 @@ done
 "${PSQL[@]}" -f "$HERE/referrals.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/scheduled_rides.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_chat.test.sql" >/dev/null
+"${PSQL[@]}" -f "$HERE/lost_items.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_calls.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/services.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_codes.test.sql" >/dev/null
