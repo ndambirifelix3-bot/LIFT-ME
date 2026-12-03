@@ -150,6 +150,25 @@ describe('Lift Me journeys', { concurrency: false }, () => {
     await d.context().close();
   });
 
+  test('tip: rider picks an amount and gets the M-Pesa prompt', async () => {
+    const { ride, codes } = await rideAtPickup('boda_electric');
+    await rpc(driver, 'start_trip_with_pin', { p_ride_id: ride.id, p_pin: codes.start_pin });
+    await rpc(driver, 'complete_trip', { p_ride_id: ride.id });
+    await rpc(driver, 'confirm_cash_payment', { p_ride_id: ride.id });
+
+    const p = await phone(browser, passenger);
+    await p.goto(`${app.url}/passenger/trip/${ride.id}`, { waitUntil: 'networkidle' });
+    await wait(3000);
+    assert.ok((await text(p)).includes('Add a tip for your driver'), 'tip card shown');
+    await p.getByText('KES 50', { exact: true }).click();
+    await p.getByText('Tip KES 50', { exact: true }).click();
+    await wait(6000);
+    const after = await text(p);
+    assert.ok(after.some((l) => l.includes('enter your M-Pesa PIN')), `rider told to check their phone: ${after.join(' | ')}`);
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
+  });
+
   test('chat: a quick reply from the rider reaches the driver', async () => {
     await driverReady(driver);
     const ride = await book(passenger, 'boda_electric');

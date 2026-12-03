@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database';
 
 export type LedgerEntry = Omit<Tables<'driver_ledger'>, 'driver_id' | 'created_by'>;
-export type LedgerKind = 'cash_commission' | 'trip_earnings' | 'payout' | 'driver_payment' | 'adjustment';
+export type LedgerKind = 'cash_commission' | 'trip_earnings' | 'payout' | 'driver_payment' | 'adjustment' | 'tip';
 
 export type Wallet = {
   balance: number;
@@ -34,6 +34,7 @@ export const LEDGER_LABEL: Record<LedgerKind, string> = {
   payout: 'Payout to you',
   driver_payment: 'Your payment',
   adjustment: 'Adjustment',
+  tip: 'Tip from a passenger',
 };
 
 /** The same entries, worded for the admin. */
@@ -43,6 +44,7 @@ export const ADMIN_LEDGER_LABEL: Record<LedgerKind, string> = {
   payout: 'Payout to driver',
   driver_payment: 'Driver paid Lift Me',
   adjustment: 'Correction',
+  tip: 'Tip from passenger (owed to driver)',
 };
 
 export function ledgerLabel(kind: string, admin = false): string {

@@ -7,6 +7,7 @@ import { useRideAction, useRideDetails, useRideRealtime } from '@/features/rides
 import { paymentLabel } from '@/features/payments/cards';
 import { useWallet } from '@/features/driver/wallet';
 import { DriverLostItem } from '@/features/rides/LostItem';
+import { DriverTipNote } from '@/features/rides/Tip';
 import { formatMoney } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { space, type } from '@/theme';
@@ -108,6 +109,7 @@ export default function DriverRideDetail() {
           {r.status === 'completed' && p?.method === 'cash' && p.status === 'paid' && wallet.data ? (
             <CashCommissionNote rideId={r.id} waived={!!r.commission_waived} />
           ) : null}
+          {r.status === 'completed' ? <DriverTipNote rideId={r.id} /> : null}
           {r.status === 'completed' ? <DriverLostItem rideId={r.id} /> : null}
           <Receipt details={d} />
           <RatePanel details={d} who="passenger" />

@@ -1,6 +1,7 @@
 // mpesa-callback — Safaricom calls this with the STK Push result, for both:
 //   * passengers paying a trip (table payments, sent by mpesa-stk-push)
 //   * drivers paying what they owe (table driver_mpesa_payments, sent by mpesa-driver-pay)
+//   * riders tipping their driver (table ride_tips, sent by tip-pay)
 // Safe against duplicates and fakes:
 //   * shared secret in the URL
 //   * every callback is logged
@@ -14,10 +15,11 @@ import { stkQueryUntilFinal } from '../_shared/mpesa.ts';
 
 const ACK = () => json({ ResultCode: 0, ResultDesc: 'Accepted' });
 
-/** Where a payment request lives: trip payments or driver payments. */
+/** Where a payment request lives: trip payments, driver payments or tips. */
 const TABLES = [
   { table: 'payments', checkout: 'mpesa_checkout_request_id' },
   { table: 'driver_mpesa_payments', checkout: 'checkout_request_id' },
+  { table: 'ride_tips', checkout: 'checkout_request_id' },
 ] as const;
 
 Deno.serve(async (req) => {

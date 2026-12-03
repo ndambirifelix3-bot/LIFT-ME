@@ -43,6 +43,7 @@ done
 "${PSQL[@]}" -f "$HERE/ride_chat.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/lost_items.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/busy_pricing.test.sql" >/dev/null
+"${PSQL[@]}" -f "$HERE/tips.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_calls.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/services.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_codes.test.sql" >/dev/null

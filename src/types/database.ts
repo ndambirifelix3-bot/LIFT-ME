@@ -590,6 +590,7 @@ export type Database = {
           surge_max: number
           surge_min_demand: number
           timezone: string
+          tip_presets: number[]
           traffic_factor: number
           updated_at: string
         }
@@ -633,6 +634,7 @@ export type Database = {
           surge_max?: number
           surge_min_demand?: number
           timezone: string
+          tip_presets?: number[]
           traffic_factor?: number
           updated_at?: string
         }
@@ -675,6 +677,7 @@ export type Database = {
           surge_max?: number
           surge_min_demand?: number
           timezone?: string
+          tip_presets?: number[]
           traffic_factor?: number
           updated_at?: string
         }
@@ -1495,6 +1498,95 @@ export type Database = {
             foreignKeyName: "ride_secrets_ride_id_fkey"
             columns: ["ride_id"]
             isOneToOne: true
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_tips: {
+        Row: {
+          amount: number
+          checkout_request_id: string | null
+          created_at: string
+          currency: string
+          driver_id: string
+          id: string
+          merchant_request_id: string | null
+          method: Database["public"]["Enums"]["payment_method"]
+          mpesa_checked_at: string | null
+          mpesa_receipt: string | null
+          paid_at: string | null
+          passenger_id: string
+          phone: string | null
+          result_code: string | null
+          result_desc: string | null
+          ride_id: string
+          status: Database["public"]["Enums"]["payment_status"]
+          stripe_payment_intent_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          checkout_request_id?: string | null
+          created_at?: string
+          currency: string
+          driver_id: string
+          id?: string
+          merchant_request_id?: string | null
+          method: Database["public"]["Enums"]["payment_method"]
+          mpesa_checked_at?: string | null
+          mpesa_receipt?: string | null
+          paid_at?: string | null
+          passenger_id: string
+          phone?: string | null
+          result_code?: string | null
+          result_desc?: string | null
+          ride_id: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          stripe_payment_intent_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          checkout_request_id?: string | null
+          created_at?: string
+          currency?: string
+          driver_id?: string
+          id?: string
+          merchant_request_id?: string | null
+          method?: Database["public"]["Enums"]["payment_method"]
+          mpesa_checked_at?: string | null
+          mpesa_receipt?: string | null
+          paid_at?: string | null
+          passenger_id?: string
+          phone?: string | null
+          result_code?: string | null
+          result_desc?: string | null
+          ride_id?: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          stripe_payment_intent_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_tips_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_tips_passenger_id_fkey"
+            columns: ["passenger_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_tips_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
             referencedRelation: "rides"
             referencedColumns: ["id"]
           },
@@ -2682,6 +2774,40 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_tip: {
+        Args: {
+          p_amount: number
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_ride_id: string
+        }
+        Returns: {
+          amount: number
+          checkout_request_id: string | null
+          created_at: string
+          currency: string
+          driver_id: string
+          id: string
+          merchant_request_id: string | null
+          method: Database["public"]["Enums"]["payment_method"]
+          mpesa_checked_at: string | null
+          mpesa_receipt: string | null
+          paid_at: string | null
+          passenger_id: string
+          phone: string | null
+          result_code: string | null
+          result_desc: string | null
+          ride_id: string
+          status: Database["public"]["Enums"]["payment_status"]
+          stripe_payment_intent_id: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_tips"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
@@ -3506,6 +3632,40 @@ export type Database = {
           p_ride_type: string
         }
         Returns: number
+      }
+      tip_max: {
+        Args: { p_fare: number; p_presets: number[] }
+        Returns: number
+      }
+      tip_mpesa_to_recheck: {
+        Args: { p_limit?: number }
+        Returns: {
+          amount: number
+          checkout_request_id: string | null
+          created_at: string
+          currency: string
+          driver_id: string
+          id: string
+          merchant_request_id: string | null
+          method: Database["public"]["Enums"]["payment_method"]
+          mpesa_checked_at: string | null
+          mpesa_receipt: string | null
+          paid_at: string | null
+          passenger_id: string
+          phone: string | null
+          result_code: string | null
+          result_desc: string | null
+          ride_id: string
+          status: Database["public"]["Enums"]["payment_status"]
+          stripe_payment_intent_id: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ride_tips"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       unpaid_cancellation_fee_ride: {
         Args: { p_passenger_id: string }

@@ -148,6 +148,7 @@ function MarketSettingsCard({ market }: { market: Market }) {
   const [paybill, setPaybill] = useState(market.mpesa_paybill);
   const [placeholder, setPlaceholder] = useState(market.prices_are_placeholder);
   const [ridePin, setRidePin] = useState(market.ride_pin_required);
+  const [tips, setTips] = useState((market.tip_presets ?? []).map((t) => toMoneyInput(t, market.currency_decimals)).join(', '));
   const [surgeOn, setSurgeOn] = useState(market.surge_enabled);
   const [surgeMax, setSurgeMax] = useState(String(market.surge_max));
   const [surgeMin, setSurgeMin] = useState(String(market.surge_min_demand));
@@ -185,6 +186,8 @@ function MarketSettingsCard({ market }: { market: Market }) {
       if (paybill.trim() && !/^\d{5,7}$/.test(paybill.trim())) throw new Error('Paybill: the business number only, 5 to 7 digits (or leave empty).');
       if (!/^\d(\.\d)?$/.test(surgeMax.trim()) || +surgeMax < 1 || +surgeMax > 3) throw new Error('Busy-time cap: a number from 1.0 to 3.0, e.g. 1.6.');
       if (!/^\d{1,3}$/.test(surgeMin.trim()) || +surgeMin < 1 || +surgeMin > 100) throw new Error('Busy-time start: a whole number of people from 1 to 100.');
+      const tipAmounts = tips.split(',').map((x) => x.trim()).filter(Boolean).map((x) => fromMoneyInput(x, market.currency_decimals));
+      if (tipAmounts.length > 4 || tipAmounts.some((x) => !x || x <= 0)) throw new Error('Tip amounts: up to 4 amounts separated by commas (empty = tipping off).');
       const numbers = emergency.split(',').map((s) => s.trim()).filter(Boolean);
       if (numbers.some((x) => !/^[0-9+]{2,15}$/.test(x))) throw new Error('Emergency numbers: digits only, separated by commas.');
       const { error } = await supabase.from('markets').update({
@@ -197,6 +200,7 @@ function MarketSettingsCard({ market }: { market: Market }) {
         mpesa_paybill: paybill.trim(),
         prices_are_placeholder: placeholder,
         ride_pin_required: ridePin,
+        tip_presets: [...new Set(tipAmounts as number[])].sort((a, b) => a - b),
         surge_enabled: surgeOn,
         surge_max: +surgeMax,
         surge_min_demand: +surgeMin,
@@ -233,6 +237,9 @@ function MarketSettingsCard({ market }: { market: Market }) {
         </View>
         <View style={{ flexGrow: 1, flexBasis: 200 }}>
           <Input label="Support email" value={supportEmail} onChangeText={setSupportEmail} keyboardType="email-address" autoCapitalize="none" />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 200 }}>
+          <Input label={`Quick tip amounts for riders, ${market.currency} (comma separated; empty = no tips)`} value={tips} onChangeText={setTips} keyboardType="decimal-pad" />
         </View>
         {market.currency === 'KES' ? (
           <View style={{ flexGrow: 1, flexBasis: 200 }}>

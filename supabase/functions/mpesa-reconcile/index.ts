@@ -1,4 +1,4 @@
-// mpesa-reconcile — M-Pesa payments (trips and drivers' balance payments) still "waiting" because Safaricom's callback never arrived.
+// mpesa-reconcile — M-Pesa payments (trips, drivers' balance payments and tips) still "waiting" because Safaricom's callback never arrived.
 //
 // Called only by the DATABASE every minute (mpesa_recheck_dispatch, header x-push-secret), and only
 // when such payments exist. For each one it asks M-Pesa directly (status query):
@@ -16,10 +16,11 @@ serve(async (req) => {
   if (!cfg || req.headers.get('x-push-secret') !== cfg.trigger_secret) return errorResponse('forbidden', 403);
 
   const results: Record<string, string> = {};
-  // Trip payments and driver payments: same check, different table and column names.
+  // Trip payments, driver payments and tips: same check, different table and column names.
   const jobs = [
     { fn: 'mpesa_payments_to_recheck', table: 'payments', checkout: 'mpesa_checkout_request_id' },
     { fn: 'driver_mpesa_to_recheck', table: 'driver_mpesa_payments', checkout: 'checkout_request_id' },
+    { fn: 'tip_mpesa_to_recheck', table: 'ride_tips', checkout: 'checkout_request_id' },
   ];
   for (const job of jobs) {
     const { data: rows, error } = await db.rpc(job.fn, { p_limit: 10 });

@@ -17,10 +17,18 @@ Deno.serve(async (req) => {
   const event = JSON.parse(raw);
   const pi = event.data?.object;
   const paymentId = pi?.metadata?.payment_id;
-  if (!paymentId || !['payment_intent.succeeded', 'payment_intent.payment_failed'].includes(event.type)) return json({ received: true });
-
+  const tipId = pi?.metadata?.tip_id;
   const db = adminClient();
   const now = new Date().toISOString();
+
+  // A tip whose charge went through but whose result never got saved (e.g. tip-pay timed out).
+  if (tipId && event.type === 'payment_intent.succeeded') {
+    await db.from('ride_tips').update({ status: 'paid', stripe_payment_intent_id: pi.id, paid_at: now, result_code: 'succeeded', updated_at: now })
+      .eq('id', tipId).eq('status', 'pending');
+    return json({ received: true });
+  }
+  if (!paymentId || !['payment_intent.succeeded', 'payment_intent.payment_failed'].includes(event.type)) return json({ received: true });
+
   if (event.type === 'payment_intent.succeeded') {
     const card = pi.payment_method_details?.card ?? null;
     const { data: row } = await db.from('payments').select('status, method, card_brand, card_last4').eq('id', paymentId).maybeSingle();
