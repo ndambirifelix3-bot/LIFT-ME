@@ -2283,6 +2283,21 @@ export type Database = {
           phone: string
         }[]
       }
+      admin_fraud_flags: {
+        Args: { p_days?: number; p_market?: string }
+        Returns: {
+          detail: string
+          driver_id: string
+          driver_name: string
+          hits: number
+          kind: string
+          last_at: string
+          passenger_id: string
+          passenger_name: string
+          severity: string
+          title: string
+        }[]
+      }
       admin_list_drivers: {
         Args: { p_status?: Database["public"]["Enums"]["driver_status"] }
         Returns: {
