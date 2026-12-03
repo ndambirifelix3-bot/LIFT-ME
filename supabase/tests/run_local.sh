@@ -22,6 +22,7 @@ done
 # Older tests start and finish trips without codes; ride_codes.test.sql switches the codes back on.
 "${PSQL[@]}" -c "update public.markets set ride_pin_required = false, delivery_code_required = false" >/dev/null
 "${PSQL[@]}" -f "$HERE/rls_and_rides.test.sql" >/dev/null
+"${PSQL[@]}" -f "$HERE/security.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/markets.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/push.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/vehicle_types.test.sql" >/dev/null
