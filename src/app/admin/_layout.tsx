@@ -18,6 +18,7 @@ const NAV = [
   { href: '/admin/promos', label: 'Promo codes', icon: 'gift-outline' },
   { href: '/admin/markets', label: 'Markets', icon: 'globe-outline' },
   { href: '/admin/users', label: 'Users', icon: 'people-outline' },
+  { href: '/admin/messages', label: 'Messages', icon: 'megaphone-outline' },
   { href: '/admin/reports', label: 'Reports', icon: 'chatbubbles-outline' },
 ] as const;
 

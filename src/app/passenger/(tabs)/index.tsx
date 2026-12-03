@@ -15,6 +15,7 @@ import { GET_AROUND, MORE_SERVICES } from '@/features/services/catalog';
 import { ServiceTile, useOpenService } from '@/features/services/ServiceTiles';
 import { formatMoney } from '@/lib/format';
 import { colors, fonts, radius, space, type } from '@/theme';
+import { Announcements } from '@/features/announcements/Announcements';
 
 // Map starts on central Nairobi until we know where the passenger is.
 const NAIROBI = { lat: -1.2864, lng: 36.8172 };
@@ -60,6 +61,7 @@ export default function PassengerHome() {
             <Text style={styles.whereText}>Where to?</Text>
             <Ionicons name="search" size={20} color={colors.secondary} />
           </Pressable>
+          <Announcements />
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.savedRow}>
             <Pressable style={styles.addCircle} onPress={() => router.push('/passenger/place?kind=other')} accessibilityRole="button" accessibilityLabel="Add a saved place">

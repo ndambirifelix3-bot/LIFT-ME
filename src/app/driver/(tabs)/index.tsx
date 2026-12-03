@@ -13,6 +13,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { DocumentsWarning } from '@/features/driver/DocumentsWarning';
 import { useMyDriver, useOffers } from '@/features/driver/hooks';
 import { useWallet } from '@/features/driver/wallet';
+import { Announcements } from '@/features/announcements/Announcements';
 import { BalanceDueCard, LaunchOfferNotice } from '@/features/driver/WalletCard';
 import { startDriverTracking, stopDriverTracking, type TrackingMode } from '@/features/driver/tracking';
 import { useActiveRide, useRideAction, useRideDetails, useRideRealtime } from '@/features/rides/hooks';
@@ -62,6 +63,7 @@ export default function DriverHome() {
       {!approved ? <ApplicationStatus status={driver?.status} submitted={!!driver?.submitted_at} reason={driver?.reject_reason} /> : null}
       {approved && driver ? (
         <>
+          <Announcements />
           {wallet.data ? <BalanceDueCard wallet={wallet.data} /> : null}
           {wallet.data ? <LaunchOfferNotice wallet={wallet.data} /> : null}
           {me.data ? <DocumentsWarning documents={me.data.documents} documentTypes={me.data.documentTypes} /> : null}

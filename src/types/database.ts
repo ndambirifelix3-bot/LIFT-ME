@@ -115,6 +115,89 @@ export type Database = {
           },
         ]
       }
+      broadcast_recipients: {
+        Row: {
+          broadcast_id: string
+          dismissed_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          broadcast_id: string
+          dismissed_at?: string | null
+          user_id: string
+        }
+        Update: {
+          broadcast_id?: string
+          dismissed_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broadcast_recipients_broadcast_id_fkey"
+            columns: ["broadcast_id"]
+            isOneToOne: false
+            referencedRelation: "broadcasts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "broadcast_recipients_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      broadcasts: {
+        Row: {
+          audience: string
+          body: string
+          created_at: string
+          id: string
+          market_code: string | null
+          recipients: number
+          sent_by: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          body: string
+          created_at?: string
+          id?: string
+          market_code?: string | null
+          recipients?: number
+          sent_by?: string | null
+          title: string
+        }
+        Update: {
+          audience?: string
+          body?: string
+          created_at?: string
+          id?: string
+          market_code?: string | null
+          recipients?: number
+          sent_by?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broadcasts_market_code_fkey"
+            columns: ["market_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "broadcasts_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_types: {
         Row: {
           code: string
@@ -2124,6 +2207,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_broadcast_count: {
+        Args: { p_audience: string; p_market?: string }
+        Returns: number
+      }
       admin_business_stats: {
         Args: { p_market_code: string; p_period?: string }
         Returns: Json
@@ -2243,6 +2330,30 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "drivers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_send_broadcast: {
+        Args: {
+          p_audience: string
+          p_body: string
+          p_market: string
+          p_title: string
+        }
+        Returns: {
+          audience: string
+          body: string
+          created_at: string
+          id: string
+          market_code: string | null
+          recipients: number
+          sent_by: string | null
+          title: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "broadcasts"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -2421,6 +2532,12 @@ export type Database = {
         Returns: number
       }
       average_rating: { Args: { p_user_id: string }; Returns: number }
+      broadcast_audience: {
+        Args: { p_audience: string; p_market: string }
+        Returns: {
+          user_id: string
+        }[]
+      }
       calculate_fare: {
         Args: {
           p_distance_m: number
@@ -2822,6 +2939,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      dismiss_announcement: { Args: { p_id: string }; Returns: undefined }
       dispatch_ride: { Args: { p_ride_id: string }; Returns: number }
       document_expiry_check: {
         Args: Record<PropertyKey, never>
@@ -3171,6 +3289,15 @@ export type Database = {
       mpesa_recheck_dispatch: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      my_announcements: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          title: string
+        }[]
       }
       paybill_credit_driver: {
         Args: {
@@ -3675,6 +3802,7 @@ export type Database = {
         Args: { p_heading?: number; p_lat: number; p_lng: number }
         Returns: number
       }
+      user_market: { Args: { p_user_id: string }; Returns: string }
       vehicle_can_take: {
         Args: { p_ride_type: string; p_vehicle_type: string }
         Returns: boolean
