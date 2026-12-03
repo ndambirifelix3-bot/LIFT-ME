@@ -1,14 +1,13 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { z } from 'zod';
 import { Button, Card, Chip, ErrorMessage, Input, ListItem, Notice, Pill, SectionTitle, toneForStatus } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useMarket, useMyMarket } from '@/features/markets';
 import { formatDateTime } from '@/lib/format';
 import { formatPhoneForDisplay } from '@/lib/phone';
+import { fail, formRules, text } from '@/lib/formRules';
 import { supabase } from '@/lib/supabase';
 import { colors, fonts, radius, space, type } from '@/theme';
 
@@ -22,9 +21,11 @@ const CATEGORIES = [
   { key: 'other', label: 'Other' },
 ] as const;
 
-const schema = z.object({
-  category: z.enum(['safety', 'payment', 'driver', 'passenger', 'lost_item', 'app', 'other']),
-  message: z.string().trim().min(5, 'Please describe what happened').max(2000),
+type Category = (typeof CATEGORIES)[number]['key'];
+type ReportForm = { category: Category; message: string };
+const rules = formRules<ReportForm>({
+  category: (v) => CATEGORIES.find((c) => c.key === v)?.key ?? fail('Pick a category'),
+  message: (v) => text(v, 5, 2000, 'Please describe what happened'),
 });
 
 /** Emergency numbers + "report a problem" form, shared by passengers and drivers. */
@@ -43,8 +44,8 @@ export function HelpContent({ rideId }: { rideId?: string }) {
   }).data;
   const rideMarket = useMarket(rideMarketCode);
   const market = rideMarket ?? myMarket;
-  const { control, handleSubmit, formState, reset, setValue } = useForm<z.infer<typeof schema>>({
-    resolver: zodResolver(schema),
+  const { control, handleSubmit, formState, reset, setValue } = useForm<ReportForm>({
+    resolver: rules,
     defaultValues: { category: 'safety', message: '' },
   });
 
@@ -59,7 +60,7 @@ export function HelpContent({ rideId }: { rideId?: string }) {
   });
 
   const send = useMutation({
-    mutationFn: async (v: z.infer<typeof schema>) => {
+    mutationFn: async (v: ReportForm) => {
       const { error } = await supabase.from('support_reports').insert({
         user_id: session!.user.id, ride_id: rideId ?? null, category: v.category, message: v.message,
       });

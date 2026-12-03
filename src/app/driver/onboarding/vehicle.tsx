@@ -1,27 +1,29 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { Button, ErrorMessage, Header, Input, Loading, Screen, SectionTitle } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { driverHints } from '@/features/driver/countryHints';
 import { useMyDriver } from '@/features/driver/hooks';
 import { RideTypeIcon, useRideTypes, type RideType } from '@/features/rides/rideTypes';
+import { fail, formRules, matching, text } from '@/lib/formRules';
 import { supabase } from '@/lib/supabase';
 import { goBack } from '@/lib/nav';
 import { colors, fonts, radius, space, type } from '@/theme';
 
 const thisYear = new Date().getFullYear();
-const schema = z.object({
-  make: z.string().trim().min(1, 'Required').max(40),
-  model: z.string().trim().min(1, 'Required').max(40),
-  year: z.string().regex(/^\d{4}$/, 'Enter a year like 2016').refine((y) => +y >= 1980 && +y <= thisYear + 1, 'Enter a valid year'),
-  colour: z.string().trim().min(1, 'Required').max(30),
-  plate: z.string().trim().toUpperCase().regex(/^[A-Z0-9 -]{3,12}$/, 'Enter the number plate exactly as shown (letters and numbers)'),
+type Form = { make: string; model: string; year: string; colour: string; plate: string };
+const rules = formRules<Form>({
+  make: (v) => text(v, 1, 40, 'Required'),
+  model: (v) => text(v, 1, 40, 'Required'),
+  year: (v) => {
+    const y = matching(v, /^\d{4}$/, 'Enter a year like 2016');
+    return +y >= 1980 && +y <= thisYear + 1 ? y : fail('Enter a valid year');
+  },
+  colour: (v) => text(v, 1, 30, 'Required'),
+  plate: (v) => matching(String(v ?? '').toUpperCase(), /^[A-Z0-9 -]{3,12}$/, 'Enter the number plate exactly as shown (letters and numbers)'),
 });
-type Form = z.infer<typeof schema>;
 
 export default function VehicleDetails() {
   const { session } = useAuth();
@@ -46,7 +48,7 @@ export default function VehicleDetails() {
   const rideType = picked ?? v?.ride_type ?? null;
   const [typeError, setTypeError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<Form>({
-    resolver: zodResolver(schema),
+    resolver: rules,
     values: { make: v?.make ?? '', model: v?.model ?? '', year: v?.year ? String(v.year) : '', colour: v?.colour ?? '', plate: v?.plate ?? '' },
   });
 

@@ -1,25 +1,24 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { Text } from 'react-native';
 import { Button, Card, ErrorMessage, Header, Input, Loading, Screen } from '@/components';
 import { ContactPhoneForm } from '@/features/auth/ContactDetails';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { driverHints } from '@/features/driver/countryHints';
 import { useMyDriver } from '@/features/driver/hooks';
+import { formRules, matching, optionalEmail, text } from '@/lib/formRules';
 import { supabase } from '@/lib/supabase';
 import { goBack } from '@/lib/nav';
 import { space, type } from '@/theme';
 
-const schema = z.object({
-  full_name: z.string().trim().min(3, 'Enter your full name as on your ID').max(100),
+type Form = { full_name: string; id_number: string; licence_number: string; email: string };
+const rules = formRules<Form>({
+  full_name: (v) => text(v, 3, 100, 'Enter your full name as on your ID'),
   // Kenya: National ID (digits). Elsewhere: passport or state/national ID, which can include letters.
-  id_number: z.string().trim().regex(/^[A-Za-z0-9-]{5,20}$/, 'Enter your ID number (letters and digits only)'),
-  licence_number: z.string().trim().min(4, 'Enter your driving licence number').max(30),
-  email: z.union([z.literal(''), z.string().trim().email('Enter a valid email or leave empty')]),
+  id_number: (v) => matching(v, /^[A-Za-z0-9-]{5,20}$/, 'Enter your ID number (letters and digits only)'),
+  licence_number: (v) => text(v, 4, 30, 'Enter your driving licence number'),
+  email: (v) => optionalEmail(v, 'Enter a valid email or leave empty'),
 });
-type Form = z.infer<typeof schema>;
 
 export default function DriverDetails() {
   const { session, profile, refreshProfile } = useAuth();
@@ -27,7 +26,7 @@ export default function DriverDetails() {
   const qc = useQueryClient();
   const d = me.data?.driver;
   const { control, handleSubmit, formState } = useForm<Form>({
-    resolver: zodResolver(schema),
+    resolver: rules,
     values: { full_name: profile?.full_name ?? '', id_number: d?.id_number ?? '', licence_number: d?.licence_number ?? '', email: d?.email ?? '' },
   });
 

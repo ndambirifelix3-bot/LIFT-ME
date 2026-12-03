@@ -1,20 +1,19 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { Button, ErrorMessage, Header, Input, Loading, Screen } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { formRules, text } from '@/lib/formRules';
 import { supabase } from '@/lib/supabase';
 
-const schema = z.object({
-  full_name: z.string().trim().min(3, 'Please enter your full name').max(100),
+const rules = formRules<{ full_name: string }>({
+  full_name: (v) => text(v, 3, 100, 'Please enter your full name'),
 });
 
 export default function CompleteProfile() {
   const { session, profile, refreshProfile } = useAuth();
-  const { control, handleSubmit, formState } = useForm<z.infer<typeof schema>>({
-    resolver: zodResolver(schema),
+  const { control, handleSubmit, formState } = useForm<{ full_name: string }>({
+    resolver: rules,
     values: { full_name: profile?.full_name ?? '' },
   });
 

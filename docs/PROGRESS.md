@@ -312,6 +312,42 @@ Push notifications, in-app chat, scheduled rides, promo codes, driver payouts vi
   (`paybill-admin` action `register`) — needs the client's Paybill and live Daraja keys (M-Pesa is sandbox-only for now).
 - Tested: DB tests; sandbox URL registration accepted by Safaricom; live matching + push checked on the test driver (then reversed).
 
+## Security check — done 2026-12-03
+- Closed unneeded table rights (TRUNCATE/TRIGGER/REFERENCES) for app roles, also for future tables; signed-out visitors
+  cannot write anything; internal trigger helpers cannot be called. Added HSTS (browsers always use https).
+- Checked: RLS on every table, every server function checks a login or a secret, the only file bucket (driver documents) is private.
+- `supabase/tests/security.test.sql` keeps these from coming back.
+- Accepted on purpose: `account_exists` is callable signed-out (login needs it); shared-trip links work signed-out (by token).
+- For the client: turn on **Authentication → "Leaked password protection"** in Supabase (one switch).
+- Not yet: a Content-Security-Policy header (needs care with maps, Stripe and Sentry).
+
+## Lost items — live 2026-12-03
+- Up to 7 days after a finished trip the rider taps "Left something behind?", describes it; the driver gets a notification
+  and answers "I found it" / "Not in my vehicle" (with a note). While open, the trip chat reopens so they can arrange the
+  return; "I got it back" closes it. Admins see it in Reports (a support report is filed too).
+- Rules in `20261203000002_lost_items.sql`; DB tests + an end-to-end journey.
+
+## Busy-time pricing — live 2026-12-03 (OFF in every market)
+- When many riders near a pickup ask for prices and few drivers are free there, the price goes up in steps of ×0.2, up to
+  a cap (default ×1.6). Riders see "Busy" on the options and the multiplier on the receipt. Scheduled rides, towing
+  and group hire are never affected. The price is fixed when the rider sees it (same as normal fares).
+- **To switch on:** Admin → Pricing → pick the market → "Busy-time pricing" (set the cap and how many riders count as busy).
+
+## Speed on a budget phone — done 2026-12-03
+- Measured with `npm run test:speed` (budget Android, slow 4G, CPU 4× slower). Time until the screen is usable:
+
+  | Screen | Before | After |
+  |---|---|---|
+  | Login, first visit | 5.0 s | 4.6 s |
+  | Rider home, first visit | 7.6 s | 6.6 s |
+  | Rider home, return visit | 2.2 s | 2.3 s (no change; already cached) |
+
+- Removed the `zod` library (its language packs alone were ~290 KB of every first load); forms use the small
+  `src/lib/formRules.ts` instead. First download is ~100 KB smaller.
+- `scripts/preload-first-screen.mjs` tells the browser about the first screen's files up front, so it no longer
+  fetches them one after another.
+- What is left is mostly the core app code (Expo Router, React) and waiting for the server's answers.
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);
