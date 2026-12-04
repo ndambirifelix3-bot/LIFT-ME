@@ -29,6 +29,7 @@ const MESSAGES: Record<string, string> = {
   bad_date_range: 'The end date is before the start date.',
   date_range_too_long: 'Please choose at most about a year at a time.',
   unknown_export: 'That download is not available.',
+  unknown_market: 'That market does not exist.',
   ride_not_completed: 'This trip is not complete yet.',
   not_your_ride: 'This ride is not yours.',
   broadcast_title: 'Title: 3 to 80 characters.',

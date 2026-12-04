@@ -2269,6 +2269,10 @@ export type Database = {
         Args: { p_market_code: string; p_period?: string }
         Returns: Json
       }
+      admin_demand: {
+        Args: { p_days?: number; p_market: string }
+        Returns: Json
+      }
       admin_driver_balances: {
         Args: { p_market_code: string }
         Returns: {

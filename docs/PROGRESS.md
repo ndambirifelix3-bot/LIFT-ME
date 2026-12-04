@@ -60,7 +60,7 @@ Still to try once the owner has created the Supabase project and keys:
 - On iPhone in Expo Go the map is Apple Maps. Google is still used for search, routes and prices. Android always uses Google Maps.
 
 ## Suggested later (not needed for the pilot)
-Push notifications, in-app chat, scheduled rides, promo codes, driver payouts via M-Pesa B2C, a web map for admins, and a cheaper SMS route (Africa's Talking).
+Driver payouts via M-Pesa B2C (needs the client's live M-Pesa account) and a cheaper SMS route (Africa's Talking).
 Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
 
 ## Push notifications (web) — live 2026-11-20
@@ -362,6 +362,19 @@ Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
   automatically. The test rider/driver show up because the automatic tests make many quick trips between them.
 - **Accessibility** — axe-core (WCAG 2.2 AA) scan of 16 screens + 200% zoom: fixed login tabs for screen readers,
   WhatsApp/Email button contrast, welcome logo at large zoom. Now 0 problems. Re-run: `npm run build:web && npm run test:a11y`.
+
+## Receipts, downloads, demand map — live 2026-12-04
+- **Shareable receipts** — every finished trip's receipt (rider, driver, admin) has "Share receipt" (WhatsApp, SMS,
+  email… through the phone's Share sheet) and "Save as PDF" (website: a clean one-page receipt in the print window).
+  Shows receipt number, rider, driver + plate, paid tip and the year — good for work expense claims.
+- **Admin → Downloads** — rides, payments, driver money, drivers or tips as a CSV file (opens in Excel / Google Sheets),
+  for one market or all, this/last month, 7/30 days or this year. Money in normal units, local times. Every download
+  is recorded in admin actions (files contain names and phone numbers). `admin_export` in 20261205000001.
+- **Admin → Demand map** — heat map of where people ask for rides (or only the missed ones nobody took), drivers online
+  now, busiest hours (local time) and busiest pickup places, for 7/30/90 days. Pickups grouped into ~110 m squares.
+  `admin_demand` in 20261205000002. Website only.
+- Not checked with a real admin login (no test admin account): screens checked in the browser with sample data,
+  database functions checked by tests and on the live data.
 
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
