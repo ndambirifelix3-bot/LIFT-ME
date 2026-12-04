@@ -58,12 +58,12 @@ if (isWeb) {
 }
 
 /** True when opened from the home-screen icon (not in a normal browser tab). */
-function isStandalone(): boolean {
+export function isStandalone(): boolean {
   if (!isWeb) return false;
   return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 }
 
-function isIos(): boolean {
+export function isIos(): boolean {
   if (!isWeb) return false;
   const ua = navigator.userAgent;
   // iPadOS reports itself as a Mac, but Macs have no touch screen.
