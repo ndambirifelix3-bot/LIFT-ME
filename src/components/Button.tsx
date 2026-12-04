@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
 });
 
 const variantStyles: Record<Variant, { box: ViewStyle; text: { color: string } }> = {
-  primary: { box: { backgroundColor: colors.brand }, text: { color: colors.black } },
+  primary: { box: { backgroundColor: colors.brand }, text: { color: colors.onBrand } },
   dark: { box: { backgroundColor: colors.black }, text: { color: colors.white } },
   outline: { box: { borderWidth: 1, borderColor: colors.black, backgroundColor: 'transparent' }, text: { color: colors.black } },
   // For dark backgrounds (e.g. the welcome screen).

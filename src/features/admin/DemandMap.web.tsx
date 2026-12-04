@@ -6,15 +6,15 @@ import { colors, type } from '@/theme';
 import type { DemandMapProps } from './DemandMap.types';
 
 /**
- * Admin demand map (web): a heat map of pickups (yellow → red where it's busiest), or of missed requests (reds),
+ * Admin demand map (web): a heat map of pickups (light → dark pink where it's busiest), or of missed requests (orange),
  * with drivers online now as black dots. Same free map as the rider app (MapLibre + OpenFreeMap).
  */
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 type MapLibre = typeof import('maplibre-gl');
 
 const HEAT = {
-  requests: ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,193,7,0)', 0.2, '#FFE082', 0.5, '#FFC107', 0.8, '#FF8F00', 1, '#D84315'],
-  missed: ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(229,57,53,0)', 0.2, '#FFCDD2', 0.5, '#EF5350', 1, '#B71C1C'],
+  requests: ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,79,163,0)', 0.2, '#FFB3D6', 0.5, '#FF4FA3', 0.8, '#DB006E', 1, '#7A0040'],
+  missed: ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,111,0,0)', 0.2, '#FFE0B2', 0.5, '#FB8C00', 1, '#BF360C'],
 } as const;
 
 export function DemandMap({ center, cells, drivers, mode, height = 420 }: DemandMapProps) {

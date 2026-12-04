@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   avatar: { width: 112, height: 112, borderRadius: 56, backgroundColor: '#2A2A2A', alignItems: 'center', justifyContent: 'center', marginBottom: space.md },
   title: { fontFamily: fonts.bold, fontSize: 30, color: colors.white, textAlign: 'center' },
   sub: { fontFamily: fonts.regular, fontSize: 15, color: '#B5B5B5' },
-  status: { fontFamily: fonts.semibold, fontSize: 18, color: colors.brand, marginTop: space.md, textAlign: 'center' },
+  status: { fontFamily: fonts.semibold, fontSize: 18, color: colors.brandOnDark, marginTop: space.md, textAlign: 'center' },
   error: { fontFamily: fonts.regular, fontSize: 15, color: '#FF8A80', textAlign: 'center', marginTop: space.sm },
   row: { flexDirection: 'row', justifyContent: 'space-evenly', marginBottom: space.xl },
   round: { width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center' },

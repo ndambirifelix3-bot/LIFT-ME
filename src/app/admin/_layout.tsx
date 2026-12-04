@@ -39,8 +39,8 @@ export default function AdminLayout() {
       <Link key={n.href} href={n.href} asChild>
         {/* Link asChild hands this style to a browser <a> on web, which crashes on a style array — flatten it. */}
         <Pressable style={StyleSheet.flatten([styles.link, active && styles.linkActive, !wide && styles.linkNarrow])} accessibilityRole="link">
-          <Ionicons name={n.icon} size={18} color={active ? colors.black : colors.ivory} />
-          <Text style={[styles.linkText, active && { color: colors.black }]}>{n.label}</Text>
+          <Ionicons name={n.icon} size={18} color={active ? colors.onBrand : colors.ivory} />
+          <Text style={[styles.linkText, active && { color: colors.onBrand }]}>{n.label}</Text>
         </Pressable>
       </Link>
     );
@@ -58,8 +58,8 @@ export default function AdminLayout() {
       <SafeAreaView style={[styles.wrap, { flexDirection: wide ? 'row' : 'column' }]} edges={['top', 'left', 'right']}>
         <View style={[styles.side, wide ? styles.sideWide : styles.sideNarrow]}>
           <View style={styles.brandRow}>
-            <Logo variant="mark" width={34} />
-            <Text style={styles.brand}>Lift Me <Text style={{ color: colors.ivory, fontFamily: fonts.regular }}>Admin</Text></Text>
+            <Logo width={96} />
+            <Text style={styles.brand}>Admin</Text>
           </View>
           {wide ? (
             <View style={{ gap: 4, marginTop: space.xl, flex: 1 }}>{links}</View>
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   sideWide: { width: 230 },
   sideNarrow: { gap: space.sm, paddingVertical: space.md },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  brand: { fontFamily: fonts.bold, fontSize: 20, color: colors.brand },
+  brand: { fontFamily: fonts.regular, fontSize: 20, color: colors.ivory },
   link: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10 },
   linkNarrow: { paddingVertical: 8 },
   linkActive: { backgroundColor: colors.brand },

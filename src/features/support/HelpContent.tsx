@@ -99,7 +99,7 @@ export function HelpContent({ rideId }: { rideId?: string }) {
             </Text>
             <View style={styles.contactRow}>
               {supportPhone ? (
-                <ContactButton icon="call" label="Call" color="#101010" bg="#FFC107" onPress={() => Linking.openURL(`tel:${supportPhone}`)} />
+                <ContactButton icon="call" label="Call" color={colors.onBrand} bg={colors.brand} onPress={() => Linking.openURL(`tel:${supportPhone}`)} />
               ) : null}
               {whatsapp ? (
                 <ContactButton

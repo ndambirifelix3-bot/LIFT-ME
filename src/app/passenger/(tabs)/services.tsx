@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.black, borderRadius: radius.lg,
     padding: space.lg, marginBottom: space.lg, overflow: 'hidden',
   },
-  bannerTitle: { fontFamily: fonts.bold, fontSize: 20, color: colors.brand, marginBottom: 4 },
+  bannerTitle: { fontFamily: fonts.bold, fontSize: 20, color: colors.brandOnDark, marginBottom: 4 },
   bannerText: { fontFamily: fonts.regular, fontSize: 14, color: '#E6E6E6', lineHeight: 20 },
   bannerArt: { backgroundColor: colors.brandBg, borderRadius: radius.md, padding: 6 },
 });

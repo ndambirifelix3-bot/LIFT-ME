@@ -376,6 +376,15 @@ Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
 - Not checked with a real admin login (no test admin account): screens checked in the browser with sample data,
   database functions checked by tests and on the live data.
 
+## New logo + pink colours — live 2026-12-04
+- Client's new logo: pink "LIFT" + white "ME" on black (assets/brand/logo-source.png). `python3 scripts/make-brand-assets.py`
+  rebuilds every logo and icon from it (welcome + loading screens, app icons, favicon, share picture). No separate
+  symbol exists, so the icons show the whole logo on black.
+- App colour is now Lift Pink `#DB006E` (slightly deeper than the logo so white text on it is readable), `brandOnDark`
+  `#FF4FA3` for pink on black, `onBrand` white for text on pink. Accessibility scan: 0 problems.
+- Share picture URL has `?v=2` so WhatsApp/Facebook fetch the new one. The "Move smarter." slogan stays in the
+  website text; it is no longer in the logo.
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);

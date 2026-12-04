@@ -57,7 +57,7 @@ export default function PassengerHome() {
         <View style={styles.handle} />
         <ScrollView contentContainerStyle={styles.sheetInner} showsVerticalScrollIndicator={false}>
           <Pressable style={styles.whereTo} onPress={() => open('ride')} accessibilityRole="button" accessibilityLabel="Where to?">
-            <View style={styles.pin}><Ionicons name="location" size={18} color={colors.black} /></View>
+            <View style={styles.pin}><Ionicons name="location" size={18} color={colors.onBrand} /></View>
             <Text style={styles.whereText}>Where to?</Text>
             <Ionicons name="search" size={20} color={colors.secondary} />
           </Pressable>

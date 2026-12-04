@@ -120,7 +120,7 @@ export async function startDriverTracking(intervalSeconds: number): Promise<Trac
           foregroundService: {
             notificationTitle: 'Lift Me — you are online',
             notificationBody: 'Sharing your location so passengers nearby can book you.',
-            notificationColor: '#FFC107',
+            notificationColor: '#DB006E',
           },
         });
         return 'background';

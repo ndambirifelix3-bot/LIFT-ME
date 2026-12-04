@@ -6,12 +6,12 @@ import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
 export type ArtKind = 'car' | 'boda' | 'parcel' | 'airport' | 'tow' | 'shuttle' | 'later';
 
-const Y = '#FFC107'; // Lift yellow
+const Y = '#FF2E8F'; // Lift pink (bright, for pictures)
 const K = '#101010'; // black
 const GLASS = '#2B3440';
 
 export const ART_BG: Record<ArtKind, string> = {
-  car: '#FFF4CC',
+  car: '#FFE6F1',
   boda: '#E3F6EC',
   parcel: '#FFEBDA',
   airport: '#E4EDFF',
@@ -112,7 +112,7 @@ function Tow() {
     <G>
       <Shadow w={50} />
       <Rect x={10} y={46} width={66} height={8} rx={2} fill="#5B5B5B" />
-      {/* small yellow car on the flatbed */}
+      {/* small pink car on the flatbed */}
       <Path d="M16 46 Q16 38 24 37 L32 36 L39 28 Q41 26 46 26 L56 26 Q61 26 63 30 L68 36 Q74 37 74 42 L74 46 Z" fill={Y} />
       <Path d="M36 36 L41 30 L49 30 L49 36 Z" fill={GLASS} />
       <Path d="M53 30 L58 30 L62 36 L53 36 Z" fill={GLASS} />

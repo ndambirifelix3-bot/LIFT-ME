@@ -26,7 +26,7 @@ const config: ExpoConfig = {
   android: {
     package: 'com.liftme.app',
     adaptiveIcon: {
-      backgroundColor: '#01061A', // logo navy
+      backgroundColor: '#101010', // logo black
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',

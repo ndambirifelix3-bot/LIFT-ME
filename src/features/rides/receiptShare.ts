@@ -42,7 +42,7 @@ export function receiptHtml(r: ReceiptData): string {
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#101010;background:#fff;margin:0;padding:32px 16px}
 main{max-width:520px;margin:0 auto}
-.brand{display:inline-block;background:#FFC107;color:#101010;font-weight:800;font-size:22px;padding:6px 14px;border-radius:10px}
+.brand{display:inline-block;background:#DB006E;color:#ffffff;font-weight:800;font-size:22px;padding:6px 14px;border-radius:10px}
 h1{font-size:20px;margin:20px 0 2px}
 p{margin:0;color:#555}
 table{width:100%;border-collapse:collapse;margin-top:20px}

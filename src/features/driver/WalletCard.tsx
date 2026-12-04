@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   copyRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6 },
   copyValue: { fontFamily: fonts.bold, fontSize: 20, color: colors.text, letterSpacing: 1 },
   copyBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.black },
-  copyBtnText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.brand },
+  copyBtnText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.brandOnDark },
   howTo: { marginTop: space.md, padding: space.md, borderRadius: 12, backgroundColor: colors.ivory },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   delta: { fontFamily: fonts.semibold, fontSize: 15 },

@@ -40,7 +40,7 @@ const OFFLINE_HTML = `<!doctype html>
       h1 { font-size: 22px; margin: 16px 0 8px; }
       p { color: #d9d9d9; line-height: 1.5; margin: 0 0 24px; }
       button {
-        background: #ffc107; color: #101010; border: 0; border-radius: 12px;
+        background: #db006e; color: #ffffff; border: 0; border-radius: 12px;
         font: 600 16px Inter, system-ui, sans-serif; padding: 14px 28px; cursor: pointer;
       }
     </style>

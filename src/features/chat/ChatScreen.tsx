@@ -135,7 +135,7 @@ export function ChatScreen({ role }: { role: 'passenger' | 'driver' }) {
                 accessibilityRole="button"
                 accessibilityLabel="Send"
               >
-                <Ionicons name="send" size={20} color={colors.black} />
+                <Ionicons name="send" size={20} color={colors.onBrand} />
               </Pressable>
             </View>
           </View>

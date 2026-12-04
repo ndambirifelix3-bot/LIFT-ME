@@ -24,7 +24,7 @@ export function InstallApp({ tone = 'light' }: { tone?: 'dark' | 'light' }) {
     return (
       <View>
         <Pressable onPress={onPress} style={({ pressed }) => [styles.darkLink, pressed && { opacity: 0.7 }]} accessibilityRole="button">
-          <Ionicons name="download-outline" size={18} color={colors.brand} />
+          <Ionicons name="download-outline" size={18} color={colors.brandOnDark} />
           <Text style={styles.darkText}>Install the Lift Me app</Text>
         </Pressable>
         {steps}
@@ -68,13 +68,13 @@ function Step({ n, fg, children }: { n: number; fg: string; children: React.Reac
 
 const styles = StyleSheet.create({
   darkLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingVertical: space.sm },
-  darkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.brand },
+  darkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.brandOnDark },
   steps: { gap: space.sm, padding: space.md, borderRadius: radius.md, marginTop: space.sm },
   stepsDark: { backgroundColor: '#1d1d1d' },
   stepsLight: { backgroundColor: colors.brandBg },
   step: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   badge: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { fontFamily: fonts.bold, fontSize: 12, color: colors.black },
+  badgeText: { fontFamily: fonts.bold, fontSize: 12, color: colors.onBrand },
   stepText: { flex: 1, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
   bold: { fontFamily: fonts.semibold },
 });

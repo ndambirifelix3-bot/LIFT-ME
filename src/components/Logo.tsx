@@ -1,15 +1,15 @@
 import { Image, type ImageStyle, type StyleProp } from 'react-native';
 
 // Built from assets/brand/logo-source.png by scripts/make-brand-assets.py. Transparent background,
-// gold + white artwork: only place it on dark (black / navy) backgrounds.
+// pink + white artwork: only place it on dark (black) backgrounds.
 const FULL = require('../../assets/brand/logo-full.png');
 const MARK = require('../../assets/brand/logo-mark.png');
-const FULL_RATIO = 600 / 478; // width / height of logo-full.png
+const FULL_RATIO = 600 / 223; // width / height of logo-full.png
 
 /**
  * The Lift Me logo.
- * - `full`: pin + "LIFTME" + "Move smarter." tagline
- * - `mark`: the pin only (square)
+ * - `full`: "LIFT ME" (pink + white)
+ * - `mark`: the same logo centred in a square (for square spots; there is no separate symbol)
  */
 export function Logo({ variant = 'full', width = 260, style }: {
   variant?: 'full' | 'mark'; width?: number; style?: StyleProp<ImageStyle>;
@@ -21,7 +21,7 @@ export function Logo({ variant = 'full', width = 260, style }: {
       style={[{ width, height: full ? width / FULL_RATIO : width }, style]}
       resizeMode="contain"
       accessibilityRole="image"
-      accessibilityLabel="Lift Me — Move smarter."
+      accessibilityLabel="Lift Me"
     />
   );
 }

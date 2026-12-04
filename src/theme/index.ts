@@ -1,12 +1,14 @@
-// Lift Me brand: taxi yellow + black + white.
-// Yellow is for fills (buttons, badges, plates) with BLACK text on top, and for accents on black.
-// Never use yellow for text, thin borders or small icons on white: it is too hard to read there.
-// Use `colors.black` for those instead.
+// Lift Me brand (new logo, Dec 2026): pink + black + white.
+// `brand` pink is for fills (buttons, badges, plates) with WHITE text on top (`onBrand`), and is
+// dark enough for pink text or icons on white. On black backgrounds use the lighter `brandOnDark`.
+// Contrast (WCAG AA): white on brand 5.0:1, brand on white 5.0:1, brandOnDark on black 6.2:1.
 export const colors = {
   black: '#101010', // Midnight Black
-  brand: '#FFC107', // Lift Yellow
-  brandPressed: '#E0A800',
-  brandBg: '#FFF4CC', // pale yellow tint for highlighted cards / notices
+  brand: '#DB006E', // Lift Pink (a touch deeper than the logo so white text on it stays readable)
+  brandPressed: '#B8005C',
+  brandBg: '#FFE6F1', // pale pink tint for highlighted cards / notices
+  brandOnDark: '#FF4FA3', // pink for text and icons on black
+  onBrand: '#FFFFFF', // text and icons on top of brand pink
   white: '#FFFFFF',
   ivory: '#F5F5F5', // light grey page background
   text: '#171717',

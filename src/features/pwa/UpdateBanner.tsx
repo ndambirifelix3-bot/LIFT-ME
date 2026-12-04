@@ -20,7 +20,7 @@ export function UpdateBanner() {
     <View style={styles.backdrop} accessibilityViewIsModal>
       <View style={styles.card} accessibilityRole="alert">
         <View style={styles.icon}>
-          <Ionicons name="sparkles" size={30} color={colors.black} />
+          <Ionicons name="sparkles" size={30} color={colors.onBrand} />
         </View>
         <Text style={styles.title}>Update available</Text>
         <Text style={styles.text}>
@@ -36,7 +36,7 @@ export function UpdateBanner() {
           accessibilityRole="button"
           accessibilityLabel="Update now"
         >
-          {updating ? <ActivityIndicator color={colors.black} /> : <Text style={styles.primaryText}>Update now</Text>}
+          {updating ? <ActivityIndicator color={colors.onBrand} /> : <Text style={styles.primaryText}>Update now</Text>}
         </Pressable>
         {!updating ? (
           <Pressable
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.bold, fontSize: 22, color: colors.text, marginBottom: space.sm },
   text: { fontFamily: fonts.regular, fontSize: 15, color: colors.secondary, textAlign: 'center', lineHeight: 21, marginBottom: space.lg },
   primary: { alignSelf: 'stretch', minHeight: 52, borderRadius: radius.md, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { fontFamily: fonts.bold, fontSize: 16, color: colors.black },
+  primaryText: { fontFamily: fonts.bold, fontSize: 16, color: colors.onBrand },
   later: { marginTop: space.sm, paddingVertical: space.sm, paddingHorizontal: space.lg },
   laterText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.secondary },
 });

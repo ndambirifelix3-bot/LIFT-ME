@@ -69,7 +69,7 @@ export default function AdminDemand() {
               <DemandMap center={{ lat: market.center_lat ?? d.cells[0]?.lat ?? 0, lng: market.center_lng ?? d.cells[0]?.lng ?? 0 }} cells={d.cells} drivers={d.drivers_online} mode={mode} />
             </View>
             <Text style={[type.small, { marginTop: space.sm }]}>
-              {mode === 'missed' ? 'Red = many missed requests.' : 'Yellow → red = more requests.'} Black dots = drivers online now.
+              {mode === 'missed' ? 'Orange = missed requests (darker = more).' : 'Light → dark pink = more requests.'} Black dots = drivers online now.
               Pickups are grouped into squares of about 100 m.
             </Text>
           </Card>

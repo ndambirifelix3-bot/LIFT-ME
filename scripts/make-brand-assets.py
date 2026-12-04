@@ -2,9 +2,10 @@
 
 Run:  python3 scripts/make-brand-assets.py      (needs Pillow + numpy)
 
-The source logo is gold + white on a dark navy background. We cut it out onto a transparent
-background ("un-mixing" each pixel from the navy), so it sits cleanly on any dark screen, then
-place it on square canvases for the app icons.
+The source logo (December 2026) is pink "LIFT" + white "ME" on black. We cut it out onto a
+transparent background ("un-mixing" each pixel from the black), so it sits cleanly on any dark
+screen, then place it on square black canvases for the app icons. There is no separate symbol,
+so the icons use the whole logo.
 
 If the client later supplies a vector (SVG/AI/PDF) or a transparent PNG of the logo, replace the
 cut-out step with that file for sharper icons.
@@ -18,19 +19,17 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets/brand/logo-source.png"
 OUT = ROOT / "assets"
 
-NAVY = np.array([1, 6, 26], dtype=float)  # the logo's background colour around the artwork
-ICON_BG = (1, 6, 26)  # icon backgrounds use the same navy so the logo looks identical
-FULL_LOGO_BOX = (270, 85, 1275, 880)  # pin + LIFTME + tagline + swoosh (left, top, right, bottom)
-MARK_BOX = (270, 85, 990, 535)  # pin with speed lines only
+ICON_BG = (16, 16, 16)  # app black (#101010) behind the icons
+FULL_LOGO_BOX = (170, 270, 1370, 735)  # "LIFT ME" with a little room (left, top, right, bottom)
 
 
 def cut_out(img: Image.Image) -> Image.Image:
-    """Turn the navy background transparent, keeping soft edges."""
+    """Turn the black background transparent, keeping soft edges."""
     a = np.asarray(img.convert("RGB")).astype(float)
-    # Gold and white both have a strong red channel; the navy has almost none.
-    alpha = np.clip((a[..., 0] - NAVY[0]) / 190.0, 0, 1)
+    # Pink and white both have a bright channel; the background is black (with faint noise).
+    alpha = np.clip((a.max(axis=2) - 14) / 230.0, 0, 1)
     safe = np.maximum(alpha, 1e-3)[..., None]
-    fg = np.clip((a - (1 - alpha[..., None]) * NAVY) / safe, 0, 255)
+    fg = np.clip(a / safe, 0, 255)
     rgba = np.dstack([fg, alpha * 255]).astype(np.uint8)
     return Image.fromarray(rgba, "RGBA")
 
@@ -59,8 +58,8 @@ def silhouette(logo: Image.Image) -> Image.Image:
 def og_image(full: Image.Image) -> Image.Image:
     """Link-preview picture: the full logo centred on black, 1200x630."""
     bg = Image.new("RGBA", (1200, 630), (16, 16, 16, 255))
-    h = 500
-    w = round(h * full.width / full.height)
+    scale = min(1000 / full.width, 440 / full.height)  # fits wide or tall logos with a margin
+    w, h = round(full.width * scale), round(full.height * scale)
     logo = full.resize((w, h), Image.LANCZOS)
     bg.paste(logo, ((1200 - w) // 2, (630 - h) // 2), logo)
     return bg.convert("RGB")
@@ -69,7 +68,7 @@ def og_image(full: Image.Image) -> Image.Image:
 def main() -> None:
     source = Image.open(SRC)
     full = trim(cut_out(source.crop(FULL_LOGO_BOX)))
-    mark = trim(cut_out(source.crop(MARK_BOX)))
+    mark = full  # no separate symbol: the icons show the whole logo
 
     outputs = {
         # Transparent logos used inside the app (welcome + loading screens).
@@ -81,20 +80,20 @@ def main() -> None:
         # Instant splash in public/index.html (shown 220 px wide before the app's code loads).
         "../public/brand/splash-logo.png": full.resize((440, round(440 * full.height / full.width)), Image.LANCZOS),
         # Main app icon (iOS rounds the corners itself).
-        "icon.png": place(mark, 1024, 0.72, ICON_BG),
-        # Android adaptive icon: navy background layer + logo in the centre safe zone.
+        "icon.png": place(mark, 1024, 0.8, ICON_BG),
+        # Android adaptive icon: black background layer + logo in the centre safe zone.
         "android-icon-background.png": Image.new("RGBA", (512, 512), ICON_BG + (255,)),
-        "android-icon-foreground.png": place(mark, 512, 0.58),
-        "android-icon-monochrome.png": place(silhouette(mark), 432, 0.58),
+        "android-icon-foreground.png": place(mark, 512, 0.62),
+        "android-icon-monochrome.png": place(silhouette(mark), 432, 0.62),
         # Splash screen (background colour is set in app.config.ts).
         "splash-icon.png": place(full, 1024, 0.95),
-        "favicon.png": place(mark, 48, 0.9, ICON_BG),
+        "favicon.png": place(mark, 48, 0.96, ICON_BG),
         # PWA (installable web app) icons, copied to the website from public/.
-        "../public/icons/icon-192.png": place(mark, 192, 0.72, ICON_BG),
-        "../public/icons/icon-512.png": place(mark, 512, 0.72, ICON_BG),
+        "../public/icons/icon-192.png": place(mark, 192, 0.8, ICON_BG),
+        "../public/icons/icon-512.png": place(mark, 512, 0.8, ICON_BG),
         # "maskable": Android may crop it to a circle, so keep the logo inside the middle 80%.
-        "../public/icons/maskable-512.png": place(mark, 512, 0.56, ICON_BG),
-        "../public/icons/apple-touch-icon.png": place(mark, 180, 0.72, ICON_BG),
+        "../public/icons/maskable-512.png": place(mark, 512, 0.62, ICON_BG),
+        "../public/icons/apple-touch-icon.png": place(mark, 180, 0.8, ICON_BG),
     }
     for name, image in outputs.items():
         path = OUT / name

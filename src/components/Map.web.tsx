@@ -19,9 +19,9 @@ type MapLibre = typeof import('maplibre-gl');
 
 const LOOK: Record<MapMarkerKind, { bg: string; fg: string; ring: string; size: number }> = {
   pickup: { bg: colors.black, fg: colors.white, ring: colors.white, size: 30 },
-  dropoff: { bg: colors.brand, fg: colors.black, ring: colors.white, size: 30 },
-  driver: { bg: colors.black, fg: colors.brand, ring: colors.brand, size: 36 },
-  me: { bg: colors.brand, fg: colors.black, ring: colors.white, size: 22 },
+  dropoff: { bg: colors.brand, fg: colors.onBrand, ring: colors.white, size: 30 },
+  driver: { bg: colors.black, fg: colors.brandOnDark, ring: colors.brandOnDark, size: 36 },
+  me: { bg: colors.brand, fg: colors.onBrand, ring: colors.white, size: 22 },
 };
 
 const ICON: Record<MapMarkerKind, string> = {

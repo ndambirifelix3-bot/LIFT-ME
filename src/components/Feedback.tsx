@@ -19,7 +19,7 @@ export function EmptyState({ icon = 'car-outline', title, message, action, onAct
   return (
     <View style={styles.center}>
       <View style={styles.iconCircle}>
-        <Ionicons name={icon} size={32} color={colors.black} />
+        <Ionicons name={icon} size={32} color={colors.onBrand} />
       </View>
       <Text style={styles.title}>{title}</Text>
       {message ? <Text style={[styles.muted, { textAlign: 'center' }]}>{message}</Text> : null}
