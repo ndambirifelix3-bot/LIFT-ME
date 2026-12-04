@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Logo } from '@/components';
 import { homeForProfile, useAuth } from '@/features/auth/AuthProvider';
 import { InstallApp } from '@/features/pwa/InstallApp';
+import { SiteLinks } from '@/features/pwa/SiteLinks';
 import { colors, fonts, space } from '@/theme';
 
 export default function Welcome() {
@@ -26,6 +27,7 @@ export default function Welcome() {
           By continuing you agree to the Lift Me <Link href="/terms" style={styles.legalLink}>Terms of Use</Link> and{' '}
           <Link href="/privacy" style={styles.legalLink}>Privacy Policy</Link>.
         </Text>
+        <SiteLinks />
       </View>
     </SafeAreaView>
   );

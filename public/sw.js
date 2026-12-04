@@ -12,6 +12,7 @@
  */
 const VERSION = 'v5'; // v5: new pink logo icons (2026-12-04). v4: forces phones off copies that missed an update (2026-11-30). v3: drops caches holding a page saved in place of a missing app file
 const CACHE = `liftme-${VERSION}`;
+const INFO_PAGES = new Set(['/kenya', '/usa', '/drive']);
 const PRECACHE = ['/manifest.webmanifest', '/icons/icon-192.png?v=2', '/icons/icon-512.png?v=2', '/brand/splash-logo.png'];
 // Last good copy of the main page (the same for every address), used when the network is slow.
 const SHELL = '/__liftme-shell';
@@ -83,6 +84,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // Supabase, Google, etc: straight to the network
 
+  // Plain information pages (/kenya, /usa, /drive): straight from the server, never mixed up with the app.
+  if (request.mode === 'navigate' && INFO_PAGES.has(url.pathname.replace(/(\.html|\/)$/, ''))) return;
   if (request.mode === 'navigate') {
     event.respondWith(openPage(request, event));
     return;

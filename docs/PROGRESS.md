@@ -385,6 +385,16 @@ Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
 - Share picture URL has `?v=2` so WhatsApp/Facebook fetch the new one. The "Move smarter." slogan stays in the
   website text; it is no longer in the logo.
 
+## Information pages for Google — live 2026-12-04
+- rideliftme.com/kenya, /usa and /drive: plain HTML pages (300–400 words each) that search engines and AI assistants
+  read without running the app. Google's crawler saw only ~25 words on the home page before (the welcome screen).
+- Made by `node scripts/make-info-pages.mjs` (writes public/kenya.html, usa.html, drive.html — edit the script, not the
+  HTML). Each has its own title, description and structured data (TaxiService / WebPage). Linked from the welcome
+  screen, the home page text and each other; listed in the sitemap. The offline helper (sw.js INFO_PAGES) never
+  mixes them up with the app.
+- Next (client): Google Business Profile, Facebook/Instagram pages, Kenyan directories → then add them to the
+  site's structured data as `sameAs`.
+
 ## Waiting on someone (as of 2026-11-24)
 - **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
   Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);
