@@ -47,6 +47,7 @@ done
 "${PSQL[@]}" -f "$HERE/broadcasts.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/statements.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/fraud.test.sql" >/dev/null
+"${PSQL[@]}" -f "$HERE/export.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_calls.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/services.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_codes.test.sql" >/dev/null

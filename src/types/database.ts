@@ -2283,6 +2283,10 @@ export type Database = {
           phone: string
         }[]
       }
+      admin_export: {
+        Args: { p_from: string; p_kind: string; p_market: string; p_to: string }
+        Returns: Json
+      }
       admin_fraud_flags: {
         Args: { p_days?: number; p_market?: string }
         Returns: {
@@ -3346,6 +3350,10 @@ export type Database = {
         }[]
       }
       market_for_phone: { Args: { p_phone: string }; Returns: string }
+      money_units: {
+        Args: { p_amount: number; p_currency: string }
+        Returns: number
+      }
       mpesa_payments_to_recheck: {
         Args: { p_limit?: number }
         Returns: {
@@ -3629,6 +3637,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      ride_ref: { Args: { p_id: string }; Returns: string }
       ride_transition_allowed: {
         Args: {
           p_from: Database["public"]["Enums"]["ride_status"]

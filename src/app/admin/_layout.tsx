@@ -20,6 +20,7 @@ const NAV = [
   { href: '/admin/users', label: 'Users', icon: 'people-outline' },
   { href: '/admin/messages', label: 'Messages', icon: 'megaphone-outline' },
   { href: '/admin/fraud', label: 'Fraud checks', icon: 'shield-outline' },
+  { href: '/admin/downloads', label: 'Downloads', icon: 'download-outline' },
   { href: '/admin/reports', label: 'Reports', icon: 'chatbubbles-outline' },
 ] as const;
 
