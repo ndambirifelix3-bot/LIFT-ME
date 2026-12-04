@@ -2,15 +2,17 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Linking, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Platform, Share, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, ErrorMessage, Input, Notice, Pill, Row, Stars, toneForStatus } from '@/components';
-import { formatDateTime, formatDistance, formatDuration, formatMoney, RIDE_STATUS_LABEL } from '@/lib/format';
+import { formatDistance, formatDuration, formatMoney, RIDE_STATUS_LABEL } from '@/lib/format';
 import { methodLabel, paymentLabel } from '@/features/payments/cards';
 import { callFunction, supabase } from '@/lib/supabase';
 import { colors, fonts, radius, space, type } from '@/theme';
 import { useSignedPhoto } from './hooks';
 import type { RideDetails } from './types';
 import { useRideTypeName } from './rideTypes';
+import { receiptHtml, receiptNumber, receiptText, type ReceiptData, type ReceiptLine } from './receiptShare';
+import { useRideTip } from './Tip';
 import { MessageButton } from '@/features/chat/MessageButton';
 import { CallButton } from '@/features/calls/CallButton';
 import { CHAT_OPEN } from '@/features/chat/useChat';
@@ -53,36 +55,105 @@ export function DriverCard({ details }: { details: RideDetails }) {
 
 export function Receipt({ details }: { details: RideDetails }) {
   const r = details.ride;
-  const p = details.payment;
   const rideTypeName = useRideTypeName(r.ride_type);
+  const tip = useRideTip(r.id);
+  const receipt = buildReceipt(details, rideTypeName, tip.data?.status === 'paid' ? tip.data.amount : null);
+  const shareable = r.status === 'completed' || (r.status === 'cancelled' && r.cancellation_fee > 0);
   return (
     <Card>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: space.sm }}>
         <Text style={type.h3}>Receipt</Text>
         <Pill text={RIDE_STATUS_LABEL[r.status] ?? r.status} tone={toneForStatus(r.status)} />
       </View>
-      <Row label="Date" value={formatDateTime(r.completed_at ?? r.requested_at)} />
-      <Row label="From" value={r.pickup_address} />
-      <Row label="To" value={r.dropoff_address} />
-      <Row label="Distance" value={`${formatDistance(r.distance_m, details.market?.distance_unit)} · ${formatDuration(r.duration_s)}`} />
-      <Row label="Ride type" value={rideTypeName} />
-      {details.driver ? <Row label="Driver" value={details.driver.full_name} /> : null}
-      <View style={styles.divider} />
-      {Number(r.surge_multiplier ?? 1) > 1 && r.status !== 'cancelled' ? (
-        <Row label="Busy-time price" value={`×${Number(r.surge_multiplier).toFixed(1)} (included)`} />
+      <Row label="Date" value={receipt.date} />
+      {receipt.lines.map((l) => (
+        <View key={l.label}>
+          {l.gapBefore ? <View style={styles.divider} /> : null}
+          <Row label={l.label} value={l.value} bold={l.bold} />
+        </View>
+      ))}
+      {shareable ? (
+        <View style={styles.contactRow}>
+          <Button title="Share receipt" small variant="outline" onPress={() => shareReceipt(receipt)} style={{ flex: 1 }} />
+          {Platform.OS === 'web' ? (
+            <Button title="Save as PDF" small variant="outline" onPress={() => printReceipt(receipt)} style={{ flex: 1 }}
+              accessibilityHint="Opens the print window, where you can choose Save as PDF" />
+          ) : null}
+        </View>
       ) : null}
-      {r.promo_code && r.promo_discount > 0 && r.status !== 'cancelled' ? (
-        <Row label={`Promo ${r.promo_code}`} value={`− ${formatMoney(r.promo_discount, r.currency, details.market?.currency_decimals)}`} />
-      ) : null}
-      {r.status === 'cancelled' && r.cancellation_fee > 0 ? (
-        <Row label="Cancellation fee" value={formatMoney(r.cancellation_fee, r.currency, details.market?.currency_decimals)} bold />
-      ) : (
-        <Row label="Total" value={formatMoney(r.fare, r.currency, details.market?.currency_decimals)} bold />
-      )}
-      <Row label="Payment" value={p ? `${paymentLabel(p)} · ${p.status}` : methodLabel(r.payment_method)} />
-      {p?.method === 'mpesa' && p.mpesa_receipt ? <Row label="M-Pesa receipt" value={p.mpesa_receipt} /> : null}
     </Card>
   );
+}
+
+/** The receipt's lines, the same on screen, in the shared text and in the PDF. */
+export function buildReceipt(details: RideDetails, rideTypeName: string, paidTip: number | null): ReceiptData {
+  const r = details.ride;
+  const p = details.payment;
+  const money = (n: number) => formatMoney(n, r.currency, details.market?.currency_decimals);
+  const lines: ReceiptLine[] = [
+    { label: 'From', value: r.pickup_address },
+    { label: 'To', value: r.dropoff_address },
+    { label: 'Distance', value: `${formatDistance(r.distance_m, details.market?.distance_unit)} · ${formatDuration(r.duration_s)}` },
+    { label: 'Ride type', value: rideTypeName },
+  ];
+  if (details.passenger) lines.push({ label: 'Rider', value: details.passenger.full_name });
+  if (details.driver) {
+    const v = details.driver.vehicle;
+    lines.push({ label: 'Driver', value: v ? `${details.driver.full_name} · ${v.plate}` : details.driver.full_name });
+  }
+  const moneyLines: ReceiptLine[] = [];
+  if (Number(r.surge_multiplier ?? 1) > 1 && r.status !== 'cancelled') {
+    moneyLines.push({ label: 'Busy-time price', value: `×${Number(r.surge_multiplier).toFixed(1)} (included)` });
+  }
+  if (r.promo_code && r.promo_discount > 0 && r.status !== 'cancelled') {
+    moneyLines.push({ label: `Promo ${r.promo_code}`, value: `− ${money(r.promo_discount)}` });
+  }
+  if (r.status === 'cancelled' && r.cancellation_fee > 0) {
+    moneyLines.push({ label: 'Cancellation fee', value: money(r.cancellation_fee), bold: true });
+  } else {
+    moneyLines.push({ label: 'Total', value: money(r.fare), bold: true });
+  }
+  if (paidTip) moneyLines.push({ label: 'Tip (all to the driver)', value: money(paidTip) });
+  moneyLines.push({ label: 'Payment', value: p ? `${paymentLabel(p)} · ${p.status}` : methodLabel(r.payment_method) });
+  if (p?.method === 'mpesa' && p.mpesa_receipt) moneyLines.push({ label: 'M-Pesa receipt', value: p.mpesa_receipt });
+  moneyLines.forEach((l, i) => lines.push(i === 0 ? { ...l, gapBefore: true } : l));
+  // With the year: receipts get kept for expense claims.
+  const date = new Date(r.completed_at ?? r.requested_at).toLocaleString(undefined, {
+    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+  return { number: receiptNumber(r.id), date, lines };
+}
+
+async function shareReceipt(receipt: ReceiptData) {
+  const message = receiptText(receipt);
+  if (Platform.OS !== 'web') {
+    await Share.share({ message });
+    return;
+  }
+  // Phone browsers: the normal Share sheet (WhatsApp, SMS, email…). Otherwise copy it.
+  if (navigator.share) {
+    await navigator.share({ title: `Lift Me receipt ${receipt.number}`, text: message }).catch(() => undefined);
+    return;
+  }
+  await navigator.clipboard?.writeText(message);
+  window.alert('Receipt copied. You can paste it into a message or email.');
+}
+
+/** Web: prints a clean one-page receipt; the print window offers "Save as PDF". The person stays in the app. */
+function printReceipt(receipt: ReceiptData) {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  Object.assign(frame.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0' });
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument!;
+  doc.open();
+  doc.write(receiptHtml(receipt));
+  doc.close();
+  setTimeout(() => {
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+    setTimeout(() => frame.remove(), 60_000);
+  }, 300);
 }
 
 /** Plain-English reason for a failed M-Pesa payment (Daraja result codes). */
