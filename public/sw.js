@@ -10,9 +10,9 @@
  * - Opening the app: latest page from the server, or the saved copy if the network is slow (see openPage).
  * Bump VERSION to force every phone to drop the old cache.
  */
-const VERSION = 'v4'; // v4: forces phones off copies that missed an update (2026-11-30). v3: drops caches holding a page saved in place of a missing app file
+const VERSION = 'v5'; // v5: new pink logo icons (2026-12-04). v4: forces phones off copies that missed an update (2026-11-30). v3: drops caches holding a page saved in place of a missing app file
 const CACHE = `liftme-${VERSION}`;
-const PRECACHE = ['/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/brand/splash-logo.png'];
+const PRECACHE = ['/manifest.webmanifest', '/icons/icon-192.png?v=2', '/icons/icon-512.png?v=2', '/brand/splash-logo.png'];
 // Last good copy of the main page (the same for every address), used when the network is slow.
 const SHELL = '/__liftme-shell';
 const SLOW_NETWORK_MS = 2500;
@@ -47,7 +47,7 @@ const OFFLINE_HTML = `<!doctype html>
   </head>
   <body>
     <main>
-      <img src="/icons/icon-192.png" alt="Lift Me" />
+      <img src="/icons/icon-192.png?v=2" alt="Lift Me" />
       <h1>You're offline</h1>
       <p>Lift Me needs an internet connection to find drivers and show your trip. Check your data or Wi-Fi and try again.</p>
       <button onclick="location.reload()">Try again</button>
@@ -174,8 +174,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: msg.body || '',
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      icon: '/icons/icon-192.png?v=2',
+      badge: '/icons/icon-192.png?v=2',
       tag: msg.tag || undefined,
       renotify: !!msg.tag,
       data: { url: msg.url || '/' },
