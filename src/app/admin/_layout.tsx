@@ -27,8 +27,10 @@ const NAV = [
 
 /** Admin dashboard (built for the web browser): sidebar on wide screens, top bar on narrow ones. */
 export default function AdminLayout() {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const wide = width >= 900;
+  // Laptop screens are short: tighter menu rows so the whole menu usually fits above "Log out".
+  const short = wide && height < 820;
   const path = usePathname();
   const { signOut } = useAuth();
   const insets = useSafeAreaInsets();
@@ -38,7 +40,7 @@ export default function AdminLayout() {
     return (
       <Link key={n.href} href={n.href} asChild>
         {/* Link asChild hands this style to a browser <a> on web, which crashes on a style array — flatten it. */}
-        <Pressable style={StyleSheet.flatten([styles.link, active && styles.linkActive, !wide && styles.linkNarrow])} accessibilityRole="link">
+        <Pressable style={StyleSheet.flatten([styles.link, active && styles.linkActive, !wide && styles.linkNarrow, short && styles.linkShort])} accessibilityRole="link">
           <Ionicons name={n.icon} size={18} color={active ? colors.onBrand : colors.ivory} />
           <Text style={[styles.linkText, active && { color: colors.onBrand }]}>{n.label}</Text>
         </Pressable>
@@ -62,7 +64,10 @@ export default function AdminLayout() {
             <Text style={styles.brand}>Admin</Text>
           </View>
           {wide ? (
-            <View style={{ gap: 4, marginTop: space.xl, flex: 1 }}>{links}</View>
+            // Scrolls when the window is too short for the whole menu, so it never runs under "Log out".
+            <ScrollView style={{ flex: 1, marginTop: short ? space.md : space.xl, marginBottom: space.md }} contentContainerStyle={{ gap: 4 }} showsVerticalScrollIndicator={false}>
+              {links}
+            </ScrollView>
           ) : (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>{links}</ScrollView>
           )}
@@ -86,6 +91,7 @@ const styles = StyleSheet.create({
   brand: { fontFamily: fonts.regular, fontSize: 20, color: colors.ivory },
   link: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10 },
   linkNarrow: { paddingVertical: 8 },
+  linkShort: { paddingVertical: 6 },
   linkActive: { backgroundColor: colors.brand },
   logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, backgroundColor: colors.error },
   bottomBar: { padding: space.md, backgroundColor: colors.ivory, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
