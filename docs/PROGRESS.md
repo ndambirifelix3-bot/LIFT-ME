@@ -395,11 +395,18 @@ Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
 - Next (client): Google Business Profile, Facebook/Instagram pages, Kenyan directories → then add them to the
   site's structured data as `sameAs`.
 
+## Google Maps switched on — live 2026-12-05
+- Client's Google Cloud project "LIFT ME" (lift-me-515711). The developer's Gmail has Service Usage Admin + API Keys
+  Admin + Viewer there (no billing access). Enabled: Places API (New), Routes API, Geocoding API.
+- Key "Lift Me server": API restrictions = only those 3 APIs; application restriction None (Edge Functions have no
+  fixed IP). Stored only as the Supabase secret GOOGLE_MAPS_SERVER_KEY.
+- Checked live: search (Nairobi + Indianapolis), place details, pin address, and fares now use Google (traffic-aware
+  times). CBD→Sarit 3.9 km/17 min, CBD→JKIA 15.6 km/25 min, Downtown Indy→IND 22.1 km/19 min.
+- Map pictures stay on free OpenFreeMap. The markets' traffic_factor is now only used if the key is removed.
+- To do: daily quotas per API (developer can set them); budget alert (client — needs billing access); before
+  2027-02-23 the client upgrades the trial to a paid billing account or Maps stops.
+
 ## Waiting on someone (as of 2026-11-24)
-- **Google Maps key** — client's Google Cloud project "LIFT ME" (lift-me-515711, free trial $300 until 2027-02-23) exists.
-  Left: client grants the developer's Gmail the roles Service Usage Admin + API Keys Admin + Viewer (IAM -> Grant access);
-  developer enables Places API (New), Routes API, Geocoding API, creates + restricts the key, adds Supabase secret
-  GOOGLE_MAPS_SERVER_KEY, sets daily quotas. Then set the US traffic_factor back if needed and re-quote the airport trip.
 - **M-Pesa (Kenya)** — chosen 2026-11-27: Lift Me's own Safaricom Paybill, settling into the client's Equity Bank
   business account. Needs the Kenyan business registered first. Sandbox tested end to end 2026-11-28: boda trip, STK prompt on a
   real Safaricom phone, PIN, callback + status check, paid with receipt.
