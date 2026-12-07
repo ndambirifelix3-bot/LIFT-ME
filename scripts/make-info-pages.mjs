@@ -86,14 +86,19 @@ ${body}
 </main>
 <footer>
 <p>Lift Me — Move smarter. Rides, bodas, deliveries, airport cabs, towing and group hire in Kenya and the United States.</p>
-<p>${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ')} · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a> · <a href="mailto:support@rideliftme.com">support@rideliftme.com</a></p>
+<p>${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ')} · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></p>
+<p>Help with a trip or your account: <a href="mailto:support@rideliftme.com">support@rideliftme.com</a> · Business enquiries (partners, press, companies): <a href="mailto:info@rideliftme.com">info@rideliftme.com</a></p>
 </footer>
 </body>
 </html>
 `;
 }
 
-const org = { '@type': 'Organization', name: 'Lift Me', url: `${SITE}/`, logo: `${SITE}/icons/icon-512.png`, email: 'support@rideliftme.com' };
+const org = { '@type': 'Organization', name: 'Lift Me', url: `${SITE}/`, logo: `${SITE}/icons/icon-512.png`, email: 'support@rideliftme.com',
+  contactPoint: [
+    { '@type': 'ContactPoint', contactType: 'customer support', email: 'support@rideliftme.com' },
+    { '@type': 'ContactPoint', contactType: 'sales', email: 'info@rideliftme.com' },
+  ] };
 const tile = (h, p) => `<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`;
 
 const pages = {
