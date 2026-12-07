@@ -408,9 +408,8 @@ Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
 
 ## Business email addresses — live 2026-12-07 (Cloudflare Email Routing, free, receive-only)
 - In the developer's Cloudflare account (rideliftme.com -> Email -> Email Routing). Catch-all: off (drop).
-- support@rideliftme.com -> developer's Gmail for now (shown on /privacy, /terms and Help). Move to the client's
-  Gmail at handover (rule -> Edit -> destination).
-- info@rideliftme.com and joseph@rideliftme.com -> client's Gmail (verified destination).
+- support@rideliftme.com and info@rideliftme.com -> rideliftmeapp@gmail.com (the business inbox, recovery = client).
+- joseph@rideliftme.com -> the client's own Gmail (he is the admin).
 - Forwarding only: replies come from Gmail. For sending as @rideliftme.com, the client chooses Google Workspace
   (~$7/user/month, aliases free) or Zoho Mail (free); then turn routing off and add their MX/SPF records.
   Keep Resend's records (login emails) when changing DNS. Rules must be recreated if the domain moves accounts.
