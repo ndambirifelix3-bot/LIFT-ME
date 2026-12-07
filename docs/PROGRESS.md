@@ -406,6 +406,15 @@ Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
 - To do: daily quotas per API (developer can set them); budget alert (client — needs billing access); before
   2027-02-23 the client upgrades the trial to a paid billing account or Maps stops.
 
+## Business email addresses — live 2026-12-07 (Cloudflare Email Routing, free, receive-only)
+- In the developer's Cloudflare account (rideliftme.com -> Email -> Email Routing). Catch-all: off (drop).
+- support@rideliftme.com -> developer's Gmail for now (shown on /privacy, /terms and Help). Move to the client's
+  Gmail at handover (rule -> Edit -> destination).
+- info@rideliftme.com and joseph@rideliftme.com -> client's Gmail (verified destination).
+- Forwarding only: replies come from Gmail. For sending as @rideliftme.com, the client chooses Google Workspace
+  (~$7/user/month, aliases free) or Zoho Mail (free); then turn routing off and add their MX/SPF records.
+  Keep Resend's records (login emails) when changing DNS. Rules must be recreated if the domain moves accounts.
+
 ## Waiting on someone (as of 2026-11-24)
 - **M-Pesa (Kenya)** — chosen 2026-11-27: Lift Me's own Safaricom Paybill, settling into the client's Equity Bank
   business account. Needs the Kenyan business registered first. Sandbox tested end to end 2026-11-28: boda trip, STK prompt on a
