@@ -2,10 +2,17 @@
 // They are plain HTML, readable at once by people, search engines and AI assistants (the app itself
 // needs JavaScript). Served at rideliftme.com/kenya, /usa and /drive. Run: node scripts/make-info-pages.mjs
 // Keep the facts in step with the app (ride types, payment methods, documents). No prices: they are set per market.
+// Commission rates ARE published on /drive: if they change in Admin -> Pricing, update COMMISSION here and re-run.
 import { writeFileSync } from 'node:fs';
 
 const SITE = 'https://rideliftme.com';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const COMMISSION = {
+  kenya: 12,
+  kenyaOffer: { days: 60, trips: 100 },
+  usa: { rides: 15, airportAndParcels: 20, shuttles: 12, towing: 15 },
+};
 
 const NAV = [
   ['/kenya', 'Kenya'],
@@ -88,12 +95,14 @@ ${body}
 <p>Lift Me — Move smarter. Rides, bodas, deliveries, airport cabs, towing and group hire in Kenya and the United States.</p>
 <p>${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ')} · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></p>
 <p>Help with a trip or your account: <a href="mailto:support@rideliftme.com">support@rideliftme.com</a> · Business enquiries (partners, press, companies): <a href="mailto:info@rideliftme.com">info@rideliftme.com</a></p>
+<p>Built by <a href="https://www.linkedin.com/in/felix-ndambiri" rel="author">Felix Ndambiri</a></p>
 </footer>
 </body>
 </html>
 `;
 }
 
+const developer = { '@type': 'Person', name: 'Felix Ndambiri', jobTitle: 'Full-Stack Developer', url: 'https://www.linkedin.com/in/felix-ndambiri' };
 const org = { '@type': 'Organization', name: 'Lift Me', url: `${SITE}/`, logo: `${SITE}/icons/icon-512.png`, email: 'support@rideliftme.com',
   contactPoint: [
     { '@type': 'ContactPoint', contactType: 'customer support', email: 'support@rideliftme.com' },
@@ -170,13 +179,14 @@ const pages = {
     cta: 'Apply to drive',
     schema: {
       '@context': 'https://schema.org', '@type': 'WebPage', name: 'Drive with Lift Me', url: `${SITE}/drive`,
-      publisher: org, about: { '@type': 'Thing', name: 'Becoming a Lift Me driver in Kenya and the United States' },
+      publisher: org, creator: developer, about: { '@type': 'Thing', name: 'Becoming a Lift Me driver in Kenya and the United States' },
     },
     sections: [
-      { h2: 'Why drive with Lift Me', html: '<ul><li>Work when you want: go online and offline with one tap.</li><li>See where the rider is going and the price before you accept a trip.</li><li>Rides, parcels, airport trips, towing and group hire — more kinds of work in one app.</li><li>Riders can tip after the trip, and you keep 100% of tips.</li><li>Your wallet shows every trip, commission and payment; a statement arrives every Monday.</li><li>New drivers start with a welcome offer.</li><li>Reminders before your documents expire, so you are never caught out.</li></ul>' },
+      { h2: 'Why drive with Lift Me', html: `<ul><li>Work when you want: go online and offline with one tap.</li><li>See where the rider is going and the price before you accept a trip.</li><li>Rides, parcels, airport trips, towing and group hire — more kinds of work in one app.</li><li>Riders can tip after the trip, and you keep 100% of tips.</li><li>Your wallet shows every trip, commission and payment; a statement arrives every Monday.</li><li>Low commission: ${COMMISSION.kenya}% in Kenya, and none at all during your welcome offer.</li><li>Reminders before your documents expire, so you are never caught out.</li></ul>` },
       { h2: 'What you need in Kenya', html: '<ul><li>National ID</li><li>Valid NTSA driving licence</li><li>Valid PSV badge</li><li>Vehicle logbook</li><li>Valid PSV / commercial insurance certificate</li><li>A smartphone with internet and M-Pesa</li></ul>' },
       { h2: 'What you need in the United States', html: '<ul><li>Valid US driver’s license</li><li>Current vehicle registration</li><li>Proof of insurance for the vehicle</li><li>A smartphone with internet</li></ul>' },
       { h2: 'How to apply', html: '<ol><li>Open <a href="/">rideliftme.com</a> and sign up with your phone number.</li><li>Choose <strong>I want to drive</strong>.</li><li>Add your details, your vehicle and photos of your documents.</li><li>The Lift Me team checks your application and lets you know.</li><li>Once approved, go online and start receiving trips.</li></ol>' },
+      { h2: 'Commission', html: `<p><strong>Kenya: Lift Me keeps ${COMMISSION.kenya}% of each fare and you keep ${100 - COMMISSION.kenya}%</strong> — the same for cars, bodas, parcels, airport trips, towing and group hire.</p><p><strong>Welcome offer (Kenya):</strong> no commission at all for your first ${COMMISSION.kenyaOffer.days} days or first ${COMMISSION.kenyaOffer.trips} trips, whichever comes first.</p><p><strong>United States:</strong> ${COMMISSION.usa.rides}% on rides, ${COMMISSION.usa.airportAndParcels}% on airport trips and parcels, ${COMMISSION.usa.shuttles}% on group hire and ${COMMISSION.usa.towing}% on towing.</p><p>Tips are never charged: you keep 100%.</p>` },
       { h2: 'Getting paid', html: '<p>Cash trips: you collect the fare from the rider. M-Pesa and card trips: your share goes to your Lift Me wallet. Lift Me’s commission and your earnings are shown on every trip and in your weekly statement.</p>' },
     ],
   }),

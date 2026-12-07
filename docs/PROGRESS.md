@@ -175,6 +175,10 @@ Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
   "Lift Me commission (welcome offer): None" and add nothing to what they owe on cash trips.
 - Set 2026-11-27 (client agreed): Kenya cars 12%, bodas 10% (country default 12%), offer 60 days or 100 trips.
   USA unchanged: 15%, no offer.
+- 2026-12-07 (client): Kenya 12% on every ride type (bodas, shuttles, airport, parcels too). USA unchanged
+  (15% rides, 20% airport/parcels, 12% shuttles, 15% towing). Rates are published on /drive (COMMISSION in
+  scripts/make-info-pages.mjs): update there too if they change in Admin -> Pricing.
+- Website footers and the home page credit the developer (Felix Ndambiri, linked to LinkedIn) for search engines.
 
 ## Drivers pay with M-Pesa in the app — live 2026-11-28 (sandbox)
 - Earnings → "Pay now with M-Pesa" (Kenya, when the driver owes): amount (default: all owed) + number → M-Pesa
