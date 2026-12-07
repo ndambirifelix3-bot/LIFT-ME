@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import {
-  ACCOUNTS, book, chromium, cleanUp, driverReady, login, phone, rpc, select, serveApp, text, wait,
+  ACCOUNTS, book, chromium, cleanUp, DROPOFF, driverReady, login, phone, PICKUP, rpc, select, serveApp, text, wait,
 } from './helpers.mjs';
 
 let app, browser, passenger, driver;
@@ -33,6 +33,23 @@ async function rideAtPickup(rideType, details) {
   return { ride, codes };
 }
 
+/** The test courier's app, with the phone's GPS at this place. */
+async function courierAt(place) {
+  const d = await phone(browser, driver, { permissions: ['geolocation'], geolocation: { latitude: place.lat, longitude: place.lng } });
+  d.on('dialog', (dlg) => dlg.accept());
+  await d.goto(`${app.url}/driver`, { waitUntil: 'networkidle' });
+  await wait(4000);
+  return d;
+}
+
+/** Courier taps "Take photo" and picks a picture (on the website the camera opens as a file picker). */
+async function takePhoto(page) {
+  const jpeg = await page.screenshot({ type: 'jpeg', quality: 50 });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByText(/^(Take|Retake) photo$/).click()]);
+  await chooser.setFiles({ name: 'proof.jpg', mimeType: 'image/jpeg', buffer: jpeg });
+  await wait(3000);
+}
+
 async function enterCode(page, label, code, button) {
   await page.getByLabel(`${label}, 4 digits`).fill(code);
   await page.getByText(button, { exact: true }).click();
@@ -58,7 +75,7 @@ describe('Lift Me journeys', { concurrency: false }, () => {
     await p.goto(`${app.url}/passenger`, { waitUntil: 'networkidle' });
     await wait(3000);
     const t = (await text(p)).join(' ');
-    for (const s of ['Where to?', 'Get around', 'Package delivery', 'Airport cab', 'Towing', 'Group hire', 'Activity', 'Wallet', 'Services', 'Profile']) {
+    for (const s of ['Where to?', 'Get around', 'Food delivery', 'Package delivery', 'Airport cab', 'Towing', 'Group hire', 'Activity', 'Wallet', 'Services', 'Profile']) {
       assert.ok(t.includes(s), `home shows "${s}"`);
     }
     assert.deepEqual(p.errors, []);
@@ -90,7 +107,7 @@ describe('Lift Me journeys', { concurrency: false }, () => {
     await d.context().close();
   });
 
-  test('delivery: sender gets the code to share, driver needs it to finish', async () => {
+  test('delivery: sender gets the code, courier needs photo + PIN at pickup and photo + code at drop-off', async () => {
     const details = { receiver_name: 'Test Receiver', receiver_phone: '0712345678', item: 'Envelope' };
     const { ride, codes } = await rideAtPickup('parcel_boda', details);
     assert.match(codes.delivery_code, /^\d{4}$/);
@@ -100,16 +117,55 @@ describe('Lift Me journeys', { concurrency: false }, () => {
     const t = await text(p);
     assert.ok(t.includes('Delivery code') && t.includes('WhatsApp'), 'sender sees the code and the WhatsApp button');
 
-    const d = await phone(browser, driver);
-    await d.goto(`${app.url}/driver`, { waitUntil: 'networkidle' });
+    const d = await courierAt(PICKUP);
+    await takePhoto(d);
+    await d.getByLabel('Ride PIN, 4 digits').fill(codes.start_pin);
+    await d.getByText('Confirm pickup', { exact: true }).click();
     await wait(4000);
-    await enterCode(d, 'Ride PIN', codes.start_pin, 'Start trip');
-    await wait(3000);
-    await enterCode(d, 'Delivery code', codes.delivery_code, 'Complete delivery');
+    let [r] = await select(passenger, `rides?select=status&id=eq.${ride.id}`);
+    assert.equal(r.status, 'in_progress', 'picked up with photo + PIN');
+
+    await d.context().setGeolocation({ latitude: DROPOFF.lat, longitude: DROPOFF.lng });
+    await takePhoto(d);
+    await d.getByLabel('Delivery code, 4 digits').fill(codes.delivery_code);
+    await d.getByText('Complete delivery', { exact: true }).click();
     await wait(5000);
     assert.ok((await text(d)).includes('Trip summary'), 'delivery finished');
-    const [r] = await select(passenger, `rides?select=status&id=eq.${ride.id}`);
+    [r] = await select(passenger, `rides?select=status&id=eq.${ride.id}`);
     assert.equal(r.status, 'completed');
+    const proofs = await select(passenger, `delivery_proofs?select=kind,distance_m&ride_id=eq.${ride.id}&order=kind`);
+    assert.deepEqual(proofs.map((x) => x.kind), ['dropoff', 'pickup'], 'both proofs saved');
+    assert.deepEqual(d.errors, []);
+    await p.context().close();
+    await d.context().close();
+  });
+
+  test('food: courier photographs the sealed order, customer sees the proof timeline', async () => {
+    const details = { place_name: 'Test Restaurant', order_ref: 'E2E-1', items: 'Automatic test', prepaid: true };
+    const { ride, codes } = await rideAtPickup('food_boda', details);
+    const d = await courierAt(PICKUP);
+    assert.ok((await text(d)).some((l) => l.includes('Collect order E2E-1 at Test Restaurant')), 'courier sees the order number');
+    await takePhoto(d);
+    assert.equal(await d.getByLabel('Ride PIN, 4 digits').count(), 0, 'no customer PIN at the restaurant');
+    await d.getByLabel('The bag is sealed').click();
+    await d.getByText('Confirm pickup', { exact: true }).click();
+    await wait(4000);
+
+    const p = await phone(browser, passenger);
+    await p.goto(`${app.url}/passenger/trip/${ride.id}`, { waitUntil: 'networkidle' });
+    await wait(4000);
+    const t = (await text(p)).join(' ');
+    assert.ok(t.includes('Your food is on the way') && t.includes('Order collected') && t.includes('Bag sealed'), 'customer sees pickup proof');
+
+    await d.context().setGeolocation({ latitude: DROPOFF.lat, longitude: DROPOFF.lng });
+    await takePhoto(d);
+    await d.getByLabel('Delivery code, 4 digits').fill(codes.delivery_code);
+    await d.getByText('Complete delivery', { exact: true }).click();
+    await wait(5000);
+    const [r] = await select(passenger, `rides?select=status&id=eq.${ride.id}`);
+    assert.equal(r.status, 'completed', 'food delivered');
+    assert.deepEqual(d.errors, []);
+    assert.deepEqual(p.errors, []);
     await p.context().close();
     await d.context().close();
   });

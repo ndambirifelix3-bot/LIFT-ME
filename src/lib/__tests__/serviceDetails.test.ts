@@ -8,6 +8,15 @@ describe('service details', () => {
     expect(detailsProblem('delivery', { receiver_name: 'Mary', receiver_phone: '0712345678' }, 0)).toMatch(/sending/);
     expect(detailsProblem('delivery', { receiver_name: 'Mary', receiver_phone: '0712345678', item: 'Docs' }, 0)).toBe('');
   });
+  it('food needs the place, the order number and prepayment', () => {
+    expect(detailsProblem('food', {}, 0)).toMatch(/restaurant/);
+    expect(detailsProblem('food', { place_name: 'KFC' }, 0)).toMatch(/order number/);
+    expect(detailsProblem('food', { place_name: 'KFC', order_ref: '12' }, 0)).toMatch(/already paid/);
+    expect(detailsProblem('food', { place_name: 'KFC', order_ref: '12', prepaid: 'yes' }, 0)).toBe('');
+    expect(detailsPayload('food', { place_name: 'KFC', order_ref: '12', prepaid: 'yes', leave_at_door: 'yes' }, null))
+      .toMatchObject({ place_name: 'KFC', order_ref: '12', prepaid: true, leave_at_door: true });
+    expect(detailsSummary('food', { place_name: 'KFC', order_ref: '12', prepaid: true })).toEqual(['Collect order 12 at KFC (already paid)']);
+  });
   it('group size must fit the vehicle', () => {
     expect(detailsProblem('group', { passengers: '20' }, 14)).toMatch(/up to 14/);
     expect(detailsProblem('group', { passengers: '12' }, 14)).toBe('');

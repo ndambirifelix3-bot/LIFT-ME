@@ -51,10 +51,13 @@ export function RidePinCard({ details }: { details: RideDetails }) {
 export function DeliveryCodeCard({ details }: { details: RideDetails }) {
   const secrets = useRideSecrets(details.ride.id);
   const code = secrets.data?.delivery_code;
-  const d = (details.ride.service_details ?? {}) as { receiver_name?: string; receiver_phone?: string };
-  if (!code || !details.market?.delivery_code_required) return null;
+  const d = (details.ride.service_details ?? {}) as { receiver_name?: string; receiver_phone?: string; leave_at_door?: boolean; place_name?: string };
+  const food = details.ride.service === 'food';
+  if (!code || !details.market?.delivery_code_required || (food && d.leave_at_door)) return null;
   const phone = d.receiver_phone ? normalizePhone(d.receiver_phone, details.market.phone_country_code) ?? d.receiver_phone : null;
-  const text = `Hi${d.receiver_name ? ` ${d.receiver_name}` : ''}, a Lift Me driver is bringing you a package. Give the driver this delivery code when you receive it: ${code}`;
+  const text = food
+    ? `Hi${d.receiver_name ? ` ${d.receiver_name}` : ''}, a Lift Me courier is bringing your food${d.place_name ? ` from ${d.place_name}` : ''}. Give the courier this code when it arrives: ${code}`
+    : `Hi${d.receiver_name ? ` ${d.receiver_name}` : ''}, a Lift Me driver is bringing you a package. Give the driver this delivery code when you receive it: ${code}`;
   return (
     <View style={styles.card}>
       <View style={styles.head}>
@@ -63,7 +66,9 @@ export function DeliveryCodeCard({ details }: { details: RideDetails }) {
       </View>
       <Digits code={code} />
       <Text style={[type.small, styles.center]}>
-        Send this code to {d.receiver_name || 'the receiver'}. The driver can only finish the delivery when the receiver gives them this code.
+        {food && !d.receiver_name && !phone
+          ? 'Give the courier this code when your food arrives. They can only finish the delivery with it.'
+          : `Send this code to ${d.receiver_name || 'the receiver'}. The ${food ? 'courier' : 'driver'} can only finish the delivery when the receiver gives them this code.`}
       </Text>
       {phone ? (
         <View style={styles.buttons}>

@@ -27,7 +27,9 @@ export default function WhereTo() {
   const svc = SERVICE_CARDS[card];
   const saved = useSavedPlaces();
   const loc = useMyLocation();
-  const [focus, setFocus] = useState<Field>(pickup ? 'dropoff' : 'pickup');
+  // Food: the courier collects from a restaurant, so your current location is where it's delivered.
+  const food = svc.service === 'food';
+  const [focus, setFocus] = useState<Field>(food ? 'pickup' : pickup ? 'dropoff' : 'pickup');
   const [text, setText] = useState({ pickup: pickup?.address ?? '', dropoff: dropoff?.address ?? '' });
   const [choosing, setChoosing] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -36,9 +38,23 @@ export default function WhereTo() {
   // The current location fills the pickup only once, and never after the passenger has typed or cleared it.
   const pickupTouched = useRef(!!pickup);
 
-  // Default pickup = current location (address looked up on the server).
+  const dropoffTouched = useRef(!!dropoff);
   useEffect(() => {
-    if (pickup || !loc.position || pickupTouched.current) return;
+    if (!food || dropoff || !loc.position || dropoffTouched.current) return;
+    reverseGeocode(loc.position)
+      .then((address) => {
+        if (dropoffTouched.current) return;
+        dropoffTouched.current = true;
+        const a = address ?? 'Current location';
+        setDropoff({ ...loc.position!, address: a });
+        setText((t) => ({ ...t, dropoff: a }));
+      })
+      .catch(() => undefined);
+  }, [food, loc.position, dropoff, setDropoff]);
+
+  // Default pickup = current location (address looked up on the server). Not for food.
+  useEffect(() => {
+    if (food || pickup || !loc.position || pickupTouched.current) return;
     reverseGeocode(loc.position)
       .then((address) => {
         if (pickupTouched.current) return; // the passenger typed or cleared it meanwhile
@@ -49,7 +65,7 @@ export default function WhereTo() {
         setFocus('dropoff');
       })
       .catch(() => undefined);
-  }, [loc.position, pickup, setPickup]);
+  }, [food, loc.position, pickup, setPickup]);
 
   const query = useDebounced(text[focus].trim());
   // Look for the destination around the pickup (and the pickup around the destination), else around the phone.
@@ -110,8 +126,10 @@ export default function WhereTo() {
                 if (f.key === 'pickup') {
                   pickupTouched.current = true;
                   setPickup(null);
+                } else {
+                  dropoffTouched.current = true;
+                  setDropoff(null);
                 }
-                else setDropoff(null);
               }}
               placeholder={f.placeholder}
               placeholderTextColor={colors.secondary}
@@ -127,7 +145,10 @@ export default function WhereTo() {
                     pickupTouched.current = true;
                     setPickup(null);
                     setFocus('pickup');
-                  } else setDropoff(null);
+                  } else {
+                    dropoffTouched.current = true;
+                    setDropoff(null);
+                  }
                 }}
                 accessibilityLabel="Clear"
                 hitSlop={8}

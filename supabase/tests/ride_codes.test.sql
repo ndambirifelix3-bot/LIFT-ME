@@ -73,7 +73,7 @@ reset role;
 select t.ok((select status from public.rides where id = (select id from pr3)) = 'completed', 'PIN off: start and complete as before');
 update public.markets set ride_pin_required = true where code = 'nairobi';
 
--- ===================== DELIVERY CODE =====================
+-- ===================== PACKAGE DELIVERY: PIN + photos + GPS + receiver code =====================
 create temp table dr as select t.book_coded('parcel_car', '{"receiver_name":"Mary","receiver_phone":"0712345678","item":"Docs"}') as id;
 grant select on dr to authenticated;
 create temp table dsec as select * from public.ride_secrets where ride_id = (select id from dr);
@@ -81,15 +81,91 @@ grant select on dsec to authenticated;
 select t.ok((select delivery_code ~ '^[0-9]{4}$' from dsec), 'delivery got a receiver code');
 set role authenticated;
 select t.as_user('00000000-0000-0000-0000-0000000000d1');
-select public.start_trip_with_pin((select id from dr), (select start_pin from dsec));
-select t.expect_error($$select public.complete_trip((select id from dr))$$, '%delivery_code_needed%');
-select t.ok((public.complete_delivery((select id from dr), case when (select delivery_code from dsec) = '0000' then '1111' else '0000' end) ->> 'reason') = 'wrong_code', 'wrong delivery code refused');
-select t.ok((public.complete_delivery((select id from dr), (select delivery_code from dsec)) ->> 'ok')::boolean, 'right code completes the delivery');
+select t.expect_error($$select public.start_trip_with_pin((select id from dr), (select start_pin from dsec))$$, '%pickup_proof_needed%');
+select t.expect_error($$select public.start_trip((select id from dr))$$, '%pickup_proof_needed%');
+select t.ok((public.confirm_pickup((select id from dr), (select id from dr)::text || '/pickup-1.jpg', false, (select start_pin from dsec)) ->> 'reason') = 'photo_needed', 'pickup refused without a photo');
+-- The courier uploads the photo into the ride's folder (storage rules allow only the ride's courier).
+insert into storage.objects (bucket_id, name) values ('delivery-proofs', (select id from dr)::text || '/pickup-1.jpg');
+select t.as_user('00000000-0000-0000-0000-0000000000a1');
+select t.expect_error($$insert into storage.objects (bucket_id, name) values ('delivery-proofs', (select id from dr)::text || '/pickup-2.jpg')$$, '%row-level security%');
+select t.as_user('00000000-0000-0000-0000-0000000000d1');
+select t.ok((public.confirm_pickup((select id from dr), (select id from dr)::text || '/pickup-1.jpg', false, (select start_pin from dsec), -1.40, 36.90) ->> 'reason') = 'too_far', 'pickup refused when the courier is far away');
+select t.ok((public.confirm_pickup((select id from dr), (select id from dr)::text || '/pickup-1.jpg', false, '0000x') ->> 'reason') = 'wrong_pin', 'package pickup still needs the PIN');
+select t.ok((public.confirm_pickup((select id from dr), (select id from dr)::text || '/pickup-1.jpg', false, (select start_pin from dsec)) ->> 'ok')::boolean, 'photo + GPS + PIN: picked up');
+reset role;
+select t.ok((select status from public.rides where id = (select id from dr)) = 'in_progress', 'package on the way');
+select t.ok((select distance_m < 400 and code_used from public.delivery_proofs where ride_id = (select id from dr) and kind = 'pickup'), 'pickup proof saved with GPS distance');
+select t.ok(exists (select 1 from public.push_outbox where user_id = '00000000-0000-0000-0000-0000000000a1' and title = 'Parcel picked up 📦'), 'sender told it was picked up');
+-- Courier is now at the drop-off.
+update public.driver_locations set location = public.make_point(-1.30, 36.79), updated_at = now() where driver_id = '00000000-0000-0000-0000-0000000000d1';
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000000d1');
+insert into storage.objects (bucket_id, name) values ('delivery-proofs', (select id from dr)::text || '/dropoff-1.jpg');
+select t.expect_error($$select public.complete_trip((select id from dr))$$, '%dropoff_proof_needed%');
+select t.expect_error($$select public.complete_delivery((select id from dr), (select delivery_code from dsec))$$, '%dropoff_proof_needed%');
+select t.ok((public.confirm_dropoff((select id from dr), (select id from dr)::text || '/pickup-1.jpg', (select delivery_code from dsec)) ->> 'reason') = 'photo_needed', 'the pickup photo does not count for drop-off');
+select t.ok((public.confirm_dropoff((select id from dr), (select id from dr)::text || '/dropoff-1.jpg', case when (select delivery_code from dsec) = '0000' then '1111' else '0000' end) ->> 'reason') = 'wrong_code', 'wrong delivery code refused');
+select t.ok((public.confirm_dropoff((select id from dr), (select id from dr)::text || '/dropoff-1.jpg', (select delivery_code from dsec)) ->> 'ok')::boolean, 'photo + GPS + code completes the delivery');
 reset role;
 select t.ok((select status = 'completed' and driver_earnings is not null from public.rides where id = (select id from dr)), 'delivery completed with earnings');
+select t.ok((select count(*) from public.delivery_proofs where ride_id = (select id from dr)) = 2, 'two proofs: pickup and drop-off');
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000000a1');
+select t.ok((select count(*) from public.delivery_proofs where ride_id = (select id from dr)) = 2, 'sender sees both proofs');
+select t.ok((select count(*) from storage.objects where bucket_id = 'delivery-proofs' and name like (select id from dr)::text || '/%') = 2, 'sender can open both photos');
+select t.as_user('00000000-0000-0000-0000-0000000000a2');
+select t.ok((select count(*) from public.delivery_proofs) = 0, 'other people see no proofs');
+select t.ok((select count(*) from storage.objects where bucket_id = 'delivery-proofs') = 0, 'other people see no proof photos');
+reset role;
 select t.expect_error($$select public.complete_trip_unchecked((select id from dr))$$, '%');
 set role authenticated;
 select t.as_user('00000000-0000-0000-0000-0000000000d1');
 select t.expect_error($$select public.complete_trip_unchecked((select id from dr))$$, '%permission denied%');
 reset role;
+
+-- ===================== FOOD DELIVERY =====================
+update public.driver_locations set location = public.make_point(-1.2870, 36.8180), updated_at = now() where driver_id = '00000000-0000-0000-0000-0000000000d1';
+create temp table fr as select t.book_coded('food_car', '{"place_name":"Java House Kimathi","order_ref":"A-1042","items":"2 burgers","prepaid":true}') as id;
+grant select on fr to authenticated;
+create temp table fsec as select * from public.ride_secrets where ride_id = (select id from fr);
+grant select on fsec to authenticated;
+select t.ok((select service = 'food' and service_details ->> 'order_ref' = 'A-1042' from public.rides where id = (select id from fr)), 'food order booked with its order number');
+select t.ok((select delivery_code ~ '^[0-9]{4}$' from fsec), 'food order got a receiver code');
+select t.ok(exists (select 1 from public.push_outbox where user_id = '00000000-0000-0000-0000-0000000000a1' and title = 'Courier at Java House Kimathi'), 'customer told the courier is at the restaurant');
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000000d1');
+insert into storage.objects (bucket_id, name) values ('delivery-proofs', (select id from fr)::text || '/pickup-1.jpg');
+select t.ok((public.confirm_pickup((select id from fr), (select id from fr)::text || '/pickup-1.jpg', false) ->> 'reason') = 'not_sealed', 'food pickup needs a sealed bag');
+select t.ok((public.confirm_pickup((select id from fr), (select id from fr)::text || '/pickup-1.jpg', true) ->> 'ok')::boolean, 'food picked up without the customer''s PIN (they are not at the restaurant)');
+reset role;
+update public.driver_locations set location = public.make_point(-1.30, 36.79), updated_at = now() where driver_id = '00000000-0000-0000-0000-0000000000d1';
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000000d1');
+insert into storage.objects (bucket_id, name) values ('delivery-proofs', (select id from fr)::text || '/dropoff-1.jpg');
+select t.ok((public.confirm_dropoff((select id from fr), (select id from fr)::text || '/dropoff-1.jpg', null) ->> 'reason') = 'wrong_code', 'food hand-over needs the code');
+select t.ok((public.confirm_dropoff((select id from fr), (select id from fr)::text || '/dropoff-1.jpg', (select delivery_code from fsec)) ->> 'ok')::boolean, 'food delivered');
+reset role;
+select t.ok(exists (select 1 from public.push_outbox where user_id = '00000000-0000-0000-0000-0000000000a1' and title = 'Delivered ✅'), 'customer told it was delivered');
+
+-- Leave at the door: no code, the photo is the proof.
+update public.driver_locations set location = public.make_point(-1.2870, 36.8180), updated_at = now() where driver_id = '00000000-0000-0000-0000-0000000000d1';
+create temp table fd as select t.book_coded('food_car', '{"place_name":"Artcaffe","order_ref":"77","prepaid":true,"leave_at_door":true}') as id;
+grant select on fd to authenticated;
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000000d1');
+insert into storage.objects (bucket_id, name) values ('delivery-proofs', (select id from fd)::text || '/pickup-1.jpg');
+select public.confirm_pickup((select id from fd), (select id from fd)::text || '/pickup-1.jpg', true);
+insert into storage.objects (bucket_id, name) values ('delivery-proofs', (select id from fd)::text || '/dropoff-1.jpg');
+select t.ok((public.confirm_dropoff((select id from fd), (select id from fd)::text || '/dropoff-1.jpg', null, -1.30, 36.79) ->> 'ok')::boolean, 'left at the door: photo + GPS, no code');
+reset role;
+select t.ok((select not code_used from public.delivery_proofs where ride_id = (select id from fd) and kind = 'dropoff'), 'proof says no code was used');
+
+-- Ordinary rides can't use the delivery steps.
+create temp table nr as select t.book_coded('lift', null) as id;
+grant select on nr to authenticated;
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000000d1');
+select t.expect_error($$select public.confirm_pickup((select id from nr), 'x', true)$$, '%transition_not_allowed%');
+reset role;
+update public.rides set status = 'cancelled' where id = (select id from nr);
 \warn 'ride_codes.test.sql: ALL PASSED'

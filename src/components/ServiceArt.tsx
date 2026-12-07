@@ -4,7 +4,7 @@
  */
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
-export type ArtKind = 'car' | 'boda' | 'parcel' | 'airport' | 'tow' | 'shuttle' | 'later';
+export type ArtKind = 'car' | 'boda' | 'parcel' | 'food' | 'airport' | 'tow' | 'shuttle' | 'later';
 
 const Y = '#FF2E8F'; // Lift pink (bright, for pictures)
 const K = '#101010'; // black
@@ -14,6 +14,7 @@ export const ART_BG: Record<ArtKind, string> = {
   car: '#FFE6F1',
   boda: '#E3F6EC',
   parcel: '#FFEBDA',
+  food: '#FFF3D6',
   airport: '#E4EDFF',
   tow: '#FDE6E3',
   shuttle: '#DFF5F2',
@@ -91,6 +92,23 @@ function Parcel() {
   );
 }
 
+/** A sealed takeaway bag with a steaming bowl sticker. */
+function Food() {
+  return (
+    <G>
+      <Shadow w={34} />
+      <Path d="M50 20 Q50 10 60 10 Q70 10 70 20" stroke="#8A5A2B" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <Path d="M34 22 L86 22 L92 70 L28 70 Z" fill="#D9A066" />
+      <Path d="M34 22 L86 22 L87 30 L33 30 Z" fill="#C48A4F" />
+      <Rect x={52} y={26} width={16} height={8} rx={2} fill={Y} />
+      <Circle cx={60} cy={50} r={13} fill="#FFFFFF" />
+      <Path d="M50 50 L70 50 Q69 59 60 59 Q51 59 50 50 Z" fill="#F4A340" />
+      <Path d="M55 46 Q53 43 55 40 M60 46 Q58 42 60 38 M65 46 Q63 43 65 40" stroke="#B0B0B0" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+      <Path d="M96 12 L100 20 L108 22 L100 24 L96 32 L92 24 L84 22 L92 20 Z" fill={Y} />
+    </G>
+  );
+}
+
 function Airport() {
   return (
     <G>
@@ -160,7 +178,7 @@ function Later() {
   );
 }
 
-const ART: Record<ArtKind, () => React.JSX.Element> = { car: Car, boda: Boda, parcel: Parcel, airport: Airport, tow: Tow, shuttle: Shuttle, later: Later };
+const ART: Record<ArtKind, () => React.JSX.Element> = { car: Car, boda: Boda, parcel: Parcel, food: Food, airport: Airport, tow: Tow, shuttle: Shuttle, later: Later };
 
 export function ServiceArt({ kind, width = 96 }: { kind: ArtKind; width?: number }) {
   const Art = ART[kind];

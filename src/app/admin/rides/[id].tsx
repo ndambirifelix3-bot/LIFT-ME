@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Button, Card, ErrorMessage, Input, Loading, Pill, Row, SectionTitle, toneForStatus } from '@/components';
 import { AdminPage } from '@/features/admin/AdminPage';
+import { DeliveryProof } from '@/features/delivery/DeliveryProof';
+import { detailsSummary } from '@/features/services/details';
 import { Receipt } from '@/features/rides/components';
 import { useRideAction, useRideDetails } from '@/features/rides/hooks';
 import { formatDateTime, formatMoney, RIDE_STATUS_LABEL } from '@/lib/format';
@@ -47,6 +49,15 @@ export default function AdminRideDetail() {
         </Card>
       </View>
       <Receipt details={d} />
+      {detailsSummary(r.service, r.service_details as Record<string, unknown>).length ? (
+        <Card>
+          <Text style={type.h3}>{r.service === 'food' ? 'Food order' : 'Service details'}</Text>
+          {detailsSummary(r.service, r.service_details as Record<string, unknown>).map((line) => (
+            <Text key={line} style={[type.small, { marginTop: 4 }]}>{line}</Text>
+          ))}
+        </Card>
+      ) : null}
+      <DeliveryProof ride={r} admin />
       {r.status === 'completed' || r.cancellation_fee > 0 ? (
         <Card>
           <Row label="Commission" value={`${formatMoney(r.platform_commission, r.currency)} (${r.commission_percent ?? 0}%)`} />

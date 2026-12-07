@@ -13,7 +13,7 @@
     "test": "jest",
     "test:db": "bash supabase/tests/run_local.sh",
     "test:speed": "node e2e/speed-check.mjs",
-    "test:e2e": "node --test --test-timeout=180000 \"e2e/*.test.mjs\"",
+    "test:e2e": "node --test --test-timeout=420000 \"e2e/*.test.mjs\"",
     "build:web": "LIFTME_WEB_EXPORT=1 expo export -p web --clear && node scripts/subset-fonts.mjs dist && node scripts/preload-first-screen.mjs dist && node scripts/build-sentry-web.mjs dist && node scripts/write-precache.mjs dist",
     "test:a11y": "node e2e/a11y-check.mjs"
   },

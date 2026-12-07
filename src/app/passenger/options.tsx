@@ -36,7 +36,10 @@ export default function RideOptions() {
     (o) => (o.service ?? 'ride') === svc.service && (card !== 'boda' || o.vehicle_kind === 'motorcycle'),
   );
   const [rideType, setRideType] = useState<string | null>(options[0]?.ride_type ?? null);
-  const [details, setDetails] = useState<DetailsDraft>(() => (svc.service === 'airport' ? { luggage: '1' } : ({} as DetailsDraft)));
+  const [details, setDetails] = useState<DetailsDraft>(() =>
+    svc.service === 'airport' ? { luggage: '1' }
+    : svc.service === 'food' && pickup ? { place_name: pickup.address.split(',')[0].trim().slice(0, 80) }
+    : ({} as DetailsDraft));
   const market = useMarket(quote?.market_code);
   // Only the payment methods this city offers, in the order the market lists them.
   const methods = (market?.payment_methods ?? ['cash']) as Method[];
@@ -118,9 +121,9 @@ export default function RideOptions() {
     >
       <Header title={svc.service === 'ride' ? 'Choose your ride' : svc.title} subtitle={`${formatDistance(quote.distance_m, market?.distance_unit)} · about ${formatDuration(quote.duration_s)}`} back />
       <Card>
-        <Row label={svc.service === 'delivery' ? 'Pick up' : svc.service === 'towing' ? 'Car is at' : 'From'} value={pickup.address} />
+        <Row label={svc.service === 'food' ? 'Collect from' : svc.service === 'delivery' ? 'Pick up' : svc.service === 'towing' ? 'Car is at' : 'From'} value={pickup.address} />
         {pickupNote ? <Row label="Note" value={pickupNote} /> : null}
-        <Row label={svc.service === 'delivery' ? 'Deliver to' : 'To'} value={dropoff.address} />
+        <Row label={svc.service === 'delivery' || svc.service === 'food' ? 'Deliver to' : 'To'} value={dropoff.address} />
       </Card>
 
       <SectionTitle>When</SectionTitle>

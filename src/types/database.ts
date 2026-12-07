@@ -198,6 +198,64 @@ export type Database = {
           },
         ]
       }
+      delivery_proofs: {
+        Row: {
+          code_used: boolean
+          created_at: string
+          created_by: string
+          distance_m: number | null
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          photo_path: string
+          ride_id: string
+          sealed: boolean | null
+        }
+        ComputedFields: never
+        Insert: {
+          code_used?: boolean
+          created_at?: string
+          created_by: string
+          distance_m?: number | null
+          id?: string
+          kind: string
+          lat?: number | null
+          lng?: number | null
+          photo_path: string
+          ride_id: string
+          sealed?: boolean | null
+        }
+        Update: {
+          code_used?: boolean
+          created_at?: string
+          created_by?: string
+          distance_m?: number | null
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          photo_path?: string
+          ride_id?: string
+          sealed?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_proofs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_proofs_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_types: {
         Row: {
           code: string
@@ -1776,6 +1834,7 @@ export type Database = {
           status: Database["public"]["Enums"]["ride_status"]
           surge_multiplier: number
           delivery_code_needed: boolean | null
+          is_delivery: boolean | null
           ride_commission_percent: number | null
           ride_money: string | null
           ride_pickup_time_text: string | null
@@ -1783,6 +1842,7 @@ export type Database = {
         }
         ComputedFields:
           | "delivery_code_needed"
+          | "is_delivery"
           | "ride_commission_percent"
           | "ride_money"
           | "ride_pickup_time_text"
@@ -2952,6 +3012,39 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      confirm_dropoff: {
+        Args: {
+          p_code?: string
+          p_lat?: number
+          p_lng?: number
+          p_photo_path: string
+          p_ride_id: string
+        }
+        Returns: Json
+      }
+      confirm_pickup: {
+        Args: {
+          p_lat?: number
+          p_lng?: number
+          p_photo_path: string
+          p_pin?: string
+          p_ride_id: string
+          p_sealed?: boolean
+        }
+        Returns: Json
+      }
+      courier_distance: {
+        Args: {
+          p_kind: string
+          p_lat: number
+          p_lng: number
+          r: Omit<
+            Database["public"]["Tables"]["rides"]["Row"],
+            Database["public"]["Tables"]["rides"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       create_quote: {
         Args: {
           p_distance_m: number
@@ -3303,6 +3396,15 @@ export type Database = {
       get_ride_details: { Args: { p_ride_id: string }; Returns: Json }
       get_shared_trip: { Args: { p_token: string }; Returns: Json }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_delivery: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["rides"]["Row"],
+            Database["public"]["Tables"]["rides"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       kenyan_phone: { Args: { p_text: string }; Returns: string }
       ledger_cash_commission: {
         Args: { p_ride_id: string }
@@ -3429,6 +3531,17 @@ export type Database = {
           p_passenger_id: string
         }
         Returns: number
+      }
+      proof_photo_ok: {
+        Args: {
+          p_kind: string
+          p_path: string
+          r: Omit<
+            Database["public"]["Tables"]["rides"]["Row"],
+            Database["public"]["Tables"]["rides"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
       }
       push_notify: {
         Args: {

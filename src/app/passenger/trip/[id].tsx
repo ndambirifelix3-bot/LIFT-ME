@@ -18,6 +18,7 @@ import { cancelFeeNow } from '@/features/rides/fees';
 import { pickupLabel } from '@/features/rides/schedule';
 import { detailsSummary } from '@/features/services/details';
 import { DeliveryCodeCard, RidePinCard } from '@/features/rides/RideCodes';
+import { DeliveryProof } from '@/features/delivery/DeliveryProof';
 
 function confirmAsync(title: string, message: string): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n\n${message}`));
@@ -108,7 +109,19 @@ export default function PassengerTrip() {
   };
 
   const status = ride.status;
-  const headline: Record<string, string> = {
+  const food = ride.service === 'food';
+  const parcel = ride.service === 'delivery' || food;
+  const place = ((ride.service_details ?? {}) as { place_name?: string }).place_name;
+  const headline: Record<string, string> = parcel ? {
+    scheduled: ride.scheduled_for ? `Booked for ${pickupLabel(ride.scheduled_for)}` : 'Booked',
+    searching: 'Finding a courier…',
+    accepted: 'Your courier is on the way',
+    arrived: food ? `Courier at ${place ?? 'the restaurant'}` : 'Your courier has arrived',
+    in_progress: food ? 'Your food is on the way' : 'Your package is on the way',
+    completed: 'Delivered',
+    cancelled: 'Delivery cancelled',
+    no_driver_found: 'No courier found',
+  } : {
     scheduled: ride.scheduled_for ? `Booked for ${pickupLabel(ride.scheduled_for)}` : 'Booked',
     searching: 'Finding your driver…',
     accepted: 'Your driver is on the way',
@@ -127,7 +140,7 @@ export default function PassengerTrip() {
       </View>
 
       {/* The PIN first: the driver asks for it when they arrive. */}
-      {status === 'accepted' || status === 'arrived' ? <RidePinCard details={d} /> : null}
+      {(status === 'accepted' || status === 'arrived') && !food ? <RidePinCard details={d} /> : null}
 
       {['accepted', 'arrived', 'in_progress', 'searching'].includes(status) ? (
         <View style={styles.map}>
@@ -153,7 +166,7 @@ export default function PassengerTrip() {
         </>
       ) : null}
 
-      {status === 'searching' && ride.service === 'delivery' ? <DeliveryCodeCard details={d} /> : null}
+      {status === 'searching' && parcel ? <DeliveryCodeCard details={d} /> : null}
       {status === 'searching' ? (
         <Card>
           <Text style={type.body}>We are asking drivers near you. This can take up to {formatCountdown(left)}.</Text>
@@ -164,8 +177,9 @@ export default function PassengerTrip() {
 
       {['accepted', 'arrived', 'in_progress'].includes(status) ? (
         <>
-          {status === 'arrived' ? <Notice text="Meet your driver at the pickup point. Check the number plate before you get in." /> : null}
-          {ride.service === 'delivery' ? <DeliveryCodeCard details={d} /> : null}
+          {status === 'arrived' && !parcel ? <Notice text="Meet your driver at the pickup point. Check the number plate before you get in." /> : null}
+          {parcel ? <DeliveryCodeCard details={d} /> : null}
+          {parcel ? <DeliveryProof ride={ride} /> : null}
           <DriverCard details={d} />
           <Card>
             <Row label="Pickup" value={ride.pickup_address} />
@@ -188,6 +202,7 @@ export default function PassengerTrip() {
 
       {status === 'completed' ? (
         <>
+          {parcel ? <DeliveryProof ride={ride} /> : null}
           <PassengerPayment details={d} />
           <Receipt details={d} />
           <PassengerTip details={d} />

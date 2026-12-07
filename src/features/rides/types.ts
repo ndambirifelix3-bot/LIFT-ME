@@ -2,7 +2,7 @@ import type { Tables } from '@/types/database';
 
 // Helper functions that take a ride (e.g. ride_money) show up as extra "columns" in the generated types;
 // they are not part of a ride row the app reads.
-type RideHelpers = 'delivery_code_needed' | 'ride_commission_percent' | 'ride_money' | 'ride_pickup_time_text' | 'ride_pin_needed';
+type RideHelpers = 'delivery_code_needed' | 'is_delivery' | 'ride_commission_percent' | 'ride_money' | 'ride_pickup_time_text' | 'ride_pin_needed';
 export type Ride = Omit<Tables<'rides'>, RideHelpers>;
 export type RideStatus = Ride['status'];
 export type Payment = Tables<'payments'>;
@@ -16,7 +16,7 @@ export type QuoteOption = {
   vehicle_kind?: string;
   is_electric?: boolean;
   /** ride | delivery | airport | towing | group */
-  service?: 'ride' | 'delivery' | 'airport' | 'towing' | 'group';
+  service?: 'ride' | 'delivery' | 'food' | 'airport' | 'towing' | 'group';
   fare: number;
   /** Fare without busy-time pricing (scheduled rides pay this). */
   base_fare?: number;

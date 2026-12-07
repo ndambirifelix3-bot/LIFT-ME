@@ -2,6 +2,7 @@
 \set ON_ERROR_STOP 1
 \pset footer off
 reset role;
+set timezone = 'Africa/Nairobi'; -- dates below are Kenyan dates, like the daily check
 update public.rides set status = 'cancelled' where status in ('searching', 'accepted', 'arrived', 'in_progress');
 -- d1 is an approved Nairobi driver with a licence on file.
 insert into public.driver_documents (driver_id, doc_type, file_path, mime_type)

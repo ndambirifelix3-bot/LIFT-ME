@@ -14,6 +14,27 @@ The owner asked for the whole app in one go instead of phase-by-phase, so Phases
 | 7 | History, ratings, earnings and admin tools | DONE |
 | 8 | Testing and getting ready for a pilot | DONE in code — see `docs/LAUNCH_CHECKLIST.md` for what's left |
 
+## Food delivery + proof of delivery — live 2026-12-08
+
+Courier service, Kenya and the USA. The customer orders **and pays** at any restaurant, hotel or shop
+themselves, then books Lift Me to collect it. Lift Me charges only the delivery fee.
+
+- Ride types: **Food by Boda** (Kenya) and **Food by Car** (both). Done by ordinary bodas and cars.
+  PLACEHOLDER fees (change in Admin → Pricing): Nairobi boda 70 + 25/km + 2/min, min 120; car 150 + 40/km + 3/min,
+  min 250 (12%). Indianapolis car $4 + $1.20/mi + $0.20/min, min $8 (20%).
+- Booking asks: place name, order number (or the name on the order), what was ordered (optional),
+  receiver (optional), "Leave at the door", and "I have already paid". Your current location fills the drop-off.
+- Proof steps, for food **and** parcels (the old one-tap Start/Complete no longer work for deliveries):
+  1. Pickup: courier takes a photo, must be within 400 m of the pickup (GPS); food: ticks "bag is sealed";
+     parcels: also the sender's PIN.
+  2. Drop-off: second photo, within 400 m of the drop-off, receiver's 4-digit code
+     (food "left at the door": no code, the photo is the proof).
+  3. Customer sees a live timeline with both photos; admins see photos, GPS distance and a map link
+     on Admin → Rides → (ride). Photos are private (bucket `delivery-proofs`).
+- Notifications: "Courier at <restaurant>", "Order picked up 🍲", "Delivered ✅".
+- Radius can be changed with the setting `proof_radius_m` (default 400).
+- Migration: `20261208000001_food_delivery.sql`. Tests: `ride_codes.test.sql`, `services.test.sql`, e2e journeys.
+
 ## Web app (PWA) — branch `pwa`
 - Brand changed to taxi yellow + black and the client's LIFTME logo ("Move smarter."); icons generated from it.
 - Installable web app: manifest, icons, service worker (app files only, offline page), install button (Android/desktop)

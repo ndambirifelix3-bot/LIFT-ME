@@ -22,6 +22,36 @@ export function DetailsForm({ service, value, onChange, airport, seats }: Props)
       </>
     );
   }
+  if (service === 'food') {
+    const yes = (k: string, label: string, hint: string) => {
+      const on = value[k] === 'yes';
+      return (
+        <Pressable onPress={() => set(k)(on ? '' : 'yes')} style={[styles.check, on && styles.chipOn]} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}>
+          <View style={[styles.box, on && styles.boxOn]}>{on ? <Text style={styles.tick}>✓</Text> : null}</View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.checkTitle}>{label}</Text>
+            <Text style={type.small}>{hint}</Text>
+          </View>
+        </Pressable>
+      );
+    };
+    return (
+      <>
+        <SectionTitle>Your order</SectionTitle>
+        <Input label="Restaurant, hotel or shop" value={value.place_name ?? ''} onChangeText={set('place_name')} placeholder="e.g. Java House Kimathi Street" maxLength={80} />
+        <Input label="Order number or name on the order" value={value.order_ref ?? ''} onChangeText={set('order_ref')} placeholder="e.g. #A1042 or Mary W." maxLength={40} autoComplete="off" />
+        <Input label="What did you order? (optional)" value={value.items ?? ''} onChangeText={set('items')} placeholder="e.g. 2 burgers, 1 juice" maxLength={200} />
+        <Input label="Receiver’s name (optional)" value={value.receiver_name ?? ''} onChangeText={set('receiver_name')} placeholder="Leave empty if it’s you" maxLength={80} autoComplete="off" />
+        <Input label="Receiver’s phone (optional)" value={value.receiver_phone ?? ''} onChangeText={set('receiver_phone')} keyboardType="phone-pad" maxLength={20} />
+        <Input label="Note for the courier (optional)" value={value.notes ?? ''} onChangeText={set('notes')} placeholder="e.g. Gate B, 3rd floor" maxLength={200} />
+        {yes('leave_at_door', 'Leave at the door', 'No hand-over code. The courier photographs the food at your door.')}
+        {yes('prepaid', 'I have already paid for the food', 'Lift Me charges only the delivery fee. The courier does not carry money for your order.')}
+        <Text style={[type.small, styles.hint, { marginTop: 0 }]}>
+          For your safety the courier photographs your sealed order at pickup and at your door, and must be there (GPS) for each step.
+        </Text>
+      </>
+    );
+  }
   if (service === 'airport') {
     const bags = Number(value.luggage ?? 0);
     return (
@@ -68,5 +98,10 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.md },
   chip: { minWidth: 44, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   chipOn: { borderColor: colors.brand, borderWidth: 2, backgroundColor: colors.brandBg },
+  check: { flexDirection: 'row', gap: space.md, alignItems: 'center', padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, marginBottom: space.md },
+  box: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  boxOn: { backgroundColor: colors.brand, borderColor: colors.brand },
+  tick: { color: colors.white, fontFamily: fonts.bold, fontSize: 15 },
+  checkTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
   chipText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
 });

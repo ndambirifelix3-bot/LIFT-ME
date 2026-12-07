@@ -6,7 +6,8 @@ update public.rides set status = 'cancelled' where status in ('scheduled', 'sear
 update public.markets set cancellation_fee = 0, referral_friend_percent = 0 where code = 'nairobi';
 
 -- Catalogue and matching.
-select t.ok((select count(*) from public.pricing where service <> 'ride') = 7, 'seven new service types');
+select t.ok((select count(*) from public.pricing where service <> 'ride') = 9, 'nine service types (incl. food)');
+select t.ok(public.vehicle_can_take('boda', 'food_boda') and public.vehicle_can_take('lift_mini', 'food_car') and not public.vehicle_can_take('boda', 'food_car'), 'bodas and cars carry food');
 select t.ok(public.vehicle_can_take('boda', 'parcel_boda') and public.vehicle_can_take('boda_electric', 'parcel_boda'), 'bodas carry small parcels');
 select t.ok(public.vehicle_can_take('lift_mini', 'parcel_car') and not public.vehicle_can_take('boda', 'parcel_car'), 'cars carry bigger parcels, bodas don''t');
 select t.ok(public.vehicle_can_take('lift', 'airport_cab') and not public.vehicle_can_take('lift_mini', 'airport_cab'), 'airport cab: Lift and up, not Mini');
@@ -36,6 +37,14 @@ select t.expect_error($$select t.book_service('parcel_boda', '{"receiver_name":"
 select t.expect_error($$select t.book_service('parcel_boda', '{"receiver_name":"Mary","receiver_phone":"0712 345 678"}')$$, '%details_item%');
 create temp table d1 as select * from t.book_service('parcel_boda', '{"receiver_name":" Mary ","receiver_phone":"0712 345 678","item":"Documents","hack":"x"}');
 select t.ok((select service = 'delivery' and service_details = '{"receiver_name":"Mary","receiver_phone":"0712345678","item":"Documents"}'::jsonb from d1), 'delivery details cleaned and kept');
+
+-- Food delivery (courier: the customer already paid the restaurant)
+select t.expect_error($$select t.book_service('food_boda', '{"order_ref":"12"}')$$, '%details_place_name%');
+select t.expect_error($$select t.book_service('food_boda', '{"place_name":"KFC Moi Ave"}')$$, '%details_order_ref%');
+select t.expect_error($$select t.book_service('food_boda', '{"place_name":"KFC Moi Ave","order_ref":"12"}')$$, '%details_food_not_prepaid%');
+select t.expect_error($$select t.book_service('food_boda', '{"place_name":"KFC","order_ref":"12","prepaid":true,"receiver_phone":"12"}')$$, '%details_receiver_phone%');
+create temp table f1 as select * from t.book_service('food_boda', '{"place_name":" KFC Moi Ave ","order_ref":"#12","prepaid":true,"leave_at_door":false,"items":"Bucket","x":1}');
+select t.ok((select service = 'food' and service_details = '{"place_name":"KFC Moi Ave","order_ref":"#12","prepaid":true,"items":"Bucket"}'::jsonb from f1), 'food details cleaned and kept');
 
 -- Airport
 select t.expect_error($$select t.book_service('airport_cab', '{"direction":"to","airport":"XXX"}')$$, '%details_airport%');

@@ -38,6 +38,7 @@ export function fallbackName(code: string): string {
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
 export function rideTypeIcon(t: { ride_type: string; vehicle_kind?: string | null; is_electric?: boolean | null; seats?: number | null; service?: string | null }): IconName {
+  if (t.service === 'food' || t.ride_type.startsWith('food')) return 'food-takeout-box';
   if (t.service === 'delivery' || t.ride_type.startsWith('parcel')) return 'package-variant-closed';
   if (t.service === 'airport' || t.ride_type.startsWith('airport')) return 'airplane';
   if (t.vehicle_kind === 'tow_truck') return 'tow-truck';

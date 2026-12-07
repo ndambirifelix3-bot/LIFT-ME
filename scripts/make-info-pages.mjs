@@ -113,22 +113,23 @@ const tile = (h, p) => `<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`;
 const pages = {
   'kenya.html': page({
     path: '/kenya',
-    title: 'Lift Me Kenya — rides, bodas, parcel delivery and airport cabs · Pay with M-Pesa',
-    description: 'Book a car, a boda (electric or petrol), parcel delivery, an airport cab to JKIA, a tow truck or a shuttle anywhere in Kenya with Lift Me. See the price first, pay with M-Pesa or cash, and track your driver live.',
+    title: 'Lift Me Kenya — rides, bodas, food and parcel delivery, airport cabs · Pay with M-Pesa',
+    description: 'Book a car, a boda (electric or petrol), food delivery from any restaurant or hotel, parcel delivery, an airport cab to JKIA, a tow truck or a shuttle anywhere in Kenya with Lift Me. See the price first, pay with M-Pesa or cash, and track your driver live.',
     h1: 'Rides, bodas and deliveries across Kenya',
     intro: 'Lift Me is a Kenyan ride-hailing and delivery app. Book a car or a boda in seconds, see the price before you go, pay with M-Pesa or cash, and watch your driver arrive on the map.',
     cta: 'Book a ride on Lift Me',
     schema: {
       '@context': 'https://schema.org', '@type': 'TaxiService', name: 'Lift Me Kenya', url: `${SITE}/kenya`,
       provider: org, areaServed: { '@type': 'Country', name: 'Kenya' },
-      description: 'Car rides, boda rides, parcel delivery, airport cabs, towing and group hire in Kenya. Pay with M-Pesa or cash.',
+      description: 'Car rides, boda rides, food delivery, parcel delivery, airport cabs, towing and group hire in Kenya. Pay with M-Pesa or cash.',
       availableChannel: { '@type': 'ServiceChannel', serviceUrl: `${SITE}/` },
     },
     sections: [
       { h2: 'What you can book', html: `<div class="cols">${[
         tile('Car rides', 'Lift Mini (small car), Lift (standard), Lift XL (6 seats) and Lift Premium.'),
         tile('Boda rides', 'Boda Electric — the cheapest way to beat the traffic — or a regular Boda.'),
-        tile('Parcel delivery', 'Send documents and parcels by boda or by car. Add the receiver’s name and phone; they give the driver a code at drop-off.'),
+        tile('Food delivery', 'Order and pay at any restaurant, hotel or shop, then a boda or car collects it for you. The courier photographs your sealed order at pickup and at your door, and hands it over with your code.'),
+        tile('Parcel delivery', 'Send documents and parcels by boda or by car. The courier photographs the parcel at pickup and drop-off, and the receiver gives a code at hand-over.'),
         tile('Airport cabs', 'To and from JKIA, Wilson, Moi International (Mombasa), Kisumu and Eldoret, with room for luggage.'),
         tile('Towing', 'A flatbed tow truck when your car breaks down.'),
         tile('Group hire', 'A 14-seat shuttle van or a 33-seat bus for weddings, church, school trips and events.'),
@@ -142,8 +143,8 @@ const pages = {
 
   'usa.html': page({
     path: '/usa',
-    title: 'Lift Me USA — rides, airport cabs and package delivery in South Bend and Indianapolis, Indiana',
-    description: 'Lift Me is a ride-hailing app starting in Indiana: South Bend and Indianapolis. Book a ride, an airport cab to South Bend, Indianapolis or Chicago O’Hare, package delivery, towing or a group shuttle. Pay by card or cash.',
+    title: 'Lift Me USA — rides, airport cabs, food and package delivery in South Bend and Indianapolis, Indiana',
+    description: 'Lift Me is a ride-hailing app starting in Indiana: South Bend and Indianapolis. Book a ride, an airport cab to South Bend, Indianapolis or Chicago O’Hare, food pickup from any restaurant, package delivery, towing or a group shuttle. Pay by card or cash.',
     h1: 'Rides and airport cabs in Indiana',
     intro: 'Lift Me is starting in the United States in South Bend and Indianapolis, Indiana. Book a ride in seconds, see the price before you go, pay by card or cash, and track your driver live.',
     cta: 'Book a ride on Lift Me',
@@ -151,14 +152,15 @@ const pages = {
       '@context': 'https://schema.org', '@type': 'TaxiService', name: 'Lift Me USA', url: `${SITE}/usa`,
       provider: org,
       areaServed: [{ '@type': 'City', name: 'South Bend, Indiana' }, { '@type': 'City', name: 'Indianapolis, Indiana' }, { '@type': 'Country', name: 'United States' }],
-      description: 'Rides, airport cabs, package delivery, towing and group hire in Indiana. Pay by card or cash.',
+      description: 'Rides, airport cabs, food and package delivery, towing and group hire in Indiana. Pay by card or cash.',
       availableChannel: { '@type': 'ServiceChannel', serviceUrl: `${SITE}/` },
     },
     sections: [
       { h2: 'What you can book', html: `<div class="cols">${[
         tile('Rides', 'Lift Mini, Lift (standard), Lift XL (6 seats) and Lift Premium.'),
         tile('Airport cabs', 'To and from South Bend International, Indianapolis International and Chicago O’Hare, with room for luggage.'),
-        tile('Package delivery', 'Send a package across town by car; the receiver gives the driver a code at drop-off.'),
+        tile('Food delivery', 'Already ordered and paid at a restaurant? A Lift Me car collects it and brings it to you, with photos at pickup and at your door.'),
+        tile('Package delivery', 'Send a package across town by car, with photos at pickup and drop-off and a code at hand-over.'),
         tile('Towing', 'A flatbed tow truck when your car breaks down.'),
         tile('Group hire', 'A 14-seat shuttle van or a 33-seat bus for events, teams and trips.'),
         tile('Book later', 'Schedule a ride up to 7 days ahead — handy for early flights.'),
@@ -182,11 +184,11 @@ const pages = {
       publisher: org, creator: developer, about: { '@type': 'Thing', name: 'Becoming a Lift Me driver in Kenya and the United States' },
     },
     sections: [
-      { h2: 'Why drive with Lift Me', html: `<ul><li>Work when you want: go online and offline with one tap.</li><li>See where the rider is going and the price before you accept a trip.</li><li>Rides, parcels, airport trips, towing and group hire — more kinds of work in one app.</li><li>Riders can tip after the trip, and you keep 100% of tips.</li><li>Your wallet shows every trip, commission and payment; a statement arrives every Monday.</li><li>Low commission: ${COMMISSION.kenya}% in Kenya, and none at all during your welcome offer.</li><li>Reminders before your documents expire, so you are never caught out.</li></ul>` },
+      { h2: 'Why drive with Lift Me', html: `<ul><li>Work when you want: go online and offline with one tap.</li><li>See where the rider is going and the price before you accept a trip.</li><li>Rides, food and parcel deliveries, airport trips, towing and group hire — more kinds of work in one app.</li><li>Riders can tip after the trip, and you keep 100% of tips.</li><li>Your wallet shows every trip, commission and payment; a statement arrives every Monday.</li><li>Low commission: ${COMMISSION.kenya}% in Kenya, and none at all during your welcome offer.</li><li>Reminders before your documents expire, so you are never caught out.</li></ul>` },
       { h2: 'What you need in Kenya', html: '<ul><li>National ID</li><li>Valid NTSA driving licence</li><li>Valid PSV badge</li><li>Vehicle logbook</li><li>Valid PSV / commercial insurance certificate</li><li>A smartphone with internet and M-Pesa</li></ul>' },
       { h2: 'What you need in the United States', html: '<ul><li>Valid US driver’s license</li><li>Current vehicle registration</li><li>Proof of insurance for the vehicle</li><li>A smartphone with internet</li></ul>' },
       { h2: 'How to apply', html: '<ol><li>Open <a href="/">rideliftme.com</a> and sign up with your phone number.</li><li>Choose <strong>I want to drive</strong>.</li><li>Add your details, your vehicle and photos of your documents.</li><li>The Lift Me team checks your application and lets you know.</li><li>Once approved, go online and start receiving trips.</li></ol>' },
-      { h2: 'Commission', html: `<p><strong>Kenya: Lift Me keeps ${COMMISSION.kenya}% of each fare and you keep ${100 - COMMISSION.kenya}%</strong> — the same for cars, bodas, parcels, airport trips, towing and group hire.</p><p><strong>Welcome offer (Kenya):</strong> no commission at all for your first ${COMMISSION.kenyaOffer.days} days or first ${COMMISSION.kenyaOffer.trips} trips, whichever comes first.</p><p><strong>United States:</strong> ${COMMISSION.usa.rides}% on rides, ${COMMISSION.usa.airportAndParcels}% on airport trips and parcels, ${COMMISSION.usa.shuttles}% on group hire and ${COMMISSION.usa.towing}% on towing.</p><p>Tips are never charged: you keep 100%.</p>` },
+      { h2: 'Commission', html: `<p><strong>Kenya: Lift Me keeps ${COMMISSION.kenya}% of each fare and you keep ${100 - COMMISSION.kenya}%</strong> — the same for cars, bodas, food and parcel deliveries, airport trips, towing and group hire.</p><p><strong>Welcome offer (Kenya):</strong> no commission at all for your first ${COMMISSION.kenyaOffer.days} days or first ${COMMISSION.kenyaOffer.trips} trips, whichever comes first.</p><p><strong>United States:</strong> ${COMMISSION.usa.rides}% on rides, ${COMMISSION.usa.airportAndParcels}% on airport trips, food and parcel deliveries, ${COMMISSION.usa.shuttles}% on group hire and ${COMMISSION.usa.towing}% on towing.</p><p>Tips are never charged: you keep 100%.</p>` },
       { h2: 'Getting paid', html: '<p>Cash trips: you collect the fare from the rider. M-Pesa and card trips: your share goes to your Lift Me wallet. Lift Me’s commission and your earnings are shown on every trip and in your weekly statement.</p>' },
     ],
   }),

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Text } from 'react-native';
 import { Button, Card, ErrorMessage, Header, Loading, Notice, Row, Screen } from '@/components';
+import { DeliveryProof } from '@/features/delivery/DeliveryProof';
 import { RatePanel, Receipt } from '@/features/rides/components';
 import { useRideAction, useRideDetails, useRideRealtime } from '@/features/rides/hooks';
 import { paymentLabel } from '@/features/payments/cards';
@@ -112,6 +113,7 @@ export default function DriverRideDetail() {
           {r.status === 'completed' ? <DriverTipNote rideId={r.id} /> : null}
           {r.status === 'completed' ? <DriverLostItem rideId={r.id} /> : null}
           <Receipt details={d} />
+          <DeliveryProof ride={r} />
           <RatePanel details={d} who="passenger" />
           <Button title="Back to home" variant="dark" onPress={() => router.replace('/driver')} />
         </>

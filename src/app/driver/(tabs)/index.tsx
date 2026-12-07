@@ -3,6 +3,7 @@ import { MessageButton } from '@/features/chat/MessageButton';
 import { CallButton } from '@/features/calls/CallButton';
 import { detailsSummary } from '@/features/services/details';
 import { CodeEntry } from '@/features/rides/CodeEntry';
+import { ProofStep } from '@/features/delivery/ProofStep';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -238,6 +239,8 @@ function ActiveRide({ ride }: { ride: Ride }) {
     for (const key of ['ride', 'active-ride', 'ride-history', 'offers', 'earnings', 'wallet']) queryClient.invalidateQueries({ queryKey: [key] });
   };
   const toPickup = r.status === 'accepted' || r.status === 'arrived';
+  const isDelivery = r.service === 'delivery' || r.service === 'food';
+  const leaveAtDoor = r.service === 'food' && (r.service_details as Record<string, unknown> | null)?.leave_at_door === true;
   const target = toPickup ? { lat: r.pickup_lat, lng: r.pickup_lng } : { lat: r.dropoff_lat, lng: r.dropoff_lng };
   const error = arrived.error ?? start.error ?? complete.error ?? cancel.error;
 
@@ -264,7 +267,7 @@ function ActiveRide({ ride }: { ride: Ride }) {
             {passenger.phone ? <Button small variant="outline" title="Phone" onPress={() => Linking.openURL(`tel:${passenger.phone}`)} /> : null}
           </View>
         ) : null}
-        <Row label="Pickup" value={r.pickup_address} />
+        <Row label={r.service === 'food' ? 'Collect from' : 'Pickup'} value={r.pickup_address} />
         {r.pickup_note ? <Row label="Note" value={r.pickup_note} /> : null}
         <Row label="Drop-off" value={r.dropoff_address} />
         {detailsSummary(r.service, r.service_details as Record<string, unknown>).map((line) => (
@@ -285,7 +288,15 @@ function ActiveRide({ ride }: { ride: Ride }) {
       <ErrorMessage error={error} />
       <Button title={toPickup ? 'Navigate to pickup' : 'Navigate to drop-off'} variant="dark" onPress={() => navigate(target.lat, target.lng)} style={{ marginBottom: space.sm }} />
       {r.status === 'accepted' ? <Button title="I've arrived" onPress={() => arrived.mutate(undefined)} loading={arrived.isPending} /> : null}
-      {r.status === 'arrived' ? (
+      {r.status === 'arrived' && isDelivery ? (
+        <ProofStep
+          rideId={ride.id}
+          service={r.service as 'delivery' | 'food'}
+          kind="pickup"
+          codeLabel={r.service === 'delivery' && details.data?.market?.ride_pin_required ? 'Ride PIN' : null}
+          onDone={refreshRide}
+        />
+      ) : r.status === 'arrived' ? (
         details.data?.market?.ride_pin_required ? (
           <CodeEntry
             title="Ride PIN"
@@ -304,20 +315,15 @@ function ActiveRide({ ride }: { ride: Ride }) {
         )
       ) : null}
       {r.status === 'arrived' ? <NoShowButton ride={r} market={details.data?.market ?? null} /> : null}
-      {r.status === 'in_progress' && r.service === 'delivery' && details.data?.market?.delivery_code_required ? (
-        <CodeEntry
-          title="Delivery code"
-          hint="Hand over the package, then ask the receiver for their 4-digit delivery code."
-          button="Complete delivery"
-          onSubmit={async (code) => {
-            const { data, error: e } = await supabase.rpc('complete_delivery', { p_ride_id: ride.id, p_code: code });
-            if (e) throw new Error(friendlyError(e));
-            const res = data as unknown as { ok: boolean; reason?: string; attempts_left?: number };
-            if (res.ok) {
-              refreshRide();
-              router.push(`/driver/ride/${ride.id}`);
-            }
-            return res;
+      {r.status === 'in_progress' && isDelivery ? (
+        <ProofStep
+          rideId={ride.id}
+          service={r.service as 'delivery' | 'food'}
+          kind="dropoff"
+          codeLabel={details.data?.market?.delivery_code_required && !leaveAtDoor ? 'Delivery code' : null}
+          onDone={() => {
+            refreshRide();
+            router.push(`/driver/ride/${ride.id}`);
           }}
         />
       ) : r.status === 'in_progress' ? (
@@ -341,7 +347,7 @@ function ActiveRide({ ride }: { ride: Ride }) {
           }}
         />
       ) : null}
-      {r.status === 'in_progress' ? <Notice text="Drive safely. Use Help in your Account tab if anything goes wrong." /> : null}
+      {r.status === 'in_progress' && !isDelivery ? <Notice text="Drive safely. Use Help in your Account tab if anything goes wrong." /> : null}
     </>
   );
 }
