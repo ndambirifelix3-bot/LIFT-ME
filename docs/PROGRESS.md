@@ -29,6 +29,10 @@ The owner asked for the whole app in one go instead of phase-by-phase, so Phases
 **All driver accounts cleared 2026-12-08** (at the client's request): Test Driver One, felix ndambiri, JOE and
 Joseph Ndungu were deleted with their trips and wallet history, so everyone signs up again from scratch.
 Test Driver One (+254700000011, code 123456) was re-created and approved for the automatic tests.
+Later the same day the 4 remaining real passenger accounts (Felix's two emails, Joseph's email and Joseph's
++1 574 555 0101) were deleted too. Only the test accounts remain: Test Passenger (+254700000001),
+Test Driver One (+254700000011) and Test Admin (+254700000099). There is no real admin until Joseph signs up
+again with email and his role is switched to admin.
 Their old document photos (4 folders in `driver-documents`, 6 in `delivery-proofs`) are still in Storage:
 Supabase won't let SQL delete files, so remove them in Supabase → Storage when convenient.
 
