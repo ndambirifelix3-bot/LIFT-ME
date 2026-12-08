@@ -491,3 +491,5 @@ Joseph's documents were moved from the test admin account to his email account (
 which is now the ONLY admin. `20261208000005_admin_allowlist.sql`: a profile can only have role `admin`
 if its id is in `public.admin_allowlist` (no app access to that table; only the Supabase SQL editor can add
 to it). Test Admin (+254700000099) is now a passenger. Tested in `supabase/tests/admin_allowlist.test.sql`.
+USA: optional "Proof of address (last 3 months)" document (`20261208000006_us_proof_of_address.sql`, live 2026-12-08).
+Not needed to submit; the admin driver page shows what to check (date, name, address matches license).

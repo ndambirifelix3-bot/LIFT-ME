@@ -339,7 +339,7 @@ export default function AdminDriverDetail() {
                       ) : null}
                     </View>
                   ) : (
-                    <Pill text="Missing" tone="bad" />
+                    t.required ? <Pill text="Missing" tone="bad" /> : <Pill text="Not given (optional)" />
                   )
                 }
               />
