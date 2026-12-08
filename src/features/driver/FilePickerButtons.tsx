@@ -1,9 +1,9 @@
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Button } from '@/components';
 import { space } from '@/theme';
 import { pickFromCamera, pickFromGallery, pickPdf, type PickedFile } from './upload';
 
-/** Camera / gallery / PDF buttons. */
+/** Take photo / choose from gallery / PDF buttons. */
 export function FilePickerButtons({ onPicked, onError, allowPdf = true, busy }: {
   onPicked: (f: PickedFile) => void; onError: (e: unknown) => void; allowPdf?: boolean; busy?: boolean;
 }) {
@@ -17,8 +17,9 @@ export function FilePickerButtons({ onPicked, onError, allowPdf = true, busy }: 
   };
   return (
     <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-      {Platform.OS !== 'web' ? <Button small title="Camera" variant="dark" onPress={run(pickFromCamera)} disabled={busy} /> : null}
-      <Button small title="Gallery" variant="outline" onPress={run(pickFromGallery)} disabled={busy} />
+      {/* On a phone browser "Take photo" opens the camera straight away. */}
+      <Button small title="Take photo" variant="dark" onPress={run(pickFromCamera)} disabled={busy} />
+      <Button small title="Choose from gallery" variant="outline" onPress={run(pickFromGallery)} disabled={busy} />
       {allowPdf ? <Button small title="PDF" variant="outline" onPress={run(pickPdf)} disabled={busy} /> : null}
     </View>
   );

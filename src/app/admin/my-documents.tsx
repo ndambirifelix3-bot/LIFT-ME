@@ -25,7 +25,8 @@ export default function AdminMyDocuments() {
 
   const upload = useMutation({
     mutationFn: ({ slot, file }: { slot: MyDocSlot; file: PickedFile }) => uploadMyDocument(uid!, slot, file, docs.data?.[slot]?.path),
-    onSuccess: (_d, v) => { setShown((s) => ({ ...s, [v.slot]: '' })); refresh(); },
+    // Show what was just uploaded straight away, so it can be checked.
+    onSuccess: (path, v) => { refresh(); if (!path.endsWith('.pdf')) view(v.slot, path); },
     onError: (e, v) => setErrors((x) => ({ ...x, [v.slot]: e })),
   });
   const remove = useMutation({
@@ -50,10 +51,7 @@ export default function AdminMyDocuments() {
 
   return (
     <AdminPage title="My documents" subtitle="Your own licence and bank card, both sides. Private to you.">
-      <Notice
-        tone="error"
-        text="Keep these private. Never share these photos, your card number, the code on the back or your PIN with anyone — not even someone who says they are from Lift Me or your bank. Only you can see this page: drivers, riders and other admins cannot."
-      />
+      <Notice tone="error" text="Keep these private. Never share." />
       <ErrorMessage error={docs.error} />
       {MY_DOC_SLOTS.map((s) => {
         const file = docs.data?.[s.key];
@@ -76,7 +74,7 @@ export default function AdminMyDocuments() {
               <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', marginBottom: space.sm }}>
                 {shown[s.key]
                   ? <Button small variant="outline" title="Hide" onPress={() => setShown((x) => ({ ...x, [s.key]: '' }))} />
-                  : <Button small variant="dark" title="View" onPress={() => view(s.key, file.path)} />}
+                  : <Button small variant="dark" title="View what I uploaded" onPress={() => view(s.key, file.path)} />}
                 <Button small variant="outline" title="Delete" disabled={busy}
                   onPress={() => confirm(`Delete ${s.title}?`, 'You can upload it again later.', () => remove.mutate({ slot: s.key, path: file.path }))} />
               </View>

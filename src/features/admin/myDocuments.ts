@@ -34,13 +34,14 @@ export function useMyDocuments(adminId: string | undefined) {
 }
 
 /** Uploads a new file for the slot, then removes the old one. */
-export async function uploadMyDocument(adminId: string, slot: MyDocSlot, file: PickedFile, old?: string) {
+export async function uploadMyDocument(adminId: string, slot: MyDocSlot, file: PickedFile, old?: string): Promise<string> {
   const body = await (await fetch(file.uri)).arrayBuffer();
   if (body.byteLength > MAX_UPLOAD_BYTES) throw new Error('File is too big. The limit is 10 MB.');
   const path = `${adminId}/${slot}-${Date.now()}.${file.ext}`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, body, { contentType: file.mime, upsert: false });
   if (error) throw error;
   if (old) await supabase.storage.from(BUCKET).remove([old]);
+  return path;
 }
 
 export async function deleteMyDocument(path: string) {
