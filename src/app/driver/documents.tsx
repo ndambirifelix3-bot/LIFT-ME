@@ -5,6 +5,7 @@ import { Button, Card, ErrorMessage, Header, Input, Loading, Notice, Pill, Scree
 import { useAuth } from '@/features/auth/AuthProvider';
 import { docState, docStateLabel, parseIsoDate } from '@/features/driver/docExpiry';
 import { FilePickerButtons } from '@/features/driver/FilePickerButtons';
+import { PhotoTips } from '@/features/driver/PhotoTips';
 import { useMyDriver } from '@/features/driver/hooks';
 import { uploadDriverFile, type PickedFile } from '@/features/driver/upload';
 import { supabase } from '@/lib/supabase';
@@ -24,6 +25,7 @@ export default function MyDocuments() {
     <Screen onRefresh={() => me.refetch()} refreshing={me.isRefetching}>
       <Header title="My documents" subtitle="Keep them up to date to keep driving." back />
       <Notice text="We remind you 14 days and 3 days before a document expires. With an expired document you can't go online until you upload the new one." />
+      <PhotoTips />
       {documentTypes.map((t) => (
         <DocCard key={t.code} type={t} doc={documents.find((d) => d.doc_type === t.code)} />
       ))}

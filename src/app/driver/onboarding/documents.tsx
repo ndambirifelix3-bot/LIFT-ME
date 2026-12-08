@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Button, Card, ErrorMessage, Header, Input, Loading, Notice, Screen } from '@/components';
+import { Button, Card, ErrorMessage, Header, Input, Loading, Screen } from '@/components';
+import { PhotoTips } from '@/features/driver/PhotoTips';
 import { docState, docStateLabel, parseIsoDate } from '@/features/driver/docExpiry';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { FilePickerButtons } from '@/features/driver/FilePickerButtons';
@@ -62,7 +63,7 @@ export default function DriverDocuments() {
   return (
     <Screen>
       <Header title="Documents" subtitle="Photos or PDFs, up to 10 MB each." back />
-      <Notice text="Make sure all four corners are visible and the text is readable." />
+      <PhotoTips />
       {documentTypes.map((t) => {
         const doc = documents.find((d) => d.doc_type === t.code);
         const busy = upload.isPending && upload.variables?.code === t.code;
@@ -74,6 +75,7 @@ export default function DriverDocuments() {
             </View>
             <Text style={[type.small, { marginBottom: space.md }]}>
               {busy ? 'Uploading…' : doc ? `Uploaded ${formatDateTime(doc.uploaded_at)}` : t.description}
+              {!doc && /national_id|drivers_license/.test(t.code) ? ' Photo must be sharp, with no glare, and your name, number and photo easy to read.' : ''}
               {doc && t.has_expiry ? ` · ${docStateLabel(docState(doc, t), doc.expires_on)}` : ''}
             </Text>
             {t.has_expiry ? (
@@ -117,3 +119,4 @@ export default function DriverDocuments() {
     </Screen>
   );
 }
+
