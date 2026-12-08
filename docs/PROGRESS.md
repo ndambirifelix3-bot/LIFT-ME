@@ -477,3 +477,11 @@ Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
   record). Client opens accounts in the company name; 1–2 days each to connect. In both client checklists.
 - **Before launch** — EXPO_PUBLIC_PHONE_LOGIN=off until SMS is paid; remove test numbers; real prices; lawyer review
   of /privacy and /terms; move domain + app to the client's Cloudflare account (possible from 2026-12-02).
+
+## Admin "My documents" — live 2026-12-08
+Joseph asked to keep his own driving licence and bank card (front and back) in the app.
+Admin menu → **My documents**. Files go to the PRIVATE `admin-documents` bucket
+(migration `20261208000003_admin_documents.sql`). Each admin can only see, add, replace or delete
+files in their OWN folder — drivers, riders and other admins cannot open them
+(tested in `supabase/tests/admin_documents.test.sql`). Photos stay hidden until "View" is tapped,
+and the page shows a "never share these" warning. Drivers do NOT upload a bank card; they type bank details.

@@ -23,6 +23,7 @@ const NAV = [
   { href: '/admin/fraud', label: 'Fraud checks', icon: 'shield-outline' },
   { href: '/admin/downloads', label: 'Downloads', icon: 'download-outline' },
   { href: '/admin/reports', label: 'Reports', icon: 'chatbubbles-outline' },
+  { href: '/admin/my-documents', label: 'My documents', icon: 'lock-closed-outline' },
 ] as const;
 
 /** Admin dashboard (built for the web browser): sidebar on wide screens, top bar on narrow ones. */
