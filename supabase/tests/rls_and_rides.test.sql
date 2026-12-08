@@ -115,7 +115,7 @@ select auth.uid(), code, auth.uid() || '/' || code || '-1.jpg', 'image/jpeg' fro
 update public.driver_documents set expires_on = current_date + 365 where driver_id = auth.uid();
 select public.save_payout_details('Equity Bank', 'Dora Driver', '0123456789');
 select public.submit_driver_application();
-select t.ok((select count(*) from public.driver_documents) = 6, 'driver 2 sees only own 6 documents (ID front and back)');
+select t.ok((select count(*) from public.driver_documents) = 7, 'driver 2 sees only own 7 documents (ID and licence front and back)');
 select t.ok((select count(*) from public.driver_payout_details) = 1, 'driver 2 sees only own bank details');
 select t.ok((select count(*) from public.drivers) = 1, 'driver 2 sees only own driver row');
 select t.ok((select count(*) from public.vehicles) = 1, 'driver 2 sees only own vehicle');
@@ -131,7 +131,7 @@ select public.choose_role('driver');
 
 -- ===================== ADMIN APPROVAL =====================
 select t.as_user('00000000-0000-0000-0000-0000000000ad');
-select t.ok((select count(*) from public.driver_documents) = 12, 'admin sees all documents');
+select t.ok((select count(*) from public.driver_documents) = 14, 'admin sees all documents');
 select t.ok((select count(*) from public.driver_payout_details) = 2, 'admin sees bank details');
 select t.ok((select count(*) from storage.objects) = 1, 'admin can read driver files');
 select t.expect_error($$select public.admin_review_driver('00000000-0000-0000-0000-0000000000d2', false, '')$$, '%reason_required%');

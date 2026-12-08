@@ -75,7 +75,7 @@ export default function DriverDocuments() {
             </View>
             <Text style={[type.small, { marginBottom: space.md }]}>
               {busy ? 'Uploading…' : doc ? `Uploaded ${formatDateTime(doc.uploaded_at)}` : t.description}
-              {!doc && /national_id|drivers_license/.test(t.code) ? ' Photo must be sharp, with no glare, and your name, number and photo easy to read.' : ''}
+              {!doc && /national_id|drivers_license|driving_licence/.test(t.code) ? ' Photo must be sharp, with no glare, and your name, number and photo easy to read.' : ''}
               {doc && t.has_expiry ? ` · ${docStateLabel(docState(doc, t), doc.expires_on)}` : ''}
             </Text>
             {t.has_expiry ? (
