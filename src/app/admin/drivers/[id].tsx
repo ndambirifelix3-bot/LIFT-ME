@@ -1,3 +1,4 @@
+import { maskAccount, usePayoutDetails } from '@/features/driver/payout';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -183,6 +184,9 @@ export default function AdminDriverDetail() {
         })}
       </Card>
 
+      <SectionTitle>Bank details</SectionTitle>
+      <AdminBankDetails driverId={id!} />
+
       <SectionTitle>Money</SectionTitle>
       <Card>
         <Row label="Balance" value={driver.wallet_balance < 0 ? `Owes ${formatMoney(-driver.wallet_balance, driverMarket?.currency, driverMarket?.currency_decimals)}` : driver.wallet_balance > 0 ? `Owed ${formatMoney(driver.wallet_balance, driverMarket?.currency, driverMarket?.currency_decimals)}` : 'Settled'} />
@@ -225,5 +229,42 @@ export default function AdminDriverDetail() {
         ))}
       </Card>
     </AdminPage>
+  );
+}
+
+/** Admin: the driver's typed bank details for payouts (full number hidden until "Show"). */
+function AdminBankDetails({ driverId }: { driverId: string }) {
+  const payout = usePayoutDetails(driverId);
+  const qc = useQueryClient();
+  const [show, setShow] = useState(false);
+  const checked = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc('admin_mark_payout_checked', { p_driver_id: driverId });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['payout-details', driverId] }),
+  });
+  const b = payout.data;
+  return (
+    <Card>
+      <ErrorMessage error={payout.error ?? checked.error} />
+      {!b ? (
+        <Text style={type.body}>{payout.isLoading ? 'Loading…' : 'No bank details yet.'}</Text>
+      ) : (
+        <>
+          {b.needs_review ? <Notice tone="brand" text="Changed after approval: check the name matches the driver’s ID before paying." /> : null}
+          <Row label="Bank" value={`${b.bank_name}${b.branch ? ` · ${b.branch}` : ''}`} />
+          <Row label="Account name" value={b.account_name} />
+          <Row label="Account number" value={show ? b.account_number : maskAccount(b.account_number)} />
+          {b.routing_number ? <Row label="Routing number" value={b.routing_number} /> : null}
+          {b.mpesa_number ? <Row label="M-Pesa" value={b.mpesa_number} /> : null}
+          <Row label="Updated" value={formatDateTime(b.updated_at)} />
+          <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
+            <Button small variant="outline" title={show ? 'Hide number' : 'Show number'} onPress={() => setShow((v) => !v)} />
+            {b.needs_review ? <Button small variant="dark" title="Checked" onPress={() => checked.mutate()} loading={checked.isPending} /> : null}
+          </View>
+        </>
+      )}
+    </Card>
   );
 }

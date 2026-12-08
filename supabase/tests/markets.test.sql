@@ -62,8 +62,10 @@ update public.profiles set full_name = 'Uma Driver' where id = auth.uid();
 update public.drivers set id_number = 'X1', licence_number = 'NY123', photo_path = '00000000-0000-0000-0000-0000000000b2/photo-1.jpg' where id = auth.uid();
 insert into public.vehicles (driver_id, make, model, year, colour, plate) values (auth.uid(), 'Toyota', 'Camry', 2020, 'Black', 'NYC1234');
 insert into public.driver_documents (driver_id, doc_type, file_path, mime_type)
-values (auth.uid(), 'us_drivers_license', auth.uid() || '/us_drivers_license-1.jpg', 'image/jpeg');
+select auth.uid(), code, auth.uid() || '/' || code || '-1.jpg', 'image/jpeg' from public.document_types where country_iso = 'us';
 update public.driver_documents set expires_on = current_date + 365 where driver_id = auth.uid();
+select t.expect_error($$select public.save_payout_details('Chase', 'Uma Driver', '000123456789')$$, '%bank_routing_number_invalid%');
+select public.save_payout_details('Chase', 'Uma Driver', '000123456789', null, '021000021');
 select public.submit_driver_application();  -- Kenyan documents are NOT required in the US
 select t.ok((select submitted_at from public.drivers where id = auth.uid()) is not null, 'US driver submits with only US documents');
 

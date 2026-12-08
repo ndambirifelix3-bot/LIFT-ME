@@ -90,6 +90,12 @@ select t.expect_error($$select public.submit_driver_application()$$, '%missing_e
 update public.driver_documents set expires_on = current_date - 1 where driver_id = auth.uid() and doc_type in ('driving_licence', 'psv_badge', 'insurance');
 select t.expect_error($$select public.submit_driver_application()$$, '%document_expired%');
 update public.driver_documents set expires_on = current_date + 365 where driver_id = auth.uid() and doc_type in ('driving_licence', 'psv_badge', 'insurance');
+select t.expect_error($$select public.submit_driver_application()$$, '%missing_bank_details%');
+-- Bank details: typed, checked, private.
+select t.expect_error($$select public.save_payout_details('KCB', 'Dan Driver', '12')$$, '%bank_account_number_invalid%');
+select t.expect_error($$select public.save_payout_details('KCB', 'Dan Driver', '1234567890', null, null, '0712')$$, '%mpesa_number_invalid%');
+select t.ok((select account_number = '1234567890' and mpesa_number = '+254712345678' and not needs_review
+               from public.save_payout_details('KCB', 'Dan Driver', '1234 5678-90', 'Moi Avenue', null, '0712 345 678')), 'bank details saved and tidied');
 select public.submit_driver_application();
 select t.expect_error($$update public.drivers set status = 'approved' where id = auth.uid()$$, '%permission denied%');
 select t.expect_error($$update public.drivers set is_online = true where id = auth.uid()$$, '%permission denied%');
@@ -107,8 +113,10 @@ insert into public.vehicles (driver_id, make, model, year, colour, plate) values
 insert into public.driver_documents (driver_id, doc_type, file_path, mime_type)
 select auth.uid(), code, auth.uid() || '/' || code || '-1.jpg', 'image/jpeg' from public.document_types where country_iso = 'ke';
 update public.driver_documents set expires_on = current_date + 365 where driver_id = auth.uid();
+select public.save_payout_details('Equity Bank', 'Dora Driver', '0123456789');
 select public.submit_driver_application();
-select t.ok((select count(*) from public.driver_documents) = 5, 'driver 2 sees only own 5 documents');
+select t.ok((select count(*) from public.driver_documents) = 6, 'driver 2 sees only own 6 documents (ID front and back)');
+select t.ok((select count(*) from public.driver_payout_details) = 1, 'driver 2 sees only own bank details');
 select t.ok((select count(*) from public.drivers) = 1, 'driver 2 sees only own driver row');
 select t.ok((select count(*) from public.vehicles) = 1, 'driver 2 sees only own vehicle');
 select t.ok((select count(*) from storage.objects) = 0, 'driver 2 cannot list driver 1 files');
@@ -123,13 +131,21 @@ select public.choose_role('driver');
 
 -- ===================== ADMIN APPROVAL =====================
 select t.as_user('00000000-0000-0000-0000-0000000000ad');
-select t.ok((select count(*) from public.driver_documents) = 10, 'admin sees all documents');
+select t.ok((select count(*) from public.driver_documents) = 12, 'admin sees all documents');
+select t.ok((select count(*) from public.driver_payout_details) = 2, 'admin sees bank details');
 select t.ok((select count(*) from storage.objects) = 1, 'admin can read driver files');
 select t.expect_error($$select public.admin_review_driver('00000000-0000-0000-0000-0000000000d2', false, '')$$, '%reason_required%');
 select t.expect_error($$select public.admin_review_driver('00000000-0000-0000-0000-0000000000d3', true)$$, '%application_not_submitted%');
 select public.admin_review_driver('00000000-0000-0000-0000-0000000000d1', true);
 select public.admin_review_driver('00000000-0000-0000-0000-0000000000d2', true);
 select t.ok((select count(*) from public.admin_actions where action = 'driver_approved') = 2, 'approvals logged with who + when');
+-- An approved driver changing bank details is flagged for the admin.
+select t.as_user('00000000-0000-0000-0000-0000000000d2');
+select t.ok((select needs_review from public.save_payout_details('Equity Bank', 'Dora Driver', '9999999999')), 'changed after approval: flagged');
+select t.expect_error($$select public.admin_mark_payout_checked(auth.uid())$$, '%admin_only%');
+select t.as_user('00000000-0000-0000-0000-0000000000ad');
+select public.admin_mark_payout_checked('00000000-0000-0000-0000-0000000000d2');
+select t.ok(not (select needs_review from public.driver_payout_details where driver_id = '00000000-0000-0000-0000-0000000000d2'), 'admin marked bank details checked');
 select t.ok((select reviewed_by from public.drivers where id = '00000000-0000-0000-0000-0000000000d1') = '00000000-0000-0000-0000-0000000000ad', 'reviewed_by recorded');
 
 -- approved driver can no longer edit their application

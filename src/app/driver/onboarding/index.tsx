@@ -5,12 +5,14 @@ import { Text, View } from 'react-native';
 import { Button, Card, ErrorMessage, Header, ListItem, Loading, Notice, Screen } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useMyDriver } from '@/features/driver/hooks';
+import { usePayoutDetails } from '@/features/driver/payout';
 import { supabase } from '@/lib/supabase';
 import { colors, space, type } from '@/theme';
 
 export default function Onboarding() {
   const { session, profile } = useAuth();
   const me = useMyDriver(session?.user.id);
+  const payout = usePayoutDetails(session?.user.id);
   const qc = useQueryClient();
 
   const submit = useMutation({
@@ -24,7 +26,7 @@ export default function Onboarding() {
     },
   });
 
-  if (me.isLoading || !me.data) return <Loading />;
+  if (me.isLoading || payout.isLoading || !me.data) return <Loading />;
   const { driver, vehicle, documents, documentTypes } = me.data;
   const required = documentTypes.filter((t) => t.required);
   const docsDone = required.every((t) => documents.some((d) => d.doc_type === t.code));
@@ -33,6 +35,7 @@ export default function Onboarding() {
     { key: 'photo', title: 'Profile photo', done: !!driver?.photo_path },
     { key: 'documents', title: `Documents (${documents.length}/${required.length})`, done: docsDone },
     { key: 'vehicle', title: 'Vehicle details', done: !!vehicle },
+    { key: 'bank', title: 'Bank details (for your earnings)', done: !!payout.data },
   ] as const;
   const allDone = steps.every((s) => s.done);
   const locked = driver?.status === 'approved' || driver?.status === 'suspended';

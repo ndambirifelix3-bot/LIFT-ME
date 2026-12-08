@@ -500,6 +500,51 @@ export type Database = {
           },
         ]
       }
+      driver_payout_details: {
+        Row: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          branch: string | null
+          driver_id: string
+          mpesa_number: string | null
+          needs_review: boolean
+          routing_number: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          branch?: string | null
+          driver_id: string
+          mpesa_number?: string | null
+          needs_review?: boolean
+          routing_number?: string | null
+          updated_at?: string
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          bank_name?: string
+          branch?: string | null
+          driver_id?: string
+          mpesa_number?: string | null
+          needs_review?: boolean
+          routing_number?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_payout_details_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: true
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       driver_statements: {
         Row: {
           balance: number
@@ -2386,6 +2431,10 @@ export type Database = {
         Args: { p_document_id: string }
         Returns: undefined
       }
+      admin_mark_payout_checked: {
+        Args: { p_driver_id: string }
+        Returns: undefined
+      }
       admin_notify: {
         Args: { p_kind: string; p_payload: Json }
         Returns: undefined
@@ -3763,6 +3812,33 @@ export type Database = {
         Returns: boolean
       }
       ride_type_tier: { Args: { p_ride_type: string }; Returns: number }
+      save_payout_details: {
+        Args: {
+          p_account_name: string
+          p_account_number: string
+          p_bank_name: string
+          p_branch?: string
+          p_mpesa_number?: string
+          p_routing_number?: string
+        }
+        Returns: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          branch: string | null
+          driver_id: string
+          mpesa_number: string | null
+          needs_review: boolean
+          routing_number: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "driver_payout_details"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       save_push_subscription: {
         Args: {
           p_auth: string

@@ -41,7 +41,10 @@ export default function DriverAccount() {
           {d.driver?.status === 'pending' || d.driver?.status === 'rejected' ? (
             <ListItem icon="document-text-outline" title="Update my application" onPress={() => router.push('/driver/onboarding')} />
           ) : (
-            <ListItem icon="document-text-outline" title="My documents" subtitle="Expiry dates and renewals" onPress={() => router.push('/driver/documents')} />
+            <>
+              <ListItem icon="document-text-outline" title="My documents" subtitle="Expiry dates and renewals" onPress={() => router.push('/driver/documents')} />
+              <ListItem icon="card-outline" title="Bank details" subtitle="Where your earnings are sent" onPress={() => router.push('/driver/onboarding/bank')} />
+            </>
           )}
         </>
       ) : null}

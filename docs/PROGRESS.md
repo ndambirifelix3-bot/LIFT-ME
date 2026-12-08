@@ -14,6 +14,24 @@ The owner asked for the whole app in one go instead of phase-by-phase, so Phases
 | 7 | History, ratings, earnings and admin tools | DONE |
 | 8 | Testing and getting ready for a pilot | DONE in code — see `docs/LAUNCH_CHECKLIST.md` for what's left |
 
+## Driver ID both sides + bank details — live 2026-12-08
+
+- Documents: Kenya now asks for **National ID — front** and **National ID — back**; the USA for
+  **Driver's License — front** and **— back**.
+- New application step **Bank details** (required to submit): tap a common bank or type one, branch (Kenya),
+  account holder's name, account number (typed twice), routing number (USA, 9 digits), optional M-Pesa number
+  (Kenya). No card photos: the back of a card shows the security code (CVV), which no business may store.
+- Approved drivers can change them in Account → Bank details; a change is flagged on Admin → Drivers → (driver)
+  until an admin taps "Checked". Account numbers are masked until "Show number".
+- Table `driver_payout_details` (driver + admins only), functions `save_payout_details`, `admin_mark_payout_checked`.
+  Migration `20261208000002_driver_id_back_and_bank.sql`.
+
+**All driver accounts cleared 2026-12-08** (at the client's request): Test Driver One, felix ndambiri, JOE and
+Joseph Ndungu were deleted with their trips and wallet history, so everyone signs up again from scratch.
+Test Driver One (+254700000011, code 123456) was re-created and approved for the automatic tests.
+Their old document photos (4 folders in `driver-documents`, 6 in `delivery-proofs`) are still in Storage:
+Supabase won't let SQL delete files, so remove them in Supabase → Storage when convenient.
+
 ## Food delivery + proof of delivery — live 2026-12-08
 
 Courier service, Kenya and the USA. The customer orders **and pays** at any restaurant, hotel or shop
