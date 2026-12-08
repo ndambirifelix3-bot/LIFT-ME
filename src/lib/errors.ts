@@ -26,6 +26,7 @@ const MESSAGES: Record<string, string> = {
   reason_required: 'Please give a reason.',
   application_not_submitted: 'The driver has not submitted their application yet.',
   admin_only: 'Only admins can do this.',
+  admin_not_allowed: 'Only the owner account can be an admin. Ask the developer if another admin is really needed.',
   bad_date_range: 'The end date is before the start date.',
   date_range_too_long: 'Please choose at most about a year at a time.',
   unknown_export: 'That download is not available.',

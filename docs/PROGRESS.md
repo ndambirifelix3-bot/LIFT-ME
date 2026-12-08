@@ -485,3 +485,9 @@ Admin menu → **My documents**. Files go to the PRIVATE `admin-documents` bucke
 files in their OWN folder — drivers, riders and other admins cannot open them
 (tested in `supabase/tests/admin_documents.test.sql`). Photos stay hidden until "View" is tapped,
 and the page shows a "never share these" warning. Drivers do NOT upload a bank card; they type bank details.
+
+## Only the owner can be admin — live 2026-12-08
+Joseph's documents were moved from the test admin account to his email account (nderitondungu@gmail.com),
+which is now the ONLY admin. `20261208000005_admin_allowlist.sql`: a profile can only have role `admin`
+if its id is in `public.admin_allowlist` (no app access to that table; only the Supabase SQL editor can add
+to it). Test Admin (+254700000099) is now a passenger. Tested in `supabase/tests/admin_allowlist.test.sql`.

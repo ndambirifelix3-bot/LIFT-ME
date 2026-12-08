@@ -48,6 +48,7 @@ select t.ok((select phone from public.profiles where id = '00000000-0000-0000-00
             'profile auto-created with +254 phone');
 
 -- The one-time "make me admin" SQL from the README (run by the owner in the dashboard).
+insert into public.admin_allowlist (user_id, note) values ('00000000-0000-0000-0000-0000000000ad', 'test admin');
 update public.profiles set role = 'admin', role_chosen = true, full_name = 'Admin'
  where id = '00000000-0000-0000-0000-0000000000ad';
 
