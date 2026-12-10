@@ -155,3 +155,92 @@ export function ContactPhoneForm({ onDone, onCancel, submitTitle = 'Save phone' 
     </View>
   );
 }
+
+/**
+ * Adds a phone number as a second way to log in to THIS account (for people who log in by email).
+ * Supabase texts a 6-digit code to the number; once confirmed, the phone opens the same account.
+ */
+export function LoginPhoneForm({ onDone, onCancel }: { onDone: () => void; onCancel?: () => void }) {
+  const markets = useMarkets();
+  const countries = useMemo(() => phoneCountries(markets.data ?? []), [markets.data]);
+  const [picked, setPicked] = useState<PhoneCountry | null>(null);
+  const country = picked ?? countries[0] ?? { dialCode: '+254', countryIso: 'ke' };
+  const [phone, setPhone] = useState('');
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+
+  const send = useMutation({
+    mutationFn: async () => {
+      const e164 = normalizePhone(phone, country.dialCode);
+      if (!e164) throw new Error(`Enter a valid number, e.g. ${phonePlaceholder(country.dialCode)}`);
+      const { error: e } = await supabase.auth.updateUser({ phone: e164 });
+      if (e) {
+        if (/already|exists|registered/i.test(e.message)) throw new Error('That number already has its own Lift Me account. Contact support to remove it first.');
+        throw e;
+      }
+      return e164;
+    },
+    onSuccess: (e164) => setSentTo(e164),
+  });
+
+  const verify = useMutation({
+    mutationFn: async () => {
+      const { error: e } = await supabase.auth.verifyOtp({ phone: sentTo!, token: code, type: 'phone_change' });
+      if (e) throw new Error('That code is not right or has expired. Check the SMS and try again.');
+    },
+    onSuccess: onDone,
+  });
+
+  if (sentTo) {
+    return (
+      <View style={{ marginBottom: space.md }}>
+        <Text style={[type.small, { marginBottom: space.sm }]}>We sent a 6-digit code by SMS to {formatPhoneForDisplay(sentTo)}. Enter it here:</Text>
+        <OTPInput value={code} onChange={setCode} error={verify.isError} />
+        <ErrorMessage error={verify.error} />
+        <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
+          <Button title="Confirm" small variant="dark" disabled={code.length !== 6} loading={verify.isPending} onPress={() => verify.mutate()} />
+          <Button title="Cancel" small variant="ghost" onPress={onCancel ?? (() => setSentTo(null))} />
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View style={{ marginBottom: space.md }}>
+      <PhoneInput
+        value={phone}
+        onChangeText={setPhone}
+        country={country}
+        countries={countries}
+        onChangeCountry={(c) => { setPicked(c); setPhone(''); }}
+        autoFocus={false}
+      />
+      <ErrorMessage error={send.error} />
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Button title="Send code" small variant="dark" loading={send.isPending} onPress={() => send.mutate()} />
+        {onCancel ? <Button title="Cancel" small variant="ghost" onPress={onCancel} /> : null}
+      </View>
+    </View>
+  );
+}
+
+/** Admin: log in with a phone number as well as email (same account, same admin access). */
+export function LoginPhoneCard() {
+  const { session } = useAuth();
+  const [open, setOpen] = useState(false);
+  const loginPhone = session?.user.phone;
+  return (
+    <Card>
+      <Text style={[type.h3, { marginBottom: space.xs }]}>Log in with your phone too</Text>
+      {loginPhone ? (
+        <Text style={type.small}>You can log in with your email or with {formatPhoneForDisplay(`+${loginPhone.replace(/^\+/, '')}`)} (SMS code). Both open this admin account.</Text>
+      ) : open ? (
+        <LoginPhoneForm onDone={async () => { setOpen(false); await supabase.auth.refreshSession(); }} onCancel={() => setOpen(false)} />
+      ) : (
+        <>
+          <Text style={[type.small, { marginBottom: space.sm }]}>Add your mobile number so you can also log in with an SMS code. It opens this same admin account.</Text>
+          <Button title="Add phone for login" small variant="dark" style={{ alignSelf: 'flex-start' }} onPress={() => setOpen(true)} />
+        </>
+      )}
+    </Card>
+  );
+}

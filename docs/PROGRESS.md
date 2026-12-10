@@ -493,3 +493,10 @@ if its id is in `public.admin_allowlist` (no app access to that table; only the 
 to it). Test Admin (+254700000099) is now a passenger. Tested in `supabase/tests/admin_allowlist.test.sql`.
 USA: optional "Proof of address (last 3 months)" document (`20261208000006_us_proof_of_address.sql`, live 2026-12-08).
 Not needed to submit; the admin driver page shows what to check (date, name, address matches license).
+
+## Phone login live (Twilio Verify) — 2026-12-10
+Joseph's Twilio account (business profile "LIFT ME" under JN CARRIERS) approved; Verify service "Lift Me"
+(SMS + RCS, 6 digits, Fraud Guard Standard, Geo: Kenya + United States). Supabase → Auth → Phone → Twilio Verify.
+EXPO_PUBLIC_PHONE_LOGIN is not set in Cloudflare, so "Use my phone number instead" shows. Tested with a real
+Kenyan number. Admin → My documents now has "Log in with your phone too" (adds a login phone to the email
+account via a phone_change SMS code).

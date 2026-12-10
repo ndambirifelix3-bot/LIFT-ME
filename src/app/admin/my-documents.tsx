@@ -6,6 +6,7 @@ import { Button, Card, ErrorMessage, Loading, Notice } from '@/components';
 import { AdminPage } from '@/features/admin/AdminPage';
 import { MY_DOC_SLOTS, deleteMyDocument, signedLink, uploadMyDocument, useMyDocuments, type MyDocSlot } from '@/features/admin/myDocuments';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { LoginPhoneCard } from '@/features/auth/ContactDetails';
 import { FilePickerButtons } from '@/features/driver/FilePickerButtons';
 import type { PickedFile } from '@/features/driver/upload';
 import { confirm } from '@/lib/confirm';
@@ -51,6 +52,7 @@ export default function AdminMyDocuments() {
 
   return (
     <AdminPage title="My documents" subtitle="Your own licence and bank card, both sides. Private to you.">
+      <LoginPhoneCard />
       <Notice tone="error" text="Keep these private. Never share." />
       <ErrorMessage error={docs.error} />
       {MY_DOC_SLOTS.map((s) => {
