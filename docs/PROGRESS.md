@@ -499,3 +499,14 @@ Joseph's Twilio account (business profile "LIFT ME" under JN CARRIERS) approved;
 EXPO_PUBLIC_PHONE_LOGIN is not set in Cloudflare, so "Use my phone number instead" shows. Tested with a real
 Kenyan number. Admin → My documents now has "Log in with your phone too" (adds a login phone to the email
 account via a phone_change SMS code).
+
+## Kenya for now: Equity Paybill + M-Pesa code — built 2026-12-11
+- Until Joseph's own Safaricom Paybill is live, Kenya riders pay the driver **cash or M-Pesa to the driver's phone**.
+  The in-app (sandbox) M-Pesa option is off for Nairobi (`payment_methods = {cash}`); in-app M-Pesa tips are off with it.
+- Drivers pay commission to **Equity Paybill 247247**, account = Joseph's Equity account number. Then, in Earnings,
+  they type the M-Pesa code + amount ("I've paid"). Joseph gets a push, checks his statement and taps **Confirm**
+  (balance clears, amount can be corrected) or **Reject** with a reason (driver is told) in Admin → Paybill payments.
+- The account number is in the admin-only table `market_payment_accounts`, set in Admin → Pricing → Kenya →
+  "Bank account for the Paybill (private)". Save it **before** typing 247247 as the Paybill: with the account empty,
+  drivers would be told to use their own phone as the account number (automatic mode, for Lift Me's own Paybill later).
+- Later: empty the account box and put Lift Me's own Paybill in → back to automatic matching (account = driver's phone).
