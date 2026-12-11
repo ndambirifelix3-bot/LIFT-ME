@@ -33,7 +33,14 @@ export default function WalletTab() {
         />
       ) : null}
       {methods.includes('cash') ? (
-        <Method icon="cash-outline" tint="#FFE6F1" title="Cash" text="Pay your driver at the end of the trip." />
+        <Method
+          icon="cash-outline"
+          tint="#FFE6F1"
+          title={market?.currency === 'KES' && !methods.includes('mpesa') ? 'Cash or M-Pesa to the driver' : 'Cash'}
+          text={market?.currency === 'KES' && !methods.includes('mpesa')
+            ? 'Pay your driver at the end of the trip, in cash or by M-Pesa straight to their phone.'
+            : 'Pay your driver at the end of the trip.'}
+        />
       ) : null}
       <Text style={[type.small, { marginBottom: space.md }]}>You choose how to pay each time you book.</Text>
 

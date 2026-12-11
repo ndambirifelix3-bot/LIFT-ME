@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Button, Card, Notice } from '@/components';
+import { Button, Card, ErrorMessage, Input, Notice, Pill } from '@/components';
+import { supabase } from '@/lib/supabase';
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import { colors, fonts, space, type } from '@/theme';
 import { MpesaPayCard } from './MpesaPayCard';
-import { ledgerLabel, type LedgerEntry, type Wallet } from './wallet';
+import { ledgerLabel, type LedgerEntry, type PaybillClaim, type Wallet } from './wallet';
 
 /** Balance at the top of Earnings: who owes whom, the limit, and how to pay. */
 export function WalletCard({ wallet }: { wallet: Wallet }) {
@@ -36,7 +38,8 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
           )}
         </View>
       ) : null}
-      {owes && wallet.paybill ? <PaybillCard paybill={wallet.paybill} amount={money(-wallet.balance)} /> : null}
+      {owes && wallet.paybill ? <PaybillCard paybill={wallet.paybill} amount={money(-wallet.balance)} owed={-wallet.balance} /> : null}
+      {wallet.paybill_claims?.length ? <ClaimsList claims={wallet.paybill_claims} money={money} /> : null}
       {owes && wallet.can_pay_mpesa ? <MpesaPayCard wallet={wallet} /> : null}
       {owes && wallet.payment_instructions ? (
         <View style={styles.howTo}>
@@ -48,17 +51,89 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
   );
 }
 
-/** How to pay through Lift Me's M-Pesa Paybill. The account number is the driver's phone, so it is matched automatically. */
-export function PaybillCard({ paybill, amount }: { paybill: { number: string; account: string }; amount: string }) {
+/**
+ * How to pay through the Paybill. Automatic mode: the account number is the driver's phone, so the payment is
+ * matched by itself. Manual mode (one fixed bank account): after paying, the driver types the M-Pesa code and an
+ * admin confirms it against the bank statement.
+ */
+export function PaybillCard({ paybill, amount, owed }: { paybill: { number: string; account: string; manual?: boolean }; amount: string; owed: number }) {
   return (
     <View style={styles.paybill}>
       <Text style={[type.label, { marginBottom: space.sm }]}>Pay with M-Pesa Paybill</Text>
       <CopyLine label="Business number" value={paybill.number} />
-      <CopyLine label="Account number (your phone)" value={paybill.account} />
+      <CopyLine label={paybill.manual ? 'Account number' : 'Account number (your phone)'} value={paybill.account} />
       <CopyLine label="Amount" value={amount} copy={false} />
-      <Text style={[type.small, { marginTop: space.sm }]}>
-        M-Pesa → Lipa na M-Pesa → Pay Bill. Use exactly this account number and your balance clears by itself within a minute. You will get a notification.
-      </Text>
+      {paybill.manual ? (
+        <>
+          <Text style={[type.small, { marginTop: space.sm }]}>
+            M-Pesa → Lipa na M-Pesa → Pay Bill. Use exactly this business number and account number. When M-Pesa sends you the confirmation message, type its code below.
+          </Text>
+          <ClaimForm owed={owed} />
+        </>
+      ) : (
+        <Text style={[type.small, { marginTop: space.sm }]}>
+          M-Pesa → Lipa na M-Pesa → Pay Bill. Use exactly this account number and your balance clears by itself within a minute. You will get a notification.
+        </Text>
+      )}
+    </View>
+  );
+}
+
+/** "I've paid": the M-Pesa code (10 letters and numbers, e.g. SLK4ABC123) and the amount sent. */
+function ClaimForm({ owed }: { owed: number }) {
+  const qc = useQueryClient();
+  const [code, setCode] = useState('');
+  const [amount, setAmount] = useState(String(owed));
+  const [sent, setSent] = useState(false);
+  const claim = useMutation({
+    mutationFn: async () => {
+      const c = code.replace(/\s/g, '').toUpperCase();
+      if (!/^[A-Z0-9]{10}$/.test(c)) throw new Error('Type the M-Pesa code from your confirmation message: 10 letters and numbers, e.g. SLK4ABC123.');
+      if (!/^\d{1,6}$/.test(amount.trim()) || +amount < 1) throw new Error('Type the amount you sent, in whole shillings.');
+      const { error } = await supabase.rpc('driver_claim_paybill_payment', { p_trans_id: c, p_amount: +amount.trim() });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setCode('');
+      setSent(true);
+      qc.invalidateQueries({ queryKey: ['wallet'] });
+    },
+  });
+  return (
+    <View style={{ marginTop: space.md }}>
+      {sent ? <Notice tone="success" text="Thanks! Lift Me will check it and clear your balance. You will get a notification." /> : null}
+      <Input label="M-Pesa code" value={code} onChangeText={(t) => { setCode(t); setSent(false); }} autoCapitalize="characters" placeholder="SLK4ABC123" maxLength={12} />
+      <Input label="Amount sent (KES)" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
+      <Button title="I've paid" variant="dark" onPress={() => claim.mutate()} loading={claim.isPending} />
+      <ErrorMessage error={claim.error} />
+    </View>
+  );
+}
+
+const CLAIM_PILL: Record<PaybillClaim['status'], { text: string; tone: 'good' | 'bad' | 'neutral' }> = {
+  claimed: { text: 'Being checked', tone: 'neutral' },
+  matched: { text: 'Confirmed', tone: 'good' },
+  rejected: { text: 'Not confirmed', tone: 'bad' },
+  unmatched: { text: 'Being checked', tone: 'neutral' },
+};
+
+/** The driver's recent "I've paid" codes and what happened to each. */
+function ClaimsList({ claims, money }: { claims: PaybillClaim[]; money: (n: number) => string }) {
+  return (
+    <View style={{ marginTop: space.md }}>
+      <Text style={[type.label, { marginBottom: 4 }]}>Your Paybill payments</Text>
+      {claims.map((c) => (
+        <View key={c.trans_id} style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Text style={type.body}>{money(c.amount)} · {c.trans_id}</Text>
+            <Text style={type.small}>
+              {formatDateTime(c.created_at)}
+              {c.status === 'rejected' && c.review_note ? ` · ${c.review_note}` : ''}
+            </Text>
+          </View>
+          <Pill text={CLAIM_PILL[c.status].text} tone={CLAIM_PILL[c.status].tone} />
+        </View>
+      ))}
     </View>
   );
 }

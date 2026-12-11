@@ -53,6 +53,7 @@ done
 "${PSQL[@]}" -f "$HERE/services.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/ride_codes.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/paybill.test.sql" >/dev/null
+"${PSQL[@]}" -f "$HERE/paybill_claims.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/admin_documents.test.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/admin_allowlist.test.sql" >/dev/null
 bash "$HERE/concurrent_accept.test.sh" "$PORT"

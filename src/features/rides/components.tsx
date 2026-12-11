@@ -192,7 +192,10 @@ export function PassengerPayment({ details }: { details: RideDetails }) {
   // A cancellation fee is never paid in cash (the driver isn't there to collect it).
   const cashAllowed = details.ride.status !== 'cancelled' && (details.market?.payment_methods?.includes('cash') ?? true);
   if (p.status === 'paid') return <Notice tone="success" text={`Paid ${formatMoney(p.amount, p.currency)} · ${paymentLabel(p)}. Thank you!`} />;
-  if (p.method === 'cash') return <Notice text={`Please pay your driver ${formatMoney(p.amount, p.currency)} in cash.`} />;
+  if (p.method === 'cash') {
+    const mpesaToDriver = p.currency === 'KES' && !details.market?.payment_methods?.includes('mpesa');
+    return <Notice text={`Please pay your driver ${formatMoney(p.amount, p.currency)} ${mpesaToDriver ? 'in cash or by M-Pesa to their phone' : 'in cash'}.`} />;
+  }
   if (p.method === 'card') return <CardPayment details={details} cashAllowed={cashAllowed} onCash={() => toCash.mutate()} cashPending={toCash.isPending} cashError={toCash.error} />;
 
   return (

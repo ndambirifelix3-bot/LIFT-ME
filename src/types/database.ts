@@ -45,6 +45,33 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_allowlist: {
+        Row: {
+          added_at: string
+          note: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          note?: string | null
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_allowlist_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_email_outbox: {
         Row: {
           created_at: string
@@ -738,6 +765,43 @@ export type Database = {
           },
         ]
       }
+      market_payment_accounts: {
+        Row: {
+          market_code: string
+          paybill_account: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          market_code: string
+          paybill_account?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          market_code?: string
+          paybill_account?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_payment_accounts_market_code_fkey"
+            columns: ["market_code"]
+            isOneToOne: true
+            referencedRelation: "markets"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "market_payment_accounts_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       market_prices: {
         Row: {
           base_fare: number
@@ -957,6 +1021,8 @@ export type Database = {
           msisdn: string | null
           payer_name: string | null
           raw: NonNullable<Json>
+          review_note: string | null
+          reviewed_at: string | null
           shortcode: string | null
           status: string
           trans_id: string
@@ -973,6 +1039,8 @@ export type Database = {
           msisdn?: string | null
           payer_name?: string | null
           raw?: NonNullable<Json>
+          review_note?: string | null
+          reviewed_at?: string | null
           shortcode?: string | null
           status: string
           trans_id: string
@@ -988,6 +1056,8 @@ export type Database = {
           msisdn?: string | null
           payer_name?: string | null
           raw?: NonNullable<Json>
+          review_note?: string | null
+          reviewed_at?: string | null
           shortcode?: string | null
           status?: string
           trans_id?: string
@@ -2355,6 +2425,8 @@ export type Database = {
           msisdn: string | null
           payer_name: string | null
           raw: NonNullable<Json>
+          review_note: string | null
+          reviewed_at: string | null
           shortcode: string | null
           status: string
           trans_id: string
@@ -2373,6 +2445,32 @@ export type Database = {
       admin_business_stats: {
         Args: { p_market_code: string; p_period?: string }
         Returns: Json
+      }
+      admin_confirm_paybill_claim: {
+        Args: { p_amount?: number; p_id: string }
+        Returns: {
+          account_ref: string
+          amount: number
+          created_at: string
+          currency: string
+          driver_id: string | null
+          id: string
+          matched_by: string | null
+          msisdn: string | null
+          payer_name: string | null
+          raw: NonNullable<Json>
+          review_note: string | null
+          reviewed_at: string | null
+          shortcode: string | null
+          status: string
+          trans_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "paybill_payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       admin_demand: {
         Args: { p_days?: number; p_market: string }
@@ -2464,6 +2562,32 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "driver_ledger"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_reject_paybill_claim: {
+        Args: { p_id: string; p_reason: string }
+        Returns: {
+          account_ref: string
+          amount: number
+          created_at: string
+          currency: string
+          driver_id: string | null
+          id: string
+          matched_by: string | null
+          msisdn: string | null
+          payer_name: string | null
+          raw: NonNullable<Json>
+          review_note: string | null
+          reviewed_at: string | null
+          shortcode: string | null
+          status: string
+          trans_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "paybill_payments"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -3249,6 +3373,32 @@ export type Database = {
       driver_can_renew_documents: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      driver_claim_paybill_payment: {
+        Args: { p_amount: number; p_trans_id: string }
+        Returns: {
+          account_ref: string
+          amount: number
+          created_at: string
+          currency: string
+          driver_id: string | null
+          id: string
+          matched_by: string | null
+          msisdn: string | null
+          payer_name: string | null
+          raw: NonNullable<Json>
+          review_note: string | null
+          reviewed_at: string | null
+          shortcode: string | null
+          status: string
+          trans_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "paybill_payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       driver_debt_limit: { Args: { p_driver_id: string }; Returns: number }
       driver_expired_documents: {

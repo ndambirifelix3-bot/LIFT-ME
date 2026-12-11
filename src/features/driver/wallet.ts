@@ -23,9 +23,23 @@ export type Wallet = {
   launch_offer?: { active: boolean; ends_at?: string | null; trips_left?: number | null };
   /** The driver's country takes M-Pesa: show "Pay now with M-Pesa". */
   can_pay_mpesa?: boolean;
-  /** Lift Me's Paybill: business number + the driver's account number (their phone, 07…). Null when not set up. */
-  paybill?: { number: string; account: string } | null;
+  /**
+   * Lift Me's Paybill: business number + the account number to type. manual = one fixed (bank) account for everyone,
+   * so after paying the driver types their M-Pesa code and an admin confirms; otherwise the account is their phone (07…)
+   * and payments are matched automatically. Null when not set up.
+   */
+  paybill?: { number: string; account: string; manual?: boolean } | null;
+  /** The driver's recent "I've paid" claims (last 30 days). */
+  paybill_claims?: PaybillClaim[];
   entries: LedgerEntry[];
+};
+
+export type PaybillClaim = {
+  trans_id: string;
+  amount: number;
+  status: 'claimed' | 'matched' | 'rejected' | 'unmatched';
+  review_note: string | null;
+  created_at: string;
 };
 
 export const LEDGER_LABEL: Record<LedgerKind, string> = {

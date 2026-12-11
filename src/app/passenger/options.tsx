@@ -199,7 +199,9 @@ export default function RideOptions() {
       <Text style={[type.small, { marginTop: space.sm }]}>
         {method === 'card' && savedCard.data
           ? `Your ${cardLabel(savedCard.data.brand, savedCard.data.last4)} is charged automatically at the end of the trip.`
-          : METHOD_LABEL[method].hint}
+          : method === 'cash' && market?.currency === 'KES' && !methods.includes('mpesa')
+            ? 'Pay your driver at the end of the trip, in cash or by M-Pesa straight to their phone.'
+            : METHOD_LABEL[method].hint}
       </Text>
 
       <View style={{ height: space.lg }} />

@@ -243,7 +243,7 @@ function MarketSettingsCard({ market }: { market: Market }) {
         </View>
         {market.currency === 'KES' ? (
           <View style={{ flexGrow: 1, flexBasis: 200 }}>
-            <Input label="M-Pesa Paybill for drivers (account = their phone; empty = hidden)" value={paybill} onChangeText={setPaybill} keyboardType="number-pad" />
+            <Input label="M-Pesa Paybill for drivers, e.g. 247247 for Equity (empty = hidden)" value={paybill} onChangeText={setPaybill} keyboardType="number-pad" />
           </View>
         ) : null}
       </View>
@@ -436,11 +436,57 @@ export default function AdminPricing() {
         <>
           <SectionTitle>{`${market.name} settings`}</SectionTitle>
           <MarketSettingsCard key={`${market.code}-${market.updated_at}`} market={market} />
+          {market.currency === 'KES' ? <PaybillAccountCard key={`acct-${market.code}`} market={market} /> : null}
         </>
       ) : null}
       <SectionTitle>Platform settings (all markets)</SectionTitle>
       {settings.data ? <PlatformSettingsCard key={settings.dataUpdatedAt} rows={settings.data} /> : null}
       <Button title="Markets & service areas" variant="outline" small onPress={() => router.push('/admin/markets')} style={{ alignSelf: 'flex-start', marginTop: space.md }} />
     </AdminPage>
+  );
+}
+
+/**
+ * Private: the bank account drivers pay into through the Paybill (e.g. Equity 247247 → this account number).
+ * Set = drivers type their M-Pesa code after paying and you confirm it under Paybill payments.
+ * Empty = the account number is each driver's phone (for Lift Me's own Paybill, matched automatically).
+ * Kept in an admin-only table, never in the public market settings.
+ */
+function PaybillAccountCard({ market }: { market: Market }) {
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ['payment-account', market.code],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('market_payment_accounts').select('paybill_account').eq('market_code', market.code).maybeSingle();
+      if (error) throw error;
+      return data?.paybill_account ?? '';
+    },
+  });
+  const [value, setValue] = useState<string | null>(null);
+  const shown = value ?? q.data ?? '';
+  const save = useMutation({
+    mutationFn: async () => {
+      const v = shown.replace(/\s/g, '');
+      if (v && !/^[A-Za-z0-9]{4,20}$/.test(v)) throw new Error('Account number: letters and numbers only, 4 to 20 (or leave empty).');
+      const { error } = await supabase.from('market_payment_accounts').upsert({ market_code: market.code, paybill_account: v });
+      if (error) throw error;
+    },
+    onSuccess: () => { setValue(null); qc.invalidateQueries({ queryKey: ['payment-account', market.code] }); },
+  });
+  return (
+    <Card>
+      <Text style={[type.label, { marginBottom: space.sm }]}>Bank account for the Paybill (private)</Text>
+      <Text style={[type.small, { marginBottom: space.md }]}>
+        If drivers pay into your bank through its Paybill (Equity: 247247), type your bank account number here. Drivers then see it as the
+        account number, type their M-Pesa code after paying, and you confirm each payment under Paybill payments. Leave empty when Lift Me has
+        its own Paybill (then the account number is the driver&apos;s phone and payments clear by themselves). Only admins can see this.
+      </Text>
+      {q.isLoading ? <Loading /> : null}
+      <ErrorMessage error={q.error} />
+      <Input label="Bank account number" value={shown} onChangeText={setValue} keyboardType="number-pad" />
+      <Button title="Save account number" small onPress={() => save.mutate()} loading={save.isPending} disabled={value === null} />
+      {save.isSuccess && value === null ? <Notice tone="success" text="Saved." /> : null}
+      <ErrorMessage error={save.error} />
+    </Card>
   );
 }
