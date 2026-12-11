@@ -471,8 +471,7 @@ Decided 2026-12-03: no Kiswahili translation; the app stays in English only.
   15 minutes with no answer they are marked failed so the passenger can retry or pay cash.
 - **SMS for real phone logins** — client to choose Twilio Verify (recommended to start) and upgrade Twilio.
 - **Client admin account** — client signs up with nderitondungu@gmail.com, then switch his role to admin.
-- **Stripe (at launch)** — the client's own Stripe account: swap STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET (new
-  webhook in his account) and the Cloudflare variable EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY to live keys.
+- **Stripe** — LIVE since 2026-12-11: Rideliftme account, restricted key (rk_live, "Full access except sensitive operations") in STRIPE_SECRET_KEY, webhook "Lift Me app" (Snapshot, 2 events) in STRIPE_WEBHOOK_SECRET, Cloudflare EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY = pk_live.
 - **Driver ID checks (recommended)** — Smile ID (ID + selfie, both countries) + Checkr (US background/driving
   record). Client opens accounts in the company name; 1–2 days each to connect. In both client checklists.
 - **Before launch** — EXPO_PUBLIC_PHONE_LOGIN=off until SMS is paid; remove test numbers; real prices; lawyer review
